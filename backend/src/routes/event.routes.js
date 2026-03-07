@@ -7,6 +7,7 @@ import {
   registerForEvent,
   markAttendance,
   markSelfAttendance,
+  patchEventCoordinates,
   upload,
 } from '../controllers/event.controller.js';
 import { protect, optionalAuth } from '../middlewares/auth.middleware.js';
@@ -46,6 +47,14 @@ router.put(
     });
   },
   updateEvent
+);
+
+// PATCH /:id/coordinates — lightweight endpoint to update only GPS coords
+router.patch(
+  '/:id/coordinates',
+  protect,
+  allowRoles('ngo', 'coordinator'),
+  asyncHandler(patchEventCoordinates)
 );
 
 router.post(

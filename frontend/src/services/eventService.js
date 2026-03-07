@@ -200,3 +200,9 @@ export const declineOffer = async (registrationId) => {
   const { data } = await api.put(`/registrations/${registrationId}/decline-offer`);
   return data;
 };
+
+export const updateEventCoordinates = async (eventId, lat, lng) => {
+  const { data } = await api.patch(`/events/${eventId}/coordinates`, { lat, lng });
+  return data;
+};
+

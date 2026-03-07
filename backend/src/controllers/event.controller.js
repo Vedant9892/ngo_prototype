@@ -83,12 +83,23 @@ function parseEventRoles(val) {
   return [];
 }
 
+function parseCoordinates(lat, lng) {
+  const parsedLat = parseFloat(lat);
+  const parsedLng = parseFloat(lng);
+  if (!isNaN(parsedLat) && !isNaN(parsedLng)) {
+    return { lat: parsedLat, lng: parsedLng };
+  }
+  return null;
+}
+
 export const createEvent = asyncHandler(async (req, res) => {
   const {
     title,
     description,
     detailedDescription,
     location,
+    coordinatesLat,
+    coordinatesLng,
     mode,
     date,
     registrationDeadline,
@@ -128,6 +139,8 @@ export const createEvent = asyncHandler(async (req, res) => {
   const volunteersRequired =
     totalFromRoles > 0 ? totalFromRoles : parseInt(bodyVolunteersRequired, 10) || 0;
 
+  const coords = parseCoordinates(coordinatesLat, coordinatesLng);
+
   const event = await Event.create({
     title,
     ngoId: req.user._id,
@@ -135,6 +148,7 @@ export const createEvent = asyncHandler(async (req, res) => {
     description,
     detailedDescription,
     location,
+    coordinates: coords || { lat: null, lng: null },
     mode: mode || 'Offline',
     date: date ? new Date(date) : undefined,
     registrationDeadline: registrationDeadline ? new Date(registrationDeadline) : undefined,
@@ -190,6 +204,7 @@ export const updateEvent = asyncHandler(async (req, res) => {
     'description',
     'detailedDescription',
     'location',
+    'coordinates',
     'mode',
     'date',
     'registrationDeadline',
@@ -555,10 +570,57 @@ function formatEvent(event, registrationsCount = null) {
     const defaultSlots = Math.max(event.volunteersRequired || 1, 1);
     eventRolesFormatted = [{ title: 'Volunteer', slots: defaultSlots, filledSlots: volunteersRegistered }];
   }
+  const coords = event.coordinates || {};
   return {
     ...event,
     id: event._id,
     ngoName: ngoName || 'NGO',
     eventRoles: eventRolesFormatted,
+    coordinates: {
+      lat: coords.lat ?? null,
+      lng: coords.lng ?? null,
+    },
   };
 }
+
+/**
+ * PATCH /api/events/:id/coordinates
+ * Allowed for ngo (owner) and coordinator (assigned). Updates only lat/lng.
+ */
+export const patchEventCoordinates = asyncHandler(async (req, res) => {
+  const id = req.params.id;
+  if (!isValidObjectId(id)) {
+    return res.status(404).json({ success: false, message: 'Event not found' });
+  }
+  const event = await Event.findById(id);
+  if (!event) {
+    return res.status(404).json({ success: false, message: 'Event not found' });
+  }
+
+  const isOwnerNGO = req.user.role === 'ngo' && event.ngoId.toString() === req.user._id.toString();
+  const isAssignedCoordinator =
+    req.user.role === 'coordinator' &&
+    event.coordinatorId &&
+    event.coordinatorId.toString() === req.user._id.toString();
+
+  if (!isOwnerNGO && !isAssignedCoordinator) {
+    return res.status(403).json({ success: false, message: 'Not authorized to update this event' });
+  }
+
+  const lat = parseFloat(req.body.lat);
+  const lng = parseFloat(req.body.lng);
+  if (isNaN(lat) || isNaN(lng)) {
+    return res.status(400).json({ success: false, message: 'Valid lat and lng are required' });
+  }
+  if (lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+    return res.status(400).json({ success: false, message: 'Coordinates out of range' });
+  }
+
+  const updated = await Event.findByIdAndUpdate(
+    id,
+    { coordinates: { lat, lng } },
+    { new: true }
+  ).populate('ngoId', 'name email').populate('coordinatorId', 'name email').lean();
+
+  res.json({ success: true, data: formatEvent(updated) });
+});

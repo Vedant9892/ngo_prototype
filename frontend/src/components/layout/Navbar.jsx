@@ -62,6 +62,10 @@ export default function Navbar() {
             Explore Events
           </Link>
 
+          <Link to="/events/map" className={navLinkClass("/events/map")}>
+            🗺 Event Map
+          </Link>
+
           <Link to="/stories" className={navLinkClass("/stories")}>
             Impact Stories
           </Link>
@@ -167,6 +171,7 @@ export default function Navbar() {
           <div className="px-4 py-4 space-y-1">
             <Link to="/" className="block py-3 text-slate-700 hover:text-emerald-700 font-medium" onClick={() => setIsOpen(false)}>Home</Link>
             <Link to="/events" className="block py-3 text-slate-700 hover:text-emerald-700 font-medium" onClick={() => setIsOpen(false)}>Explore Events</Link>
+            <Link to="/events/map" className="block py-3 text-slate-700 hover:text-emerald-700 font-medium" onClick={() => setIsOpen(false)}>🗺 Event Map</Link>
             <Link to="/stories" className="block py-3 text-slate-700 hover:text-emerald-700 font-medium" onClick={() => setIsOpen(false)}>Impact Stories</Link>
             <Link to="/about" className="block py-3 text-slate-700 hover:text-emerald-700 font-medium" onClick={() => setIsOpen(false)}>About</Link>
 

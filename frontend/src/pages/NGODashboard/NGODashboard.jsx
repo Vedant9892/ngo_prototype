@@ -1,16 +1,18 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { Users, Calendar, TrendingUp, Clock, Plus, Edit, Trash2, Eye, UserCheck, Download, FileText } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Users, Calendar, TrendingUp, Clock, Plus, Edit, Trash2, Eye, UserCheck, Download, FileText, Map } from 'lucide-react';
 import {
   getNGOStats,
   getNGOEvents,
   getNGORegistrations,
   getNGOCoordinators,
   updateEvent,
+  updateEventCoordinates,
 } from '../../services/eventService';
 import Loader from '../../components/ui/Loader';
 import ManageCoordinatorsTab from './ManageCoordinatorsTab';
 import EditEventModal from './EditEventModal';
+import EventsMapView from '../../components/map/EventsMapView';
 
 export default function NGODashboard() {
   const [activeTab, setActiveTab] = useState('overview');
@@ -110,7 +112,7 @@ export default function NGODashboard() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="bg-white rounded-lg shadow-sm mb-8 overflow-hidden">
           <div className="flex overflow-x-auto border-b -mb-px" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-            {['overview', 'events', 'registrations', 'coordinators', 'attendance', 'reports'].map((tab) => (
+            {['overview', 'events', 'map', 'registrations', 'coordinators', 'attendance', 'reports'].map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
@@ -120,7 +122,7 @@ export default function NGODashboard() {
                     : 'text-gray-600 hover:text-gray-900'
                 }`}
               >
-                {tab === 'events' ? 'Events' : tab === 'coordinators' ? 'Coordinators' : tab}
+                {tab === 'events' ? 'Events' : tab === 'coordinators' ? 'Coordinators' : tab === 'map' ? '🗺 Event Map' : tab}
               </button>
             ))}
           </div>
@@ -133,6 +135,9 @@ export default function NGODashboard() {
             coordinators={coordinators}
             onRefresh={refreshEvents}
           />
+        )}
+        {activeTab === 'map' && (
+          <NGOMapTab events={events} onRefresh={refreshEvents} />
         )}
         {activeTab === 'registrations' && <RegistrationsTab registrations={registrations} />}
         {activeTab === 'coordinators' && (
@@ -756,6 +761,64 @@ function ReportsTab({ events = [], registrations = [] }) {
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+function NGOMapTab({ events, onRefresh }) {
+  const navigate = useNavigate();
+  const [localEvents, setLocalEvents] = useState(events);
+
+  // Sync with parent events prop
+  useEffect(() => { setLocalEvents(events); }, [events]);
+
+  const handleUpdateCoords = async (eventId, lat, lng) => {
+    await updateEventCoordinates(eventId, lat, lng);
+    // Optimistically update the local copy so the map re-renders with new coords
+    setLocalEvents((prev) =>
+      prev.map((ev) =>
+        (ev.id ?? ev._id) === eventId
+          ? { ...ev, coordinates: { lat, lng } }
+          : ev
+      )
+    );
+    onRefresh?.();
+  };
+
+  return (
+    <div>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+        <div>
+          <h2 className="text-xl sm:text-2xl font-bold text-gray-900">Event Map</h2>
+          <p className="text-gray-600 text-sm mt-1">
+            Track all your events on the map. Click a marker to view details or update GPS coordinates.
+          </p>
+        </div>
+        <Link
+          to="/events/map"
+          className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-700 text-white rounded-lg hover:bg-emerald-800 transition-colors text-sm font-semibold"
+        >
+          <Map className="h-4 w-4" />
+          Public Map View
+        </Link>
+      </div>
+
+      {localEvents.length === 0 ? (
+        <div className="text-center py-16 bg-white rounded-xl border-2 border-dashed border-gray-200 text-gray-500">
+          <p className="text-lg">No events to display on the map.</p>
+          <Link to="/create-event" className="mt-4 inline-block text-emerald-700 font-semibold hover:underline">
+            Create an event
+          </Link>
+        </div>
+      ) : (
+        <EventsMapView
+          events={localEvents}
+          height="520px"
+          role="ngo"
+          onUpdateCoords={handleUpdateCoords}
+          onViewEvent={(id) => navigate(`/events/${id}`)}
+        />
+      )}
     </div>
   );
 }

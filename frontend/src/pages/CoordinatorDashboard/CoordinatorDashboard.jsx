@@ -1,16 +1,19 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { Calendar, MapPin, Users, Eye, ChevronDown, ChevronUp, Bell } from 'lucide-react';
-import { getCoordinatorEvents } from '../../services/eventService';
+import { Link, useNavigate } from 'react-router-dom';
+import { Calendar, MapPin, Users, Eye, ChevronDown, ChevronUp, Bell, Map } from 'lucide-react';
+import { getCoordinatorEvents, updateEventCoordinates } from '../../services/eventService';
 import Loader from '../../components/ui/Loader';
 import EventAttendancePanel from './EventAttendancePanel';
 import SendNotificationPanel from './SendNotificationPanel';
+import EventsMapView from '../../components/map/EventsMapView';
 
 export default function CoordinatorDashboard() {
+  const navigate = useNavigate();
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [expandedEventId, setExpandedEventId] = useState(null);
+  const [activeView, setActiveView] = useState('list'); // 'list' | 'map'
 
   useEffect(() => {
     let cancelled = false;
@@ -74,12 +77,32 @@ export default function CoordinatorDashboard() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
           <h2 className="text-xl sm:text-2xl font-bold text-gray-900">Assigned Events</h2>
-          {events.length > 0 && (
-            <SendNotificationPanel events={events} />
-          )}
+          <div className="flex items-center gap-3">
+            {/* View toggle */}
+            <div className="flex rounded-lg overflow-hidden border border-gray-200">
+              <button
+                onClick={() => setActiveView('list')}
+                className={`px-4 py-2 text-sm font-semibold transition-colors ${activeView === 'list' ? 'bg-emerald-700 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}
+              >
+                List
+              </button>
+              <button
+                onClick={() => setActiveView('map')}
+                className={`px-4 py-2 text-sm font-semibold transition-colors flex items-center gap-1 ${activeView === 'map' ? 'bg-emerald-700 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}
+              >
+                <Map className="h-4 w-4" />
+                Map
+              </button>
+            </div>
+            {events.length > 0 && (
+              <SendNotificationPanel events={events} />
+            )}
+          </div>
         </div>
         <div>
-        {events.length > 0 ? (
+        {activeView === 'map' ? (
+          <CoordinatorMapView events={events} navigate={navigate} />
+        ) : events.length > 0 ? (
           <div className="grid grid-cols-1 gap-6">
             {events.map((event) => {
               const isExpanded = expandedEventId === event.id;
@@ -174,4 +197,43 @@ export default function CoordinatorDashboard() {
     </div>
   );
 }
+
+function CoordinatorMapView({ events, navigate }) {
+  const [localEvents, setLocalEvents] = useState(events);
+  useEffect(() => { setLocalEvents(events); }, [events]);
+
+  const handleUpdateCoords = async (eventId, lat, lng) => {
+    await updateEventCoordinates(eventId, lat, lng);
+    setLocalEvents((prev) =>
+      prev.map((ev) =>
+        (ev.id ?? ev._id) === eventId ? { ...ev, coordinates: { lat, lng } } : ev
+      )
+    );
+  };
+
+  if (localEvents.length === 0) {
+    return (
+      <div className="text-center py-12 bg-white rounded-xl text-gray-500">
+        <p className="text-lg">No events to show on the map.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <p className="text-sm text-gray-500 mb-3">
+        Showing {localEvents.length} assigned event{localEvents.length !== 1 ? 's' : ''} on map.
+        Click a marker to view details or update GPS coordinates.
+      </p>
+      <EventsMapView
+        events={localEvents}
+        height="520px"
+        role="coordinator"
+        onUpdateCoords={handleUpdateCoords}
+        onViewEvent={(id) => navigate(`/events/${id}`)}
+      />
+    </div>
+  );
+}
+
 

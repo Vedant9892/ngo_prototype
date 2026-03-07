@@ -6,6 +6,7 @@ import Loader from '../components/ui/Loader';
 import LandingPage from '../pages/Landing/LandingPage';
 import EventListingPage from '../pages/EventListing/EventListingPage';
 import EventDetailsPage from '../pages/EventDetails/EventDetailsPage';
+import EventsMapPage from '../pages/EventsMap/EventsMapPage';
 import CreateEventPage from '../pages/CreateEvent/CreateEventPage';
 import VolunteerDashboard from '../pages/VolunteerDashboard/VolunteerDashboard';
 import CoordinatorDashboard from '../pages/CoordinatorDashboard/CoordinatorDashboard';
@@ -63,6 +64,7 @@ export default function AppRoutes() {
     <Routes>
       <Route path="/" element={<LandingPage />} />
       <Route path="/events" element={<EventListingPage />} />
+      <Route path="/events/map" element={<EventsMapPage />} />
       <Route path="/events/explore" element={<Navigate to="/events" replace />} />
       <Route path="/events/:id" element={<EventDetailsPage />} />
       <Route path="/login" element={<LoginPage />} />

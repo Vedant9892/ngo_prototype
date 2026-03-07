@@ -34,6 +34,10 @@ const eventSchema = new mongoose.Schema(
       type: String,
       trim: true,
     },
+    coordinates: {
+      lat: { type: Number, default: null },
+      lng: { type: Number, default: null },
+    },
     mode: {
       type: String,
       enum: ['Online', 'Offline', 'Hybrid'],
