@@ -19,6 +19,25 @@ function MapUpdater({ center, zoom }) {
   return null;
 }
 
+function makeIcon(color = '#10b981') {
+  return L.divIcon({
+    className: '',
+    html: `<div class="animate-marker-pulse" style="
+      width:30px;height:42px;
+      display:flex;align-items:center;justify-content:center;
+      filter: drop-shadow(0 3px 5px rgba(0,0,0,0.3));
+    ">
+      <svg width="30" height="42" viewBox="0 0 30 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M15 0C6.71573 0 0 6.71573 0 15C0 26.25 15 42 15 42C15 42 30 26.25 30 15C30 6.71573 23.2843 0 15 0Z" fill="${color}"/>
+        <circle cx="15" cy="15" r="6" fill="white" fill-opacity="0.9"/>
+      </svg>
+    </div>`,
+    iconSize: [30, 42],
+    iconAnchor: [15, 42],
+    popupAnchor: [0, -38],
+  });
+}
+
 export default function EventLocationMap({ location, className = '', height = '200px', showTitle = true }) {
   const [coords, setCoords] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -120,7 +139,7 @@ export default function EventLocationMap({ location, className = '', height = '2
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
-          <Marker position={coords}>
+          <Marker position={coords} icon={makeIcon()}>
             <Popup>{location}</Popup>
           </Marker>
         </MapContainer>
