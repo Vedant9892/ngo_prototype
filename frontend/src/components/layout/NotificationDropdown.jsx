@@ -25,9 +25,8 @@ function NotificationItem({ n, onMarkAsRead }) {
     if (!n.isRead) onMarkAsRead(id);
   };
 
-  const baseClasses = `w-full text-left px-3 py-2.5 border-b last:border-b-0 hover:bg-gray-50 transition-colors ${
-    !n.isRead ? 'bg-blue-50/50' : ''
-  }`;
+  const baseClasses = `w-full text-left px-3 py-2.5 border-b last:border-b-0 hover:bg-gray-50 transition-colors ${!n.isRead ? 'bg-blue-50/50' : ''
+    }`;
 
   const badgeStyles = {
     DIRECT_MESSAGE: 'bg-blue-100 text-blue-700',
@@ -139,7 +138,7 @@ export default function NotificationDropdown({ mobile = false }) {
       </button>
 
       {isOpen && (
-        <div className={`${mobile ? 'relative mt-2 w-full' : 'absolute right-0 mt-2 w-80'} max-h-96 overflow-y-auto bg-white rounded-lg shadow-lg border z-50`}>
+        <div className={`${mobile ? 'relative mt-2 w-full' : 'absolute right-0 mt-2 w-80'} max-h-96 overflow-y-auto bg-white rounded-lg shadow-lg border z-[1002]`}>
           <div className="p-2 border-b text-sm font-medium text-gray-700">Notifications</div>
           <div className="max-h-72 overflow-y-auto">
             {notifications.length === 0 ? (

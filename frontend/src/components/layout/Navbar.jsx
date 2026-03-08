@@ -26,19 +26,17 @@ export default function Navbar() {
 
   const navLinkClass = (path) =>
     `relative text-sm font-semibold transition-all duration-300
-     ${
-       location.pathname === path
-         ? "text-emerald-800"
-         : "text-slate-700 hover:text-emerald-700"
-     }`;
+     ${location.pathname === path
+      ? "text-emerald-800"
+      : "text-slate-700 hover:text-emerald-700"
+    }`;
 
   return (
     <nav
-      className={`fixed w-full z-50 transition-all duration-300 ${
-        scrolled
+      className={`fixed w-full z-[1001] transition-all duration-300 ${scrolled
           ? "theme-glass-nav shadow-md py-3"
           : "theme-glass-nav py-4"
-      }`}
+        }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center">
 
@@ -73,7 +71,7 @@ export default function Navbar() {
           <Link to="/about" className={navLinkClass("/about")}>
             About
           </Link>
-          
+
           {token && (
             <Link to={dashboardPath} className={navLinkClass(dashboardPath)}>
               Dashboard
@@ -154,7 +152,7 @@ export default function Navbar() {
               </Link>
             </>
           )}
-          </div>
+        </div>
 
         <button
           className="md:hidden text-gray-700 p-2 -mr-2"
