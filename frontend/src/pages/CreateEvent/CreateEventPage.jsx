@@ -13,7 +13,6 @@ export default function CreateEventPage() {
   const [coordinators, setCoordinators] = useState([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
-
   useEffect(() => {
     getNGOCoordinators().then((list) => setCoordinators(Array.isArray(list) ? list : []));
   }, []);
