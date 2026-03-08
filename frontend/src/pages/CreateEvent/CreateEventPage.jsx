@@ -2,7 +2,6 @@ import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Upload, X, Plus } from 'lucide-react';
 import { createEvent, getNGOCoordinators } from '../../services/eventService';
-
 export default function CreateEventPage() {
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
