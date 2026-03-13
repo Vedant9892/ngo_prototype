@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, Map, List, Filter } from 'lucide-react';
+import { Search, Map, List, Filter, ChevronDown } from 'lucide-react';
 import { getEvents, registerForEvent } from '../../services/eventService';
 import { useAuth } from '../../hooks/useAuth';
 import EventsMapView from '../../components/map/EventsMapView';
@@ -70,9 +70,8 @@ export default function EventsMapPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header */}
       <div className="bg-gradient-to-r from-emerald-700 to-emerald-500 text-white py-8 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
+        <div className="max-w-7xl mx-auto my-20">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <h1 className="text-3xl font-bold mb-1 flex items-center gap-2">
@@ -81,16 +80,15 @@ export default function EventsMapPage() {
               </h1>
               <p className="text-emerald-100">Explore all events near you on the map and sign up directly.</p>
             </div>
-            <Link
+            {/* <Link
               to="/events"
               className="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-emerald-700 font-semibold rounded-lg hover:shadow-lg transition-all"
             >
               <List className="h-4 w-4" />
               List View
-            </Link>
+            </Link> */}
           </div>
 
-          {/* Search & Filter bar */}
           <div className="mt-6 flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-emerald-300" />
@@ -102,16 +100,21 @@ export default function EventsMapPage() {
                 className="w-full pl-9 pr-4 py-2.5 rounded-lg bg-white/15 text-white placeholder-emerald-200 border border-white/30 focus:outline-none focus:ring-2 focus:ring-white/50"
               />
             </div>
-            <select
-              value={modeFilter}
-              onChange={(e) => setModeFilter(e.target.value)}
-              className="px-4 py-2.5 rounded-lg bg-white/15 text-white border border-white/30 focus:outline-none focus:ring-2 focus:ring-white/50"
-            >
-              <option value="">All Modes</option>
-              <option value="Offline">Offline</option>
-              <option value="Online">Online</option>
-              <option value="Hybrid">Hybrid</option>
-            </select>
+            <div className="relative w-40">
+              <select
+                value={modeFilter}
+                onChange={(e) => setModeFilter(e.target.value)}
+                className="w-full appearance-none pl-4 pr-10 py-2.5 rounded-lg bg-white/15 text-white border border-white/30 focus:outline-none focus:ring-2 focus:ring-white/50 backdrop-blur-sm"
+              >
+                <option className="text-black" value="">All Modes</option>
+                <option className="text-black" value="Offline">Offline</option>
+                <option className="text-black" value="Online">Online</option>
+                <option className="text-black" value="Hybrid">Hybrid</option>
+              </select>
+
+              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white pointer-events-none" />
+            </div>
+
           </div>
         </div>
       </div>

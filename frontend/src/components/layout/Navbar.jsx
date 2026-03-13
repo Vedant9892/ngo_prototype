@@ -21,7 +21,7 @@ export default function Navbar() {
     `relative text-sm font-semibold transition-all duration-300
      ${location.pathname === path
       ? "text-black-800"
-      : "text-slate-700 hover:text-black-700"
+      : "text-slate-700 hover:text-black-900"
     }`;
 
   return (
@@ -33,7 +33,7 @@ export default function Navbar() {
         <Link to="/" className="flex items-center group">
           <div className="flex items-center">
             <img
-              src="/img/logoo.png"
+              src="/img/logooo.png"
               alt="Logo"
               className="h-10 w-auto scale-240"
             />
@@ -132,14 +132,14 @@ export default function Navbar() {
             <>
               <Link
                 to="/login"
-                className="text-sm font-medium text-gray-700 hover:text-emerald-700 transition"
+                className="text-sm font-medium text-black-700 hover:text-emerald-700 transition"
               >
                 Sign In
               </Link>
 
               <Link
                 to="/register"
-                className="px-6 py-2 bg-gradient-to-r from-emerald-700 to-teal-600 text-white rounded-xl font-semibold shadow-lg hover:scale-105 transition"
+                className="px-6 py-2 bg-green-600 text-white rounded-xl font-semibold shadow-lg hover:scale-105 transition"
               >
                 Get Started
               </Link>
@@ -148,7 +148,7 @@ export default function Navbar() {
         </div>
 
         <button
-          className="md:hidden text-gray-700 p-2 -mr-2"
+          className="md:hidden text-black p-2 -mr-2"
           onClick={() => setIsOpen(!isOpen)}
           aria-label="Toggle menu"
         >
@@ -162,7 +162,7 @@ export default function Navbar() {
           <div className="px-4 py-4 space-y-1">
             <Link to="/" className="block py-3 text-slate-700 hover:text-emerald-700 font-medium" onClick={() => setIsOpen(false)}>Home</Link>
             <Link to="/events" className="block py-3 text-slate-700 hover:text-emerald-700 font-medium" onClick={() => setIsOpen(false)}>Explore Events</Link>
-            <Link to="/events/map" className="block py-3 text-slate-700 hover:text-emerald-700 font-medium" onClick={() => setIsOpen(false)}>🗺 Event Map</Link>
+            <Link to="/events/map" className="block py-3 text-slate-700 hover:text-emerald-700 font-medium" onClick={() => setIsOpen(false)}>Event Map</Link>
             <Link to="/stories" className="block py-3 text-slate-700 hover:text-emerald-700 font-medium" onClick={() => setIsOpen(false)}>Impact Stories</Link>
             <Link to="/about" className="block py-3 text-slate-700 hover:text-emerald-700 font-medium" onClick={() => setIsOpen(false)}>About</Link>
 
@@ -197,7 +197,7 @@ export default function Navbar() {
                 <Link to="/login" className="block py-3 text-center border border-gray-300 rounded-lg font-medium" onClick={() => setIsOpen(false)}>
                   Sign In
                 </Link>
-                <Link to="/register" className="block py-3 text-center bg-gradient-to-r from-emerald-700 to-teal-600 text-white rounded-lg font-semibold" onClick={() => setIsOpen(false)}>
+                <Link to="/register" className="block py-3 text-center bg-green-600 text-white rounded-lg font-semibold" onClick={() => setIsOpen(false)}>
                   Get Started
                 </Link>
               </div>

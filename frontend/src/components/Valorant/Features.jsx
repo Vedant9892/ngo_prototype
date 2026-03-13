@@ -66,13 +66,13 @@ const BentoCard = ({ src, title, description }) => {
 
 const Features = () => {
   return (
-    <section className="bg-black pb-52">
+    <section className="bg-white pb-52">
       <div className="container px-3 mx-auto md:px-10">
         <div className="px-5 py-32">
-          <p className="text-lg font-circular-web text-blue-50">
+          <p className="text-lg font-circular-web text-black-50">
             EMPATHY IS YOUR GREATEST STRENGTH.
           </p>
-          <p className="max-w-md text-lg opacity-50 font-circular-web text-blue-50">
+          <p className="max-w-md text-lg opacity-70 font-circular-web text-black-50">
             More than just volunteering, you’ll join a community of dedicated
             individuals armed with passion and purpose, creating lasting impact
             for those who need it most.
@@ -139,7 +139,7 @@ const Features = () => {
           </BentoTilt>
 
           <BentoTilt className="bento-tilt_2">
-            <div className="flex flex-col justify-between p-5 size-full bg-green-300">
+            <div className="flex flex-col justify-between p-5 size-full bg-green-600">
               <h1 className="text-black bento-title special-font max-w-64">
                 m<b>o</b>re co<b>m</b>ing s<b>o</b>on!
               </h1>

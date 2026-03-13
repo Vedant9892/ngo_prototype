@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, MapPin, Calendar, Users, TrendingUp, ChevronDown } from 'lucide-react';
+import { Search, MapPin, Calendar, Users, TrendingUp, ChevronDown, Map } from 'lucide-react';
 import { getEvents } from '../../services/eventService';
 import Loader from '../../components/ui/Loader';
 
@@ -156,80 +156,95 @@ export default function EventListingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto">
-        <div className="mb-6 sm:mb-8">
-          <h1 className="text-2xl sm:text-4xl font-bold text-gray-900 mb-2">Discover Opportunities</h1>
-          <p className="text-base sm:text-lg text-gray-600">Find volunteer events that match your passion and skills</p>
-        </div>
+    <div className="min-h-screen bg-gray-50">
 
-        <div className="bg-white rounded-xl shadow-sm p-4 sm:p-6 mb-6 sm:mb-8">
-          <div className="flex flex-col lg:flex-row gap-4">
+      {/* Hero Section */}
+      <div className="bg-gradient-to-r from-emerald-700 to-emerald-500 text-white py-8 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto my-20">
+
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h1 className="text-3xl font-bold mb-1 flex items-center gap-2">
+                <Search className="h-8 w-8" />
+                Discover Opportunities
+              </h1>
+              <p className="text-emerald-100">
+                Find volunteer events that match your passion and skills
+              </p>
+            </div>
+
+            <Link
+              to="/events/map"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-emerald-700 font-semibold rounded-lg hover:shadow-lg transition-all"
+            >
+              <Map className="h-4 w-4" />
+              Map View
+            </Link>
+          </div>
+
+          {/* Filters */}
+          <div className="mt-6 flex flex-col lg:flex-row gap-4">
             <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-emerald-300 h-5 w-5" />
               <input
                 type="text"
                 placeholder="Search events..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                className="w-full pl-10 pr-4 py-3 rounded-lg bg-white/15 text-white placeholder-emerald-200 border border-white/30 focus:ring-2 focus:ring-white/50 focus:outline-none"
               />
             </div>
-            <div className="flex flex-col sm:flex-row gap-4">
-              <div className="relative">
+
+            <div className="flex flex-col sm:flex-row gap-3">
+
+              <div className="relative w-44">
                 <select
                   value={locationFilter}
                   onChange={(e) => setLocationFilter(e.target.value)}
-                  className="appearance-none pl-4 pr-10 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-white cursor-pointer"
+                  className="w-full appearance-none pl-4 pr-10 py-2.5 rounded-lg bg-white/15 text-white border border-white/30 focus:outline-none focus:ring-2 focus:ring-white/50 backdrop-blur-sm"
                 >
-                  <option value="all">All Locations</option>
-                  <option value="Mumbai">Mumbai</option>
-                  <option value="Delhi">Delhi</option>
-                  <option value="Bangalore">Bangalore</option>
-                  <option value="Chennai">Chennai</option>
-                  <option value="Pune">Pune</option>
-                  <option value="Online">Online</option>
+                  <option className="text-black" value="all">All Locations</option>
+                  <option className="text-black" value="Mumbai">Mumbai</option>
+                  <option className="text-black" value="Delhi">Delhi</option>
+                  <option className="text-black" value="Bangalore">Bangalore</option>
+                  <option className="text-black" value="Chennai">Chennai</option>
+                  <option className="text-black" value="Pune">Pune</option>
                 </select>
-                <ChevronDown className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5 pointer-events-none" />
+
+                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 text-white h-4 w-4 pointer-events-none" />
               </div>
-              <div className="relative">
-                <select
-                  value={skillFilter}
-                  onChange={(e) => setSkillFilter(e.target.value)}
-                  className="appearance-none pl-4 pr-10 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-white cursor-pointer"
-                >
-                  <option value="all">All Skills</option>
-                  <option value="Teaching">Teaching</option>
-                  <option value="Programming">Programming</option>
-                  <option value="Teamwork">Teamwork</option>
-                  <option value="Communication">Communication</option>
-                  <option value="Organization">Organization</option>
-                </select>
-                <ChevronDown className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5 pointer-events-none" />
-              </div>
-              <div className="relative">
+
+              <div className="relative w-40">
                 <select
                   value={modeFilter}
                   onChange={(e) => setModeFilter(e.target.value)}
-                  className="appearance-none pl-4 pr-10 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-white cursor-pointer"
+                  className="w-full appearance-none pl-4 pr-10 py-2.5 rounded-lg bg-white/15 text-white border border-white/30 focus:outline-none focus:ring-2 focus:ring-white/50 backdrop-blur-sm"
                 >
-                  <option value="all">All Modes</option>
-                  <option value="Online">Online</option>
-                  <option value="Offline">Offline</option>
-                  <option value="Hybrid">Hybrid</option>
+                  <option className="text-black" value="all">All Modes</option>
+                  <option className="text-black" value="Online">Online</option>
+                  <option className="text-black" value="Offline">Offline</option>
+                  <option className="text-black" value="Hybrid">Hybrid</option>
                 </select>
-                <ChevronDown className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5 pointer-events-none" />
+
+                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 text-white h-4 w-4 pointer-events-none" />
               </div>
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Events Section */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
         {trendingEvents.length > 0 && (
           <div className="mb-12">
             <div className="flex items-center mb-6">
               <TrendingUp className="h-6 w-6 text-orange-500 mr-2" />
-              <h2 className="text-2xl font-bold text-gray-900">Trending Opportunities</h2>
+              <h2 className="text-2xl font-bold text-gray-900">
+                Trending Opportunities
+              </h2>
             </div>
+
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {trendingEvents.map((event) => (
                 <EventCard key={event.id ?? event._id} event={event} />
@@ -241,23 +256,28 @@ export default function EventListingPage() {
         <div className="mb-6">
           <h2 className="text-2xl font-bold text-gray-900 mb-2">All Events</h2>
           <p className="text-gray-600">
-            {filteredEvents.length} {filteredEvents.length === 1 ? 'opportunity' : 'opportunities'} found
+            {filteredEvents.length} {filteredEvents.length === 1 ? "opportunity" : "opportunities"} found
           </p>
         </div>
 
         {filteredEvents.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredEvents.map((event) => (
-            <EventCard key={event.id ?? event._id} event={event} />
+            {filteredEvents.map((event) => (
+              <EventCard key={event.id ?? event._id} event={event} />
             ))}
           </div>
         ) : (
           <div className="text-center py-12 bg-white rounded-xl">
-            <p className="text-gray-500 text-lg">No events found. Check back later for new opportunities.</p>
+            <p className="text-gray-500 text-lg">
+              No events found. Check back later for new opportunities.
+            </p>
           </div>
         )}
+
       </div>
+
     </div>
   );
+
 }
 
