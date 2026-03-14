@@ -7,7 +7,8 @@
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "seed": "node src/seed.js",
-    "fix-event-roles": "node src/scripts/fix-event-roles.js"
+    "fix-event-roles": "node src/scripts/fix-event-roles.js",
+    "create-admin": "node src/scripts/create-admin.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",

@@ -1,6 +1,17 @@
 import mongoose from 'mongoose';
 
-const NOTIFICATION_TYPES = ['DIRECT_MESSAGE', 'EVENT_BROADCAST', 'EMERGENCY_ALERT'];
+const NOTIFICATION_TYPES = [
+  'DIRECT_MESSAGE',
+  'EVENT_BROADCAST',
+  'EMERGENCY_ALERT',
+  'NGO_APPROVAL',
+  'NGO_REJECTION',
+  'DONATION_REQUEST',
+  'DONATION_APPROVED',
+  'DONATION_DECLINED',
+  'PICKUP_SCHEDULED',
+  'SYSTEM',
+];
 
 const notificationSchema = new mongoose.Schema(
   {
@@ -17,7 +28,17 @@ const notificationSchema = new mongoose.Schema(
     eventId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Event',
-      required: true,
+    },
+    referenceType: {
+      type: String,
+      trim: true,
+    },
+    referenceId: {
+      type: mongoose.Schema.Types.ObjectId,
+    },
+    actionUrl: {
+      type: String,
+      trim: true,
     },
     type: {
       type: String,
