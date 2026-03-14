@@ -115,16 +115,22 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center py-8 sm:py-12 px-4 bg-gradient-to-b from-emerald-50 to-white">
-      <div className="max-w-2xl w-full">
-        <div className="text-center mb-6 sm:mb-8">
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Create your account</h1>
-          <p className="mt-2 text-sm sm:text-base text-gray-600">
-            Volunteers can join instantly. NGO accounts are verified before access is enabled.
+    <div className="min-h-screen relative flex items-center justify-center py-12 px-4 overflow-hidden bg-gradient-to-br from-emerald-50 via-white to-teal-50">
+      {/* Decorative Background Elements */}
+      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-emerald-200/30 rounded-full blur-3xl pointer-events-none translate-x-1/3 -translate-y-1/3" />
+      <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-teal-200/30 rounded-full blur-3xl pointer-events-none -translate-x-1/3 translate-y-1/3" />
+
+      <div className="max-w-2xl w-full relative z-10 my-8 pt-14">
+        <div className="text-center mb-8 sm:mb-10">
+          <h1 className="text-3xl sm:text-4xl font-extrabold bg-gradient-to-r from-emerald-900 to-emerald-700 bg-clip-text text-transparent mb-3">
+            Join SevaSetu
+          </h1>
+          <p className="text-sm sm:text-base text-gray-600 font-medium max-w-lg mx-auto leading-relaxed">
+            Volunteers can start participating instantly. NGO accounts are verified by our team before accessing the platform.
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-md p-6 sm:p-8 border border-emerald-100">
+        <form onSubmit={handleSubmit} className="bg-white/80 backdrop-blur-2xl border border-black/20 shadow-xl shadow-emerald-900/5 rounded-3xl p-6 sm:p-10">
           {error && (
             <div className="mb-6 p-4 bg-red-50 text-red-600 rounded-lg text-sm">{error}</div>
           )}
@@ -137,7 +143,7 @@ export default function RegisterPage() {
 
           <div className="mb-6">
             <label className="block text-sm font-semibold text-gray-700 mb-3">Join as</label>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {ROLE_OPTIONS.map((opt) => {
                 const Icon = opt.icon;
                 const isSelected = role === opt.value;
@@ -146,18 +152,18 @@ export default function RegisterPage() {
                     key={opt.value}
                     type="button"
                     onClick={() => setRole(opt.value)}
-                    className={`flex items-start gap-3 p-4 rounded-xl border-2 text-left transition-colors ${
+                    className={`flex items-start gap-4 p-5 rounded-2xl border-2 text-left transition-all duration-300 group ${
                       isSelected
-                        ? 'border-emerald-700 bg-emerald-50'
-                        : 'border-gray-200 hover:border-gray-300'
+                        ? 'border-emerald-500 bg-emerald-50/50 shadow-sm shadow-emerald-100'
+                        : 'border-white/60 bg-white hover:border-emerald-200 hover:bg-emerald-50/30'
                     }`}
                   >
-                    <div className={`p-2 rounded-lg ${isSelected ? 'bg-emerald-100' : 'bg-gray-100'}`}>
-                      <Icon className={`h-5 w-5 ${isSelected ? 'text-emerald-700' : 'text-gray-600'}`} />
+                    <div className={`p-2.5 rounded-xl transition-colors duration-300 ${isSelected ? 'bg-emerald-500 text-white shadow-md shadow-emerald-200' : 'bg-slate-100 text-slate-500 group-hover:bg-emerald-100 group-hover:text-emerald-600'}`}>
+                      <Icon className="h-5 w-5" />
                     </div>
                     <div>
-                      <div className="font-semibold text-gray-900">{opt.label}</div>
-                      <div className="text-sm text-gray-600">{opt.desc}</div>
+                      <div className={`font-bold transition-colors duration-300 ${isSelected ? 'text-emerald-900' : 'text-slate-700 group-hover:text-emerald-800'}`}>{opt.label}</div>
+                      <div className="text-xs text-slate-500 mt-1 leading-relaxed">{opt.desc}</div>
                     </div>
                   </button>
                 );
@@ -191,10 +197,10 @@ export default function RegisterPage() {
           />
 
           {needsOrganization && (
-            <div className="mt-6 rounded-2xl border border-emerald-100 bg-emerald-50/60 p-5 space-y-4">
-              <div className="flex items-center gap-2 text-emerald-900 font-semibold">
+            <div className="mt-8 rounded-2xl border border-emerald-100/50 bg-emerald-50/30 p-6 space-y-5 transition-all duration-500">
+              <div className="flex items-center justify-center gap-2 pb-2 border-b border-emerald-100/50 text-emerald-800 font-bold mb-4">
                 <Building2 className="h-5 w-5" />
-                NGO Verification Details
+                <span className="tracking-wide uppercase text-sm">NGO Verification Details</span>
               </div>
               <Input
                 label="Organization"
@@ -249,19 +255,22 @@ export default function RegisterPage() {
             </div>
           )}
 
-          <Button type="submit" disabled={loading} className="w-full mt-6">
+          <Button type="submit" disabled={loading} className="w-full mt-8 py-3.5 rounded-xl bg-gradient-to-r from-emerald-700 to-emerald-600 hover:from-emerald-800 hover:to-emerald-700 text-white font-bold text-lg shadow-md hover:shadow-emerald-200 transition-all duration-300">
             {loading
               ? 'Submitting...'
               : needsOrganization
-                ? 'Submit for Approval'
+                ? 'Submit Application'
                 : 'Create Account'}
           </Button>
-          <p className="mt-6 text-center text-gray-600 text-sm">
-            Already have an account?{' '}
-            <Link to="/login" className="text-emerald-700 font-semibold hover:underline">
-              Sign In
-            </Link>
-          </p>
+
+          <div className="mt-8 text-center">
+            <p className="text-gray-600 text-sm font-medium">
+              Already have an account?{' '}
+              <Link to="/login" className="text-emerald-700 font-bold hover:text-emerald-800 hover:underline transition-colors">
+                Sign In
+              </Link>
+            </p>
+          </div>
         </form>
       </div>
     </div>
