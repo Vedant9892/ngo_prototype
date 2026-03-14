@@ -92,7 +92,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link to="/create-event" className="hover:text-emerald-400 transition-colors">
-                  Post an Event
+                  Host Event
                 </Link>
               </li>
               <li>

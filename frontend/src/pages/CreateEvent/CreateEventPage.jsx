@@ -99,7 +99,7 @@ export default function CreateEventPage() {
     <div className="min-h-screen bg-gray-50 py-6 sm:py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto">
         <div className="mb-6 sm:mb-8">
-          <h1 className="text-2xl sm:text-4xl font-bold text-gray-900 mb-2">Create New Event</h1>
+          <h1 className="text-2xl sm:text-4xl font-bold text-gray-900 mb-2">Host New Event</h1>
           <p className="text-base sm:text-lg text-gray-600">
             Fill in the details to post your volunteer opportunity
           </p>
@@ -445,7 +445,7 @@ export default function CreateEventPage() {
                   disabled={submitting}
                   className="px-8 py-3 bg-gradient-to-r from-emerald-700 to-emerald-500 text-white font-semibold rounded-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all disabled:opacity-50"
                 >
-                  {submitting ? 'Publishing...' : 'Publish Event'}
+                  {submitting ? 'Publishing...' : 'Host Event'}
                 </button>
               </div>
             </div>
@@ -455,4 +455,3 @@ export default function CreateEventPage() {
     </div>
   );
 }
-

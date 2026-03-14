@@ -206,3 +206,54 @@ export const updateEventCoordinates = async (eventId, lat, lng) => {
   return data;
 };
 
+// ─── Coordinator Report APIs ────────────────────────────────────────────────
+
+export const getCoordinatorEventStats = async (eventId) => {
+  try {
+    const { data } = await api.get(`/coordinator/events/${eventId}/stats`);
+    return data?.data ?? data;
+  } catch {
+    return null;
+  }
+};
+
+export const submitEventReport = async (eventId, reportData) => {
+  const { data } = await api.post(`/coordinator/events/${eventId}/report`, reportData);
+  return data;
+};
+
+export const getEventReport = async (eventId) => {
+  try {
+    const { data } = await api.get(`/coordinator/events/${eventId}/report`);
+    return data?.data ?? null;
+  } catch {
+    return null;
+  }
+};
+
+export const sendReportToAdmin = async (eventId) => {
+  const { data } = await api.put(`/coordinator/events/${eventId}/report/send`);
+  return data;
+};
+
+// ─── NGO/Admin Report APIs ──────────────────────────────────────────────────
+
+export const getAdminReports = async () => {
+  try {
+    const { data } = await api.get('/ngo/reports');
+    return data?.data ?? [];
+  } catch {
+    return [];
+  }
+};
+
+export const getAdminReportByEvent = async (eventId) => {
+  try {
+    const { data } = await api.get(`/ngo/reports/${eventId}`);
+    return data?.data ?? null;
+  } catch {
+    return null;
+  }
+};
+
+

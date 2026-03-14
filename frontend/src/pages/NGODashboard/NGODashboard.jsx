@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Users, Calendar, TrendingUp, Clock, Plus, Edit, Trash2, Eye, UserCheck, Download, FileText, Map } from 'lucide-react';
+import { Users, Calendar, TrendingUp, Clock, Plus, Edit, Trash2, Eye, UserCheck, Download, FileText, Map, ChevronDown, ChevronUp, User, Target, Activity, AlertCircle, Lightbulb, MessageSquare, BarChart3 } from 'lucide-react';
 import {
   getNGOStats,
   getNGOEvents,
@@ -8,6 +8,7 @@ import {
   getNGOCoordinators,
   updateEvent,
   updateEventCoordinates,
+  getAdminReports,
 } from '../../services/eventService';
 import Loader from '../../components/ui/Loader';
 import ManageCoordinatorsTab from './ManageCoordinatorsTab';
@@ -99,6 +100,13 @@ export default function NGODashboard() {
             <h1 className="text-3xl font-bold mb-2">NGO Dashboard</h1>
             <p className="text-emerald-100">Manage your events and track volunteer engagement</p>
           </div>
+          <Link
+            to="/create-event"
+            className="mt-4 sm:mt-0 inline-flex items-center px-6 py-3 bg-white text-emerald-700 font-semibold rounded-lg hover:shadow-lg transition-all"
+          >
+            <Plus className="h-5 w-5 mr-2" />
+            Host Event
+          </Link>
           <div className="mt-4 sm:mt-0 flex items-center gap-3">
             <Link
               to="/ngo/profile"
@@ -124,11 +132,10 @@ export default function NGODashboard() {
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`flex-shrink-0 px-4 sm:px-6 py-4 font-semibold transition-colors capitalize whitespace-nowrap ${
-                  activeTab === tab
-                    ? 'text-emerald-700 border-b-2 border-emerald-700'
-                    : 'text-gray-600 hover:text-gray-900'
-                }`}
+                className={`flex-shrink-0 px-4 sm:px-6 py-4 font-semibold transition-colors capitalize whitespace-nowrap ${activeTab === tab
+                  ? 'text-emerald-700 border-b-2 border-emerald-700'
+                  : 'text-gray-600 hover:text-gray-900'
+                  }`}
               >
                 {tab === 'events' ? 'Events' : tab === 'coordinators' ? 'Coordinators' : tab === 'map' ? '🗺 Event Map' : tab}
               </button>
@@ -168,21 +175,21 @@ function OverviewTab({ stats, events }) {
             <Users className="h-6 w-6 text-emerald-600" />
           </div>
           <div className="text-3xl font-bold text-gray-900">{stats.totalVolunteers}</div>
-          </div>
+        </div>
         <div className="bg-white rounded-xl shadow-md p-4 sm:p-6 border-l-4 border-emerald-500">
           <div className="flex items-center justify-between mb-2">
             <span className="text-gray-600">Active Events</span>
             <Calendar className="h-6 w-6 text-emerald-600" />
           </div>
           <div className="text-3xl font-bold text-gray-900">{stats.activeEvents}</div>
-          </div>
+        </div>
         <div className="bg-white rounded-xl shadow-md p-4 sm:p-6 border-l-4 border-purple-500">
           <div className="flex items-center justify-between mb-2">
             <span className="text-gray-600">Attendance Rate</span>
             <TrendingUp className="h-6 w-6 text-purple-500" />
           </div>
           <div className="text-3xl font-bold text-gray-900">{stats.attendanceRate}%</div>
-          </div>
+        </div>
         <div className="bg-white rounded-xl shadow-md p-4 sm:p-6 border-l-4 border-orange-500">
           <div className="flex items-center justify-between mb-2">
             <span className="text-gray-600">Volunteer Hours</span>
@@ -231,9 +238,9 @@ function OverviewTab({ stats, events }) {
           </div>
         ) : (
           <div className="text-center py-12 text-gray-500">
-            <p>No events yet. Create your first event to get started.</p>
+            <p>No events yet. Host your first event to get started.</p>
             <Link to="/create-event" className="mt-4 inline-block text-emerald-700 font-semibold hover:underline">
-              Create Event
+              Host Event
             </Link>
           </div>
         )}
@@ -292,7 +299,7 @@ function ManageEventsTab({ events, coordinators = [], onRefresh }) {
           className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-emerald-700 to-emerald-500 text-white font-semibold rounded-lg hover:shadow-lg transition-all"
         >
           <Plus className="h-5 w-5 mr-2" />
-          Create New Event
+          Host New Event
         </Link>
       </div>
 
@@ -362,10 +369,10 @@ function ManageEventsTab({ events, coordinators = [], onRefresh }) {
                       <span className="font-semibold text-gray-900">
                         {event.date
                           ? new Date(event.date).toLocaleDateString('en-US', {
-                              month: 'short',
-                              day: 'numeric',
-                              year: 'numeric',
-                            })
+                            month: 'short',
+                            day: 'numeric',
+                            year: 'numeric',
+                          })
                           : 'TBD'}
                       </span>
                     </div>
@@ -378,11 +385,10 @@ function ManageEventsTab({ events, coordinators = [], onRefresh }) {
                     <div>
                       <span className="text-gray-600">Status: </span>
                       <span
-                        className={`font-semibold ${
-                          (event.volunteersRegistered ?? 0) >= (event.volunteersRequired ?? 1)
-                            ? 'text-emerald-700'
-                            : 'text-orange-600'
-                        }`}
+                        className={`font-semibold ${(event.volunteersRegistered ?? 0) >= (event.volunteersRequired ?? 1)
+                          ? 'text-emerald-700'
+                          : 'text-orange-600'
+                          }`}
                       >
                         {(event.volunteersRegistered ?? 0) >= (event.volunteersRequired ?? 1)
                           ? 'Full'
@@ -397,9 +403,9 @@ function ManageEventsTab({ events, coordinators = [], onRefresh }) {
         </div>
       ) : (
         <div className="text-center py-12 bg-white rounded-xl text-gray-500">
-          <p className="text-lg">No events yet. Create your first event to get started.</p>
+          <p className="text-lg">No events yet. Host your first event to get started.</p>
           <Link to="/create-event" className="mt-4 inline-block text-emerald-700 font-semibold hover:underline">
-            Create Event
+            Host Event
           </Link>
         </div>
       )}
@@ -508,19 +514,18 @@ function RegistrationsTab({ registrations }) {
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                     {reg.date
                       ? new Date(reg.date).toLocaleDateString('en-US', {
-                          month: 'short',
-                          day: 'numeric',
-                          year: 'numeric',
-                        })
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric',
+                      })
                       : '-'}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <span
-                      className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                        (reg.status ?? '').toLowerCase() === 'confirmed'
-                          ? 'bg-emerald-100 text-emerald-700'
-                          : 'bg-yellow-100 text-yellow-600'
-                      }`}
+                      className={`px-3 py-1 rounded-full text-xs font-semibold ${(reg.status ?? '').toLowerCase() === 'confirmed'
+                        ? 'bg-emerald-100 text-emerald-700'
+                        : 'bg-yellow-100 text-yellow-600'
+                        }`}
                     >
                       {reg.status ?? 'Pending'}
                     </span>
@@ -584,22 +589,21 @@ function AttendanceTab({ events }) {
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
                       {event.date
                         ? new Date(event.date).toLocaleDateString('en-US', {
-                            month: 'short',
-                            day: 'numeric',
-                          })
+                          month: 'short',
+                          day: 'numeric',
+                        })
                         : '-'}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{registered}</td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{attended}</td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <span
-                        className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                          rate >= 90
-                            ? 'bg-emerald-100 text-emerald-700'
-                            : rate >= 70
+                        className={`px-3 py-1 rounded-full text-xs font-semibold ${rate >= 90
+                          ? 'bg-emerald-100 text-emerald-700'
+                          : rate >= 70
                             ? 'bg-yellow-100 text-yellow-600'
                             : 'bg-red-100 text-red-600'
-                        }`}
+                          }`}
                       >
                         {rate}%
                       </span>
@@ -620,8 +624,20 @@ function AttendanceTab({ events }) {
 }
 
 function ReportsTab({ events = [], registrations = [] }) {
+  const [adminReports, setAdminReports] = useState([]);
+  const [loadingReports, setLoadingReports] = useState(true);
+  const [expandedReportId, setExpandedReportId] = useState(null);
+
   const today = new Date();
   today.setHours(0, 0, 0, 0);
+
+  useEffect(() => {
+    setLoadingReports(true);
+    getAdminReports()
+      .then((data) => setAdminReports(Array.isArray(data) ? data : []))
+      .catch(() => setAdminReports([]))
+      .finally(() => setLoadingReports(false));
+  }, []);
 
   const completedEvents = events.filter((e) => {
     const d = e.date ? new Date(e.date) : null;
@@ -700,11 +716,154 @@ function ReportsTab({ events = [], registrations = [] }) {
   };
 
   return (
-    <div>
-      <h2 className="text-2xl font-bold text-gray-900 mb-6">Reports & Analytics</h2>
+    <div className="space-y-8">
+      <h2 className="text-2xl font-bold text-gray-900">Reports & Analytics</h2>
 
+      {/* ─── Coordinator-Submitted Reports ─── */}
+      <div className="bg-white rounded-xl shadow-md overflow-hidden">
+        <div className="px-6 py-4 bg-gradient-to-r from-purple-700 to-purple-600 text-white flex items-center gap-3">
+          <FileText className="h-5 w-5" />
+          <div>
+            <h3 className="font-bold text-lg">Coordinator Event Reports</h3>
+            <p className="text-purple-200 text-sm">Reports submitted by event coordinators</p>
+          </div>
+          {adminReports.length > 0 && (
+            <span className="ml-auto px-3 py-1 bg-white/20 text-white text-sm font-bold rounded-full">
+              {adminReports.length}
+            </span>
+          )}
+        </div>
+
+        <div className="p-4 sm:p-6">
+          {loadingReports ? (
+            <div className="text-center py-8 text-gray-400">Loading reports...</div>
+          ) : adminReports.length === 0 ? (
+            <div className="text-center py-10 border-2 border-dashed border-gray-200 rounded-xl">
+              <FileText className="h-12 w-12 mx-auto mb-3 text-gray-300" />
+              <p className="text-gray-500">No coordinator reports received yet.</p>
+              <p className="text-sm text-gray-400 mt-1">Reports will appear here once coordinators submit them.</p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {adminReports.map((report) => {
+                const isExpanded = expandedReportId === report.id;
+                return (
+                  <div key={report.id} className="border border-gray-200 rounded-xl overflow-hidden hover:border-purple-200 transition-colors">
+                    <button
+                      type="button"
+                      onClick={() => setExpandedReportId(isExpanded ? null : report.id)}
+                      className="w-full p-4 sm:p-5 text-left flex items-start gap-4 hover:bg-gray-50 transition-colors"
+                    >
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 mb-1">
+                          <h4 className="font-bold text-gray-900 truncate">{report.eventTitle}</h4>
+                          <span className="px-2 py-0.5 bg-emerald-100 text-emerald-700 text-xs font-bold rounded-full flex-shrink-0">
+                            Report Received
+                          </span>
+                        </div>
+                        <p className="text-sm text-gray-500">
+                          By {report.coordinatorName} · Sent {report.sentAt ? new Date(report.sentAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'recently'}
+                        </p>
+                      </div>
+                      {isExpanded ? <ChevronUp className="h-5 w-5 text-gray-400 flex-shrink-0" /> : <ChevronDown className="h-5 w-5 text-gray-400 flex-shrink-0" />}
+                    </button>
+
+                    {isExpanded && (
+                      <div className="px-4 sm:px-5 pb-5 border-t border-gray-100 bg-gray-50/50">
+                        {/* Analytics */}
+                        {report.analytics && (
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 mb-5">
+                            <div className="bg-white rounded-lg p-3 border border-gray-200">
+                              <p className="text-xs text-gray-500 mb-1">Registered</p>
+                              <p className="text-xl font-bold text-gray-900">{report.analytics.totalRegistered}</p>
+                            </div>
+                            <div className="bg-white rounded-lg p-3 border border-gray-200">
+                              <p className="text-xs text-gray-500 mb-1">Attended</p>
+                              <p className="text-xl font-bold text-emerald-700">{report.analytics.attended}</p>
+                            </div>
+                            <div className="bg-white rounded-lg p-3 border border-gray-200">
+                              <p className="text-xs text-gray-500 mb-1">Absent</p>
+                              <p className="text-xl font-bold text-amber-600">{report.analytics.absent}</p>
+                            </div>
+                            <div className="bg-white rounded-lg p-3 border border-gray-200">
+                              <p className="text-xs text-gray-500 mb-1">Attendance %</p>
+                              <p className="text-xl font-bold text-purple-700">{report.analytics.attendancePercent}%</p>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Report Content */}
+                        <div className="space-y-4">
+                          {report.summary && <ReportDetailSection icon={<FileText className="h-4 w-4" />} title="Event Summary" content={report.summary} />}
+                          {report.totalVolunteersParticipated > 0 && <ReportDetailSection icon={<Users className="h-4 w-4" />} title="Total Volunteers Participated" content={String(report.totalVolunteersParticipated)} />}
+                          {report.activitiesConducted && <ReportDetailSection icon={<Activity className="h-4 w-4" />} title="Activities Conducted" content={report.activitiesConducted} />}
+                          {report.challengesFaced && <ReportDetailSection icon={<AlertCircle className="h-4 w-4" />} title="Challenges Faced" content={report.challengesFaced} />}
+                          {report.impactCreated && <ReportDetailSection icon={<Target className="h-4 w-4" />} title="Impact Created" content={report.impactCreated} />}
+                          {report.volunteerPerformanceNotes && <ReportDetailSection icon={<MessageSquare className="h-4 w-4" />} title="Volunteer Performance Notes" content={report.volunteerPerformanceNotes} />}
+                          {report.suggestionsForFuture && <ReportDetailSection icon={<Lightbulb className="h-4 w-4" />} title="Suggestions for Future" content={report.suggestionsForFuture} />}
+                        </div>
+
+                        {/* Coordinator info + Download */}
+                        <div className="mt-5 pt-4 border-t border-gray-200 flex flex-col sm:flex-row sm:items-center gap-4">
+                          <div className="flex items-center gap-3 flex-1">
+                            <div className="w-8 h-8 rounded-full bg-purple-100 flex items-center justify-center">
+                              <User className="h-4 w-4 text-purple-600" />
+                            </div>
+                            <div>
+                              <p className="text-sm font-semibold text-gray-900">{report.coordinatorName}</p>
+                              <p className="text-xs text-gray-500">{report.coordinatorEmail}</p>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const rows = [
+                                { Section: 'Event', Value: report.eventTitle || '' },
+                                { Section: 'Date', Value: report.eventDate ? new Date(report.eventDate).toLocaleDateString() : '' },
+                                { Section: 'Coordinator', Value: report.coordinatorName || '' },
+                                { Section: 'Sent At', Value: report.sentAt ? new Date(report.sentAt).toLocaleString() : '' },
+                                { Section: 'Summary', Value: report.summary || '' },
+                                { Section: 'Volunteers Participated', Value: String(report.totalVolunteersParticipated || 0) },
+                                { Section: 'Activities Conducted', Value: report.activitiesConducted || '' },
+                                { Section: 'Challenges Faced', Value: report.challengesFaced || '' },
+                                { Section: 'Impact Created', Value: report.impactCreated || '' },
+                                { Section: 'Volunteer Performance', Value: report.volunteerPerformanceNotes || '' },
+                                { Section: 'Suggestions', Value: report.suggestionsForFuture || '' },
+                              ];
+                              if (report.analytics) {
+                                rows.push({ Section: 'Registered', Value: String(report.analytics.totalRegistered || 0) });
+                                rows.push({ Section: 'Attended', Value: String(report.analytics.attended || 0) });
+                                rows.push({ Section: 'Attendance %', Value: `${report.analytics.attendancePercent || 0}%` });
+                              }
+                              const esc = (v) => `"${String(v || '').replace(/"/g, '""').replace(/\n/g, ' ')}"`;
+                              const csv = ['Section,Value', ...rows.map((r) => `${esc(r.Section)},${esc(r.Value)}`)].join('\n');
+                              const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                              const url = URL.createObjectURL(blob);
+                              const a = document.createElement('a');
+                              a.href = url;
+                              a.download = `coordinator-report-${(report.eventTitle || 'event').replace(/\s+/g, '-').replace(/[^a-zA-Z0-9-]/g, '')}.csv`;
+                              a.click();
+                              URL.revokeObjectURL(url);
+                            }}
+                            className="inline-flex items-center gap-2 px-4 py-2 border-2 border-purple-600 text-purple-600 font-semibold rounded-lg hover:bg-purple-50 transition-colors text-sm"
+                          >
+                            <Download className="h-4 w-4" />
+                            Download Report
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* ─── CSV Downloads ─── */}
       <div className="bg-white rounded-xl shadow-md p-4 sm:p-8">
-        <h3 className="text-lg font-semibold text-gray-900 mb-2">Completed Events</h3>
+        <h3 className="text-lg font-semibold text-gray-900 mb-2">Completed Events — CSV Downloads</h3>
         <p className="text-gray-600 mb-6">
           Download Event, Impact, and Volunteer reports for each completed event.
         </p>
@@ -728,11 +887,11 @@ function ReportsTab({ events = [], registrations = [] }) {
                     <p className="text-sm text-gray-600 mt-1">
                       {event.date
                         ? new Date(event.date).toLocaleDateString('en-US', {
-                            weekday: 'short',
-                            month: 'short',
-                            day: 'numeric',
-                            year: 'numeric',
-                          })
+                          weekday: 'short',
+                          month: 'short',
+                          day: 'numeric',
+                          year: 'numeric',
+                        })
                         : '-'}
                       {event.location ? ` · ${event.location}` : ''}
                     </p>
@@ -769,6 +928,18 @@ function ReportsTab({ events = [], registrations = [] }) {
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+function ReportDetailSection({ icon, title, content }) {
+  return (
+    <div className="bg-white rounded-lg p-4 border border-gray-200">
+      <div className="flex items-center gap-2 mb-2">
+        <span className="text-purple-600">{icon}</span>
+        <h5 className="text-sm font-bold text-gray-800">{title}</h5>
+      </div>
+      <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-line">{content}</p>
     </div>
   );
 }
@@ -815,7 +986,7 @@ function NGOMapTab({ events, onRefresh }) {
         <div className="text-center py-16 bg-white rounded-xl border-2 border-dashed border-gray-200 text-gray-500">
           <p className="text-lg">No events to display on the map.</p>
           <Link to="/create-event" className="mt-4 inline-block text-emerald-700 font-semibold hover:underline">
-            Create an event
+            Host Event
           </Link>
         </div>
       ) : (
