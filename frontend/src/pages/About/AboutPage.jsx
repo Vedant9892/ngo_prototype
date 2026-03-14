@@ -6,17 +6,33 @@ export default function AboutPage() {
     <div className="bg-[#F8FAFC]">
 
       {/* HERO SECTION */}
-      <section className="bg-gradient-to-r from-emerald-700 to-teal-600 text-white py-12 sm:py-24 px-4 sm:px-6">
-        <div className="max-w-6xl mx-auto text-center">
-          <h1 className="text-2xl sm:text-4xl md:text-5xl font-bold mb-4 sm:mb-6">
-            About SevaSetu
-          </h1>
-          <p className="text-base sm:text-lg md:text-xl text-white/90 max-w-3xl mx-auto">
-            Empowering NGOs and volunteers through technology to create
-            measurable, scalable, and meaningful social impact.
-          </p>
+      <div className="relative overflow-hidden">
+        {/* Decorative blobs */}
+        <div className="absolute -top-40 -right-40 w-96 h-96 bg-emerald-200/20 rounded-full blur-3xl" />
+        <div className="absolute -bottom-20 -left-20 w-72 h-72 bg-teal-200/20 rounded-full blur-3xl" />
+
+        <div className="relative bg-gradient-to-r from-emerald-700 to-emerald-500 text-white">
+          {/* Pattern overlay */}
+          <div
+            className="absolute inset-0 opacity-5"
+            style={{
+              backgroundImage:
+                'radial-gradient(circle at 1px 1px, white 1px, transparent 0)',
+              backgroundSize: '32px 32px',
+            }}
+          />
+
+          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-12 md:pt-36 md:pb-16 lg:pt-40 lg:pb-20 text-center">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 sm:mb-6">
+              About SevaSetu
+            </h1>
+            <p className="text-lg text-emerald-100/70 max-w-3xl mx-auto leading-relaxed">
+              Empowering NGOs and volunteers through technology to create
+              measurable, scalable, and meaningful social impact.
+            </p>
+          </div>
         </div>
-      </section>
+      </div>
 
       {/* PROBLEM SECTION */}
       <section className="py-12 sm:py-20 px-4 sm:px-6">

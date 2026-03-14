@@ -94,38 +94,52 @@ export default function NGODashboard() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="bg-gradient-to-r from-emerald-700 to-emerald-500 text-white py-8 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center">
-          <div>
-            <h1 className="text-3xl font-bold mb-2">NGO Dashboard</h1>
-            <p className="text-emerald-100">Manage your events and track volunteer engagement</p>
-          </div>
-          <Link
-            to="/create-event"
-            className="mt-4 sm:mt-0 inline-flex items-center px-6 py-3 bg-white text-emerald-700 font-semibold rounded-lg hover:shadow-lg transition-all"
-          >
-            <Plus className="h-5 w-5 mr-2" />
-            Host Event
-          </Link>
-          <div className="mt-4 sm:mt-0 flex items-center gap-3">
-            <Link
-              to="/ngo/profile"
-              className="inline-flex items-center px-5 py-3 border border-white/60 text-white font-semibold rounded-lg hover:bg-white/10 transition-all"
-            >
-              NGO Profile
-            </Link>
-            <Link
-              to="/create-event"
-              className="inline-flex items-center px-6 py-3 bg-white text-emerald-700 font-semibold rounded-lg hover:shadow-lg transition-all"
-            >
-              <Plus className="h-5 w-5 mr-2" />
-              Create Event
-            </Link>
+      {/* ════════════ Hero Section ════════════ */}
+      <div className="relative overflow-hidden mb-8">
+        {/* Decorative blobs */}
+        <div className="absolute -top-40 -right-40 w-96 h-96 bg-emerald-200/20 rounded-full blur-3xl" />
+        <div className="absolute -bottom-20 -left-20 w-72 h-72 bg-teal-200/20 rounded-full blur-3xl" />
+
+        <div className="relative bg-gradient-to-r from-emerald-700 to-emerald-500 text-white">
+          {/* Pattern overlay */}
+          <div
+            className="absolute inset-0 opacity-5"
+            style={{
+              backgroundImage:
+                'radial-gradient(circle at 1px 1px, white 1px, transparent 0)',
+              backgroundSize: '32px 32px',
+            }}
+          />
+
+          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-12 md:pt-36 md:pb-16 lg:pt-40 lg:pb-20">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
+              <div className="max-w-2xl">
+                <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 sm:mb-6">NGO Dashboard</h1>
+                <p className="text-lg text-emerald-100/70 max-w-3xl leading-relaxed">
+                  Manage your events and track volunteer engagement
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <Link
+                  to="/ngo/profile"
+                  className="inline-flex items-center px-5 py-3 border border-white/60 text-white font-semibold rounded-xl hover:bg-white/10 transition-all"
+                >
+                  NGO Profile
+                </Link>
+                <Link
+                  to="/create-event"
+                  className="inline-flex items-center px-6 py-3 bg-white text-emerald-800 font-bold rounded-xl hover:shadow-xl hover:shadow-white/10 transition-all hover:scale-105 active:scale-100"
+                >
+                  <Plus className="h-5 w-5 mr-2" />
+                  Host Event
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="bg-white rounded-lg shadow-sm mb-8 overflow-hidden">
           <div className="flex overflow-x-auto border-b -mb-px" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
             {['overview', 'events', 'map', 'registrations', 'coordinators', 'attendance', 'reports'].map((tab) => (
@@ -137,7 +151,7 @@ export default function NGODashboard() {
                   : 'text-gray-600 hover:text-gray-900'
                   }`}
               >
-                {tab === 'events' ? 'Events' : tab === 'coordinators' ? 'Coordinators' : tab === 'map' ? '🗺 Event Map' : tab}
+                {tab === 'events' ? 'Events' : tab === 'coordinators' ? 'Coordinators' : tab === 'map' ? 'Event Map' : tab}
               </button>
             ))}
           </div>

@@ -92,17 +92,36 @@ export default function AdminDashboard() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <div className="bg-slate-900 text-white px-4 sm:px-6 lg:px-8 py-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex items-center gap-3 mb-2">
-            <ShieldCheck className="h-8 w-8 text-emerald-300" />
-            <h1 className="text-3xl font-bold">Platform Admin Dashboard</h1>
+      {/* ════════════ Hero Section ════════════ */}
+      <div className="relative overflow-hidden mb-8">
+        {/* Decorative blobs */}
+        <div className="absolute -top-40 -right-40 w-96 h-96 bg-emerald-200/20 rounded-full blur-3xl" />
+        <div className="absolute -bottom-20 -left-20 w-72 h-72 bg-teal-200/20 rounded-full blur-3xl" />
+
+        <div className="relative bg-gradient-to-r from-emerald-700 to-emerald-500 text-white">
+          {/* Pattern overlay */}
+          <div
+            className="absolute inset-0 opacity-5"
+            style={{
+              backgroundImage:
+                'radial-gradient(circle at 1px 1px, white 1px, transparent 0)',
+              backgroundSize: '32px 32px',
+            }}
+          />
+
+          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-12 md:pt-36 md:pb-16 lg:pt-40 lg:pb-20">
+            <div className="flex items-center gap-3 mb-4 sm:mb-6">
+              <ShieldCheck className="h-10 w-10 text-emerald-300" />
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold">Platform Admin Dashboard</h1>
+            </div>
+            <p className="text-lg text-emerald-100/70 max-w-3xl leading-relaxed">
+              Approve NGO identities, review platform users, monitor donations, and oversee events.
+            </p>
           </div>
-          <p className="text-slate-300">Approve NGO identities, review platform users, monitor donations, and oversee events.</p>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-8">
           <div className="flex overflow-x-auto">
             {tabs.map((tab) => (
