@@ -12,7 +12,7 @@ function AppContent() {
   return (
     <div className="theme-page flex flex-col min-h-screen">
       <Navbar />
-      <main className={`flex-1 ${isLandingPage ? '' : 'pt-24'}`}>
+      <main className={`flex-1 ${isLandingPage ? '' : 'pt-0'}`}>
         <AppRoutes />
       </main>
       <Footer />

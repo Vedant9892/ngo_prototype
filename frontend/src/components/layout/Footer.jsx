@@ -14,7 +14,7 @@ export default function Footer() {
             <div className="flex items-center space-x-2">
               <div className="flex items-center">
                 <img
-                  src="/img/logoo.png"
+                  src="/img/logooo.png"
                   alt="Logo"
                   className="h-10 w-auto scale-240"
                 />
