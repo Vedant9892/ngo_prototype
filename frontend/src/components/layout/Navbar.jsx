@@ -83,7 +83,7 @@ export default function Navbar() {
               to="/create-event"
               className="px-4 py-2 bg-emerald-700 text-white rounded-lg text-sm font-medium hover:bg-emerald-800 transition"
             >
-              Create Event
+              Host Event
             </Link>
           )}
         </div>
@@ -180,6 +180,10 @@ export default function Navbar() {
                 </Link>
                 {role === 'ngo' && (
                   <div className="space-y-1">
+                  <Link to="/create-event" className="block py-3 px-4 bg-emerald-700 text-white rounded-lg font-semibold text-center" onClick={() => setIsOpen(false)}>
+                    Host Event
+                  </Link>
+                  <>
                     <Link to="/ngo/profile" className="block py-3 text-slate-700 hover:text-emerald-700 font-medium" onClick={() => setIsOpen(false)}>
                       NGO Profile
                     </Link>
