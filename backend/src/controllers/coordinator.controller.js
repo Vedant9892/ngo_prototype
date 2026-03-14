@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import { Event } from '../models/Event.model.js';
 import { Registration } from '../models/Registration.model.js';
+import { Feedback } from '../models/Feedback.model.js';
 import { User } from '../models/User.model.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
@@ -28,6 +29,32 @@ export const getEventVolunteers = asyncHandler(async (req, res) => {
     .sort({ createdAt: -1 })
     .lean();
 
+  const volunteerIds = regs
+    .map((r) => r?.volunteerId?._id)
+    .filter(Boolean);
+
+  const feedbackList = volunteerIds.length
+    ? await Feedback.find({
+        eventId: event._id,
+        volunteerId: { $in: volunteerIds },
+      }).lean()
+    : [];
+
+  const feedbackByVolunteerId = new Map(
+    feedbackList.map((f) => [String(f.volunteerId), {
+      id: f._id,
+      rating: f.rating,
+      workDone: f.workDone,
+      problemNoticed: f.problemNoticed,
+      improvements: f.improvements,
+      images: f.images || [],
+      submittedAt: f.submittedAt,
+      updatedAt: f.updatedAt,
+      eventData: f.eventData,
+      userData: f.userData,
+    }])
+  );
+
   const volunteers = regs.map((r) => ({
     id: r._id,
     volunteerId: r.volunteerId?._id,
@@ -42,6 +69,8 @@ export const getEventVolunteers = asyncHandler(async (req, res) => {
     markedAt: r.markedAt,
     markedLocation: r.markedLocation,
     markedMethod: r.markedMethod,
+    geofenceSession: r.geofenceSession || null,
+    volunteerFeedback: feedbackByVolunteerId.get(String(r.volunteerId?._id)) || null,
   }));
 
   res.json({ success: true, data: volunteers });

@@ -2,9 +2,18 @@ import multer from 'multer';
 import mongoose from 'mongoose';
 import { Event } from '../models/Event.model.js';
 import { Registration } from '../models/Registration.model.js';
+import { Attendence } from '../models/Attendence.model.js';
+import { Feedback } from '../models/Feedback.model.js';
 import { User } from '../models/User.model.js';
 import { supabase } from '../config/supabase.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
+
+const BANNER_BUCKET = process.env.SUPABASE_BANNER_BUCKET || 'events';
+const EVENTDETAIL_BUCKET =
+  process.env.SUPABASE_EVENTDETAIL_BUCKET ||
+  process.env.SUPABASE_PUBLIC_BUCKET ||
+  'eventdetail';
+const FEEDBACK_BUCKET = process.env.SUPABASE_FEEDBACK_BUCKET || EVENTDETAIL_BUCKET;
 
 const storage = multer.memoryStorage();
 export const upload = multer({
@@ -18,7 +27,31 @@ export const upload = multer({
       cb(new Error('Only images allowed (jpeg, png, webp)'), false);
     }
   },
-}).single('bannerImage');
+}).fields([
+  { name: 'bannerImage', maxCount: 1 },
+  { name: 'detailImages', maxCount: 10 },
+]);
+
+export const uploadFeedbackImages = multer({
+  storage,
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+    if (allowed.includes(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new Error('Only images allowed (jpeg, png, webp)'), false);
+    }
+  },
+}).array('feedbackImages', 5);
+
+function getBannerFile(req) {
+  return req?.files?.bannerImage?.[0] || null;
+}
+
+function getDetailImageFiles(req) {
+  return Array.isArray(req?.files?.detailImages) ? req.files.detailImages : [];
+}
 
 export const uploadBannerToSupabase = async (file) => {
   if (!file || !file.buffer) return null;
@@ -26,7 +59,7 @@ export const uploadBannerToSupabase = async (file) => {
   const uniqueName = `${Date.now()}.${ext}`;
 
   const { data, error } = await supabase.storage
-    .from('events')
+    .from(BANNER_BUCKET)
     .upload(uniqueName, file.buffer, {
       contentType: file.mimetype,
       upsert: false,
@@ -36,8 +69,54 @@ export const uploadBannerToSupabase = async (file) => {
     throw new Error(error.message || 'Image upload failed');
   }
 
-  const { data: urlData } = supabase.storage.from('events').getPublicUrl(data.path);
+  const { data: urlData } = supabase.storage.from(BANNER_BUCKET).getPublicUrl(data.path);
   return urlData?.publicUrl || null;
+};
+
+export const uploadDetailImagesToSupabase = async (files = []) => {
+  if (!Array.isArray(files) || files.length === 0) return [];
+  const urls = [];
+  for (let i = 0; i < files.length; i += 1) {
+    const file = files[i];
+    if (!file?.buffer) continue;
+    const ext = (file.originalname.split('.').pop() || 'jpg').toLowerCase();
+    const uniqueName = `${Date.now()}-${i}.${ext}`;
+    const { data, error } = await supabase.storage
+      .from(EVENTDETAIL_BUCKET)
+      .upload(uniqueName, file.buffer, {
+        contentType: file.mimetype,
+        upsert: false,
+      });
+    if (error) {
+      throw new Error(error.message || 'Detail image upload failed');
+    }
+    const { data: urlData } = supabase.storage.from(EVENTDETAIL_BUCKET).getPublicUrl(data.path);
+    if (urlData?.publicUrl) urls.push(urlData.publicUrl);
+  }
+  return urls;
+};
+
+export const uploadFeedbackImagesToSupabase = async (files = []) => {
+  if (!Array.isArray(files) || files.length === 0) return [];
+  const urls = [];
+  for (let i = 0; i < files.length; i += 1) {
+    const file = files[i];
+    if (!file?.buffer) continue;
+    const ext = (file.originalname.split('.').pop() || 'jpg').toLowerCase();
+    const uniqueName = `feedback/${Date.now()}-${i}.${ext}`;
+    const { data, error } = await supabase.storage
+      .from(FEEDBACK_BUCKET)
+      .upload(uniqueName, file.buffer, {
+        contentType: file.mimetype,
+        upsert: false,
+      });
+    if (error) {
+      throw new Error(error.message || 'Feedback image upload failed');
+    }
+    const { data: urlData } = supabase.storage.from(FEEDBACK_BUCKET).getPublicUrl(data.path);
+    if (urlData?.publicUrl) urls.push(urlData.publicUrl);
+  }
+  return urls;
 };
 
 const validateCoordinatorId = async (coordinatorId) => {
@@ -92,6 +171,58 @@ function parseCoordinates(lat, lng) {
   return null;
 }
 
+function parsePositiveNumber(value, fallback = null) {
+  const parsed = Number(value);
+  if (Number.isFinite(parsed) && parsed > 0) return parsed;
+  return fallback;
+}
+
+function toDateSafe(value) {
+  if (!value) return null;
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+function haversineMeters(lat1, lon1, lat2, lon2) {
+  const R = 6371000;
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c;
+}
+
+function computePresenceMetrics({ checkInAt, eventStart, eventEnd, insideSamples, totalSamples, intervalMinutes }) {
+  if (!checkInAt || !eventStart || !eventEnd || !intervalMinutes) {
+    return { expectedSamples: 0, insideSamples: insideSamples || 0, totalSamples: totalSamples || 0, presentMinutes: 0, presencePercent: 0 };
+  }
+
+  const now = new Date();
+  const effectiveStart = new Date(Math.max(checkInAt.getTime(), eventStart.getTime()));
+  const effectiveEnd = new Date(Math.min(now.getTime(), eventEnd.getTime()));
+  if (effectiveEnd <= effectiveStart) {
+    return { expectedSamples: 0, insideSamples: insideSamples || 0, totalSamples: totalSamples || 0, presentMinutes: 0, presencePercent: 0 };
+  }
+
+  const elapsedMinutes = (effectiveEnd.getTime() - effectiveStart.getTime()) / 60000;
+  const expectedSamples = Math.max(1, Math.floor(elapsedMinutes / intervalMinutes) + 1);
+  const normalizedInside = Math.min(insideSamples || 0, expectedSamples);
+  const presencePercent = Math.min(100, Math.round((normalizedInside / expectedSamples) * 100));
+  const presentMinutes = Math.min(Math.round(elapsedMinutes), normalizedInside * intervalMinutes);
+
+  return {
+    expectedSamples,
+    insideSamples: normalizedInside,
+    totalSamples: totalSamples || 0,
+    presentMinutes,
+    presencePercent,
+  };
+}
+
 export const createEvent = asyncHandler(async (req, res) => {
   const {
     title,
@@ -102,6 +233,7 @@ export const createEvent = asyncHandler(async (req, res) => {
     coordinatesLng,
     mode,
     date,
+    endDate,
     registrationDeadline,
     skills,
     volunteersRequired: bodyVolunteersRequired,
@@ -111,6 +243,10 @@ export const createEvent = asyncHandler(async (req, res) => {
     perks,
     contactEmail,
     coordinatorId: bodyCoordinatorId,
+    geofenceRadiusMeters,
+    geofenceSampleIntervalMinutes,
+    geofenceCenterLat,
+    geofenceCenterLng,
   } = req.body;
 
   if (!title) {
@@ -122,14 +258,29 @@ export const createEvent = asyncHandler(async (req, res) => {
     coordinatorId = await validateCoordinatorId(bodyCoordinatorId);
   }
 
+  const bannerFile = getBannerFile(req);
+  const detailImageFiles = getDetailImageFiles(req);
+
   let bannerImage = null;
-  if (req.file) {
+  let detailImages = [];
+  if (bannerFile) {
     try {
-      bannerImage = await uploadBannerToSupabase(req.file);
+      bannerImage = await uploadBannerToSupabase(bannerFile);
     } catch (err) {
       return res.status(400).json({
         success: false,
         message: err.message || 'Failed to upload image',
+      });
+    }
+  }
+
+  if (detailImageFiles.length > 0) {
+    try {
+      detailImages = await uploadDetailImagesToSupabase(detailImageFiles);
+    } catch (err) {
+      return res.status(400).json({
+        success: false,
+        message: err.message || 'Failed to upload detail images',
       });
     }
   }
@@ -140,6 +291,15 @@ export const createEvent = asyncHandler(async (req, res) => {
     totalFromRoles > 0 ? totalFromRoles : parseInt(bodyVolunteersRequired, 10) || 0;
 
   const coords = parseCoordinates(coordinatesLat, coordinatesLng);
+  const geofenceCenter = parseCoordinates(geofenceCenterLat, geofenceCenterLng) || coords;
+  const radiusMeters = parsePositiveNumber(geofenceRadiusMeters, 100);
+  const sampleIntervalMinutes = parsePositiveNumber(geofenceSampleIntervalMinutes, 1);
+  const startDate = toDateSafe(date);
+  const endDateParsed = toDateSafe(endDate);
+
+  if (startDate && endDateParsed && endDateParsed <= startDate) {
+    return res.status(400).json({ success: false, message: 'Event end time must be after start time' });
+  }
 
   const event = await Event.create({
     title,
@@ -150,9 +310,11 @@ export const createEvent = asyncHandler(async (req, res) => {
     location,
     coordinates: coords || { lat: null, lng: null },
     mode: mode || 'Offline',
-    date: date ? new Date(date) : undefined,
+    date: startDate || undefined,
+    endDate: endDateParsed || undefined,
     registrationDeadline: registrationDeadline ? new Date(registrationDeadline) : undefined,
     bannerImage,
+    detailImages,
     skills: parseArrayField(skills),
     volunteersRequired,
     eventRoles: eventRoles.length > 0 ? eventRoles : undefined,
@@ -160,6 +322,11 @@ export const createEvent = asyncHandler(async (req, res) => {
     timeline: Array.isArray(timeline) ? timeline : typeof timeline === 'string' ? (() => { try { const t = JSON.parse(timeline); return Array.isArray(t) ? t : []; } catch { return []; } })() : [],
     perks: parseArrayField(perks),
     contactEmail,
+    geofence: {
+      center: geofenceCenter || { lat: null, lng: null },
+      radiusMeters,
+      sampleIntervalMinutes,
+    },
   });
 
   const populated = await Event.findById(event._id)
@@ -207,6 +374,7 @@ export const updateEvent = asyncHandler(async (req, res) => {
     'coordinates',
     'mode',
     'date',
+    'endDate',
     'registrationDeadline',
     'skills',
     'volunteersRequired',
@@ -216,6 +384,7 @@ export const updateEvent = asyncHandler(async (req, res) => {
     'perks',
     'contactEmail',
     'trending',
+    'geofence',
   ];
 
   const allowedForNGO = [...allowedForCoordinator, 'coordinatorId'];
@@ -225,7 +394,7 @@ export const updateEvent = asyncHandler(async (req, res) => {
   const updates = {};
   for (const key of allowed) {
     if (req.body[key] === undefined) continue;
-    if (key === 'date' || key === 'registrationDeadline') {
+    if (key === 'date' || key === 'endDate' || key === 'registrationDeadline') {
       updates[key] = new Date(req.body[key]);
     } else if (key === 'eventRoles') {
       const parsed = parseEventRoles(req.body[key]);
@@ -239,13 +408,48 @@ export const updateEvent = asyncHandler(async (req, res) => {
       } else {
         updates[key] = await validateCoordinatorId(req.body[key]);
       }
+    } else if (key === 'geofence') {
+      const geofence = req.body.geofence || {};
+      const center = parseCoordinates(geofence?.center?.lat, geofence?.center?.lng);
+      updates.geofence = {
+        center: center || {
+          lat: geofence?.center?.lat ?? null,
+          lng: geofence?.center?.lng ?? null,
+        },
+        radiusMeters: parsePositiveNumber(geofence?.radiusMeters, 100),
+        sampleIntervalMinutes: parsePositiveNumber(geofence?.sampleIntervalMinutes, 1),
+      };
     } else {
       updates[key] = req.body[key];
     }
   }
 
-  if (req.file) {
-    updates.bannerImage = await uploadBannerToSupabase(req.file);
+  // Also support flat geofence fields from form-data payloads.
+  if (req.body.geofenceRadiusMeters !== undefined || req.body.geofenceCenterLat !== undefined || req.body.geofenceCenterLng !== undefined || req.body.geofenceSampleIntervalMinutes !== undefined) {
+    const center = parseCoordinates(req.body.geofenceCenterLat, req.body.geofenceCenterLng);
+    updates.geofence = {
+      center: center || event.geofence?.center || event.coordinates || { lat: null, lng: null },
+      radiusMeters: parsePositiveNumber(req.body.geofenceRadiusMeters, event.geofence?.radiusMeters || 100),
+      sampleIntervalMinutes: parsePositiveNumber(req.body.geofenceSampleIntervalMinutes, event.geofence?.sampleIntervalMinutes || 1),
+    };
+  }
+
+  const updatedStart = updates.date ? new Date(updates.date) : event.date;
+  const updatedEnd = updates.endDate ? new Date(updates.endDate) : event.endDate;
+  if (updatedStart && updatedEnd && updatedEnd <= updatedStart) {
+    return res.status(400).json({ success: false, message: 'Event end time must be after start time' });
+  }
+
+  const bannerFile = getBannerFile(req);
+  const detailImageFiles = getDetailImageFiles(req);
+
+  if (bannerFile) {
+    updates.bannerImage = await uploadBannerToSupabase(bannerFile);
+  }
+
+  if (detailImageFiles.length > 0) {
+    const uploaded = await uploadDetailImagesToSupabase(detailImageFiles);
+    updates.detailImages = [...(event.detailImages || []), ...uploaded];
   }
 
   const updated = await Event.findByIdAndUpdate(id, updates, {
@@ -329,17 +533,46 @@ export const getEventById = asyncHandler(async (req, res) => {
   });
 
   let myRegistrationStatus = null;
+  let myAttendance = null;
+  let myFeedback = null;
   if (req.user?.role === 'volunteer') {
     const myReg = await Registration.findOne({
       eventId: event._id,
       volunteerId: req.user._id,
-    }).select('status').lean();
-    if (myReg) myRegistrationStatus = myReg.status;
+    })
+      .select('status geofenceSession attendedAt markedAt')
+      .lean();
+    if (myReg) {
+      myRegistrationStatus = myReg.status;
+      myAttendance = {
+        geofenceSession: myReg.geofenceSession || null,
+        attendedAt: myReg.attendedAt || null,
+        markedAt: myReg.markedAt || null,
+      };
+      const feedback = await Feedback.findOne({
+        eventId: event._id,
+        volunteerId: req.user._id,
+      }).lean();
+      myFeedback = feedback
+        ? {
+            id: feedback._id,
+            rating: feedback.rating,
+            workDone: feedback.workDone,
+            problemNoticed: feedback.problemNoticed,
+            improvements: feedback.improvements,
+            images: feedback.images || [],
+            submittedAt: feedback.submittedAt,
+            updatedAt: feedback.updatedAt,
+          }
+        : null;
+    }
   }
 
   const formatted = formatEvent(event, registrations);
   const data = { ...formatted, volunteersRegistered: registrations };
   if (myRegistrationStatus) data.myRegistrationStatus = myRegistrationStatus;
+  if (myAttendance) data.myAttendance = myAttendance;
+  if (myFeedback) data.myFeedback = myFeedback;
 
   res.json({ success: true, data });
 });
@@ -482,7 +715,7 @@ export const markSelfAttendance = asyncHandler(async (req, res) => {
   if (req.user.role !== 'volunteer') {
     return res.status(403).json({
       success: false,
-      message: 'Only volunteers can self-mark attendance',
+      message: 'Only volunteers can check in',
     });
   }
 
@@ -494,6 +727,13 @@ export const markSelfAttendance = asyncHandler(async (req, res) => {
   const event = await Event.findById(id);
   if (!event) {
     return res.status(404).json({ success: false, message: 'Event not found' });
+  }
+
+  if (!event.date || !event.endDate) {
+    return res.status(400).json({
+      success: false,
+      message: 'Event start and end time must be configured before check-in',
+    });
   }
 
   const { code, method = 'code', latitude, longitude } = req.body;
@@ -531,31 +771,382 @@ export const markSelfAttendance = asyncHandler(async (req, res) => {
     });
   }
 
-  if (registration.status === 'attended') {
+  const now = new Date();
+  const eventStart = new Date(event.date);
+  const eventEnd = new Date(event.endDate);
+  if (now < eventStart) {
+    return res.status(400).json({ success: false, message: 'Event has not started yet' });
+  }
+  if (now > eventEnd) {
+    return res.status(400).json({ success: false, message: 'Event has already ended' });
+  }
+
+  if (registration.status === 'attended' || registration.geofenceSession?.checkInAt) {
     return res.status(400).json({
       success: false,
-      message: 'Attendance already marked',
+      message: 'Initial check-in already completed',
     });
   }
 
   const markedMethod = ['qr', 'code'].includes(method) ? method : 'code';
-  let markedLocation = null;
-  if (latitude != null && longitude != null && !isNaN(latitude) && !isNaN(longitude)) {
-    markedLocation = `${latitude},${longitude}`;
+  const lat = Number(latitude);
+  const lng = Number(longitude);
+  const geofenceCenter = event.geofence?.center || event.coordinates;
+  const radiusMeters = event.geofence?.radiusMeters || 100;
+
+  let distanceMeters = null;
+  let isInside = false;
+  if (Number.isFinite(lat) && Number.isFinite(lng) && Number.isFinite(geofenceCenter?.lat) && Number.isFinite(geofenceCenter?.lng)) {
+    distanceMeters = haversineMeters(lat, lng, geofenceCenter.lat, geofenceCenter.lng);
+    isInside = distanceMeters <= radiusMeters;
   }
 
-  const now = new Date();
+  const intervalMinutes = event.geofence?.sampleIntervalMinutes || 1;
+  const baseSession = {
+    checkInAt: now,
+    initialCheckInMethod: markedMethod,
+    lastSampleAt: now,
+    insideSamples: isInside ? 1 : 0,
+    totalSamples: 1,
+    presentMinutes: isInside ? intervalMinutes : 0,
+    presencePercent: 0,
+    recommendedPresent: false,
+    coordinatorDecision: 'pending',
+  };
+
+  const metrics = computePresenceMetrics({
+    checkInAt: now,
+    eventStart,
+    eventEnd,
+    insideSamples: baseSession.insideSamples,
+    totalSamples: baseSession.totalSamples,
+    intervalMinutes,
+  });
+
+  baseSession.presentMinutes = metrics.presentMinutes;
+  baseSession.presencePercent = metrics.presencePercent;
+  baseSession.recommendedPresent = metrics.presencePercent >= 60;
+
+  const markedLocation = Number.isFinite(lat) && Number.isFinite(lng) ? `${lat},${lng}` : null;
+
   await Registration.findByIdAndUpdate(registration._id, {
-    status: 'attended',
-    attendedAt: now,
+    status: 'confirmed',
     markedAt: now,
     markedLocation,
     markedMethod,
+    geofenceSession: baseSession,
+    $push: {
+      presenceSamples: {
+        sampledAt: now,
+        lat: Number.isFinite(lat) ? lat : null,
+        lng: Number.isFinite(lng) ? lng : null,
+        distanceMeters,
+        isInside,
+      },
+    },
+  }, { runValidators: true });
+
+  await Attendence.create({
+    eventId: event._id,
+    eventTitle: event.title,
+    volunteerId: req.user._id,
+    volunteerName: req.user?.name,
+    sampledAt: now,
+    latitude: Number.isFinite(lat) ? lat : null,
+    longitude: Number.isFinite(lng) ? lng : null,
+    distanceMeters,
+    isInside,
+    source: 'initial_checkin',
   });
 
   res.json({
     success: true,
-    message: 'Attendance marked successfully',
+    message: 'Initial check-in successful. Geofence tracking is now active.',
+    data: {
+      checkInAt: now,
+      isInside,
+      distanceMeters,
+      presencePercent: baseSession.presencePercent,
+      recommendedPresent: baseSession.recommendedPresent,
+    },
+  });
+});
+
+export const submitGeofenceSample = asyncHandler(async (req, res) => {
+  if (req.user.role !== 'volunteer') {
+    return res.status(403).json({ success: false, message: 'Only volunteers can submit location samples' });
+  }
+
+  const id = req.params.id;
+  if (!isValidObjectId(id)) {
+    return res.status(404).json({ success: false, message: 'Event not found' });
+  }
+
+  const event = await Event.findById(id);
+  if (!event) {
+    return res.status(404).json({ success: false, message: 'Event not found' });
+  }
+
+  const registration = await Registration.findOne({ eventId: event._id, volunteerId: req.user._id });
+  if (!registration) {
+    return res.status(400).json({ success: false, message: 'You are not registered for this event' });
+  }
+
+  if (!registration.geofenceSession?.checkInAt) {
+    return res.status(400).json({ success: false, message: 'Please complete initial check-in first' });
+  }
+
+  if (registration.geofenceSession?.coordinatorDecision && registration.geofenceSession.coordinatorDecision !== 'pending') {
+    return res.status(400).json({ success: false, message: 'Attendance already finalized by coordinator' });
+  }
+
+  if (!event.date || !event.endDate) {
+    return res.status(400).json({ success: false, message: 'Event timing not configured' });
+  }
+
+  const now = new Date();
+  const eventStart = new Date(event.date);
+  const eventEnd = new Date(event.endDate);
+  if (now < eventStart || now > eventEnd) {
+    return res.status(400).json({ success: false, message: 'Location samples are accepted only during event time' });
+  }
+
+  const lat = Number(req.body?.latitude);
+  const lng = Number(req.body?.longitude);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+    return res.status(400).json({ success: false, message: 'Valid latitude and longitude are required' });
+  }
+
+  const intervalMinutes = event.geofence?.sampleIntervalMinutes || 1;
+  const minGapMillis = Math.max(1, intervalMinutes - 5) * 60 * 1000;
+  const lastSampleAt = registration.geofenceSession?.lastSampleAt ? new Date(registration.geofenceSession.lastSampleAt) : null;
+  if (lastSampleAt && (now.getTime() - lastSampleAt.getTime()) < minGapMillis) {
+    return res.status(429).json({
+      success: false,
+      message: `Next sample is allowed after ${Math.max(1, Math.ceil((minGapMillis - (now.getTime() - lastSampleAt.getTime())) / 60000))} minute(s)`,
+    });
+  }
+
+  const center = event.geofence?.center || event.coordinates;
+  if (!Number.isFinite(center?.lat) || !Number.isFinite(center?.lng)) {
+    return res.status(400).json({ success: false, message: 'Event geofence center is not configured' });
+  }
+
+  const radiusMeters = event.geofence?.radiusMeters || 100;
+  const distanceMeters = haversineMeters(lat, lng, center.lat, center.lng);
+  const isInside = distanceMeters <= radiusMeters;
+
+  const nextInsideSamples = (registration.geofenceSession?.insideSamples || 0) + (isInside ? 1 : 0);
+  const nextTotalSamples = (registration.geofenceSession?.totalSamples || 0) + 1;
+  const metrics = computePresenceMetrics({
+    checkInAt: new Date(registration.geofenceSession.checkInAt),
+    eventStart,
+    eventEnd,
+    insideSamples: nextInsideSamples,
+    totalSamples: nextTotalSamples,
+    intervalMinutes,
+  });
+
+  await Registration.findByIdAndUpdate(registration._id, {
+    $set: {
+      'geofenceSession.lastSampleAt': now,
+      'geofenceSession.insideSamples': metrics.insideSamples,
+      'geofenceSession.totalSamples': metrics.totalSamples,
+      'geofenceSession.presentMinutes': metrics.presentMinutes,
+      'geofenceSession.presencePercent': metrics.presencePercent,
+      'geofenceSession.recommendedPresent': metrics.presencePercent >= 60,
+    },
+    $push: {
+      presenceSamples: {
+        sampledAt: now,
+        lat,
+        lng,
+        distanceMeters,
+        isInside,
+      },
+    },
+  });
+
+  await Attendence.create({
+    eventId: event._id,
+    eventTitle: event.title,
+    volunteerId: req.user._id,
+    volunteerName: req.user?.name,
+    sampledAt: now,
+    latitude: lat,
+    longitude: lng,
+    distanceMeters,
+    isInside,
+    source: 'periodic_sample',
+  });
+
+  res.json({
+    success: true,
+    message: 'Presence sample recorded',
+    data: {
+      sampledAt: now,
+      isInside,
+      distanceMeters,
+      insideSamples: metrics.insideSamples,
+      totalSamples: metrics.totalSamples,
+      presentMinutes: metrics.presentMinutes,
+      presencePercent: metrics.presencePercent,
+      recommendedPresent: metrics.presencePercent >= 60,
+    },
+  });
+});
+
+export const finalizeVolunteerAttendance = asyncHandler(async (req, res) => {
+  if (req.user.role !== 'coordinator') {
+    return res.status(403).json({ success: false, message: 'Only assigned coordinators can finalize attendance' });
+  }
+
+  const id = req.params.id;
+  if (!isValidObjectId(id)) {
+    return res.status(404).json({ success: false, message: 'Event not found' });
+  }
+
+  const event = await Event.findById(id);
+  if (!event) {
+    return res.status(404).json({ success: false, message: 'Event not found' });
+  }
+
+  if (!event.coordinatorId || event.coordinatorId.toString() !== req.user._id.toString()) {
+    return res.status(403).json({ success: false, message: 'Only the assigned coordinator can finalize attendance' });
+  }
+
+  const volunteerId = req.body?.volunteerId;
+  const decision = req.body?.decision;
+  if (!isValidObjectId(volunteerId)) {
+    return res.status(400).json({ success: false, message: 'Valid volunteerId is required' });
+  }
+  if (!['present', 'absent'].includes(decision)) {
+    return res.status(400).json({ success: false, message: 'decision must be present or absent' });
+  }
+
+  const reg = await Registration.findOne({ eventId: event._id, volunteerId });
+  if (!reg) {
+    return res.status(404).json({ success: false, message: 'Registration not found' });
+  }
+
+  const now = new Date();
+  const update = {
+    'geofenceSession.coordinatorDecision': decision,
+    'geofenceSession.coordinatorDecisionAt': now,
+    'geofenceSession.coordinatorDecisionBy': req.user._id,
+  };
+  if (decision === 'present') {
+    update.status = 'attended';
+    update.attendedAt = now;
+  }
+
+  await Registration.findByIdAndUpdate(reg._id, update);
+
+  res.json({
+    success: true,
+    message: decision === 'present' ? 'Volunteer marked as attended by coordinator' : 'Volunteer marked as absent by coordinator',
+  });
+});
+
+export const submitVolunteerFeedback = asyncHandler(async (req, res) => {
+  if (req.user.role !== 'volunteer') {
+    return res.status(403).json({ success: false, message: 'Only volunteers can submit feedback' });
+  }
+
+  const id = req.params.id;
+  if (!isValidObjectId(id)) {
+    return res.status(404).json({ success: false, message: 'Event not found' });
+  }
+
+  const event = await Event.findById(id);
+  if (!event) {
+    return res.status(404).json({ success: false, message: 'Event not found' });
+  }
+
+  const registration = await Registration.findOne({
+    eventId: event._id,
+    volunteerId: req.user._id,
+  });
+  if (!registration) {
+    return res.status(400).json({ success: false, message: 'You are not registered for this event' });
+  }
+
+  if (!['attended', 'confirmed'].includes(registration.status)) {
+    return res.status(400).json({ success: false, message: 'Feedback can be submitted after participation' });
+  }
+
+  const rating = Number(req.body?.rating);
+  if (!Number.isFinite(rating) || rating < 0 || rating > 10) {
+    return res.status(400).json({ success: false, message: 'rating must be a number between 0 and 10' });
+  }
+
+  const workDone = String(req.body?.workDone || '').trim();
+  const improvements = String(req.body?.improvements || '').trim();
+  const problemNoticed = String(req.body?.problemNoticed || '').trim();
+
+  if (!workDone) {
+    return res.status(400).json({ success: false, message: 'workDone is required' });
+  }
+
+  const existingFeedback = await Feedback.findOne({
+    eventId: event._id,
+    volunteerId: req.user._id,
+  });
+
+  let uploadedImages = existingFeedback?.images || [];
+  if (Array.isArray(req.files) && req.files.length > 0) {
+    const newUrls = await uploadFeedbackImagesToSupabase(req.files);
+    uploadedImages = [...uploadedImages, ...newUrls];
+  }
+
+  const now = new Date();
+  const previousSubmittedAt = existingFeedback?.submittedAt || now;
+
+  const feedbackPayload = {
+    eventId: event._id,
+    volunteerId: req.user._id,
+    eventData: {
+      title: event.title,
+      date: event.date,
+      ngoId: event.ngoId,
+      ngoName: event.ngoName || event.ngoId?.name || undefined,
+      location: event.location,
+    },
+    userData: {
+      name: req.user?.name,
+      email: req.user?.email,
+      role: req.user?.role,
+    },
+    rating,
+    workDone,
+    problemNoticed,
+    improvements,
+    images: uploadedImages,
+    submittedAt: previousSubmittedAt,
+    updatedAt: now,
+  };
+
+  const saved = await Feedback.findOneAndUpdate(
+    { eventId: event._id, volunteerId: req.user._id },
+    feedbackPayload,
+    { new: true, upsert: true, setDefaultsOnInsert: true }
+  ).lean();
+
+  res.json({
+    success: true,
+    message: 'Feedback submitted successfully',
+    data: {
+      id: saved._id,
+      rating: saved.rating,
+      workDone: saved.workDone,
+      problemNoticed: saved.problemNoticed,
+      improvements: saved.improvements,
+      images: saved.images || [],
+      submittedAt: saved.submittedAt,
+      updatedAt: saved.updatedAt,
+      eventData: saved.eventData,
+      userData: saved.userData,
+    },
   });
 });
 
@@ -571,6 +1162,8 @@ function formatEvent(event, registrationsCount = null) {
     eventRolesFormatted = [{ title: 'Volunteer', slots: defaultSlots, filledSlots: volunteersRegistered }];
   }
   const coords = event.coordinates || {};
+  const geofence = event.geofence || {};
+  const center = geofence.center || coords || {};
   return {
     ...event,
     id: event._id,
@@ -579,6 +1172,14 @@ function formatEvent(event, registrationsCount = null) {
     coordinates: {
       lat: coords.lat ?? null,
       lng: coords.lng ?? null,
+    },
+    geofence: {
+      center: {
+        lat: center.lat ?? null,
+        lng: center.lng ?? null,
+      },
+      radiusMeters: geofence.radiusMeters ?? 100,
+      sampleIntervalMinutes: geofence.sampleIntervalMinutes ?? 1,
     },
   };
 }
@@ -618,7 +1219,7 @@ export const patchEventCoordinates = asyncHandler(async (req, res) => {
 
   const updated = await Event.findByIdAndUpdate(
     id,
-    { coordinates: { lat, lng } },
+    { coordinates: { lat, lng }, 'geofence.center': { lat, lng } },
     { new: true }
   ).populate('ngoId', 'name email').populate('coordinatorId', 'name email').lean();
 

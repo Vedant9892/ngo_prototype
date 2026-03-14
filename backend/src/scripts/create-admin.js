@@ -5,7 +5,7 @@ import { User } from '../models/User.model.js';
 async function upsertAdmin() {
   await connectDB();
 
-  const email = 'admin@ngo.com';
+  const email = 'admin@email.com';
   const password = 'ngo123456';
 
   const existing = await User.findOne({ email }).select('+password');

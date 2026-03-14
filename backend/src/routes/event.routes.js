@@ -7,6 +7,10 @@ import {
   registerForEvent,
   markAttendance,
   markSelfAttendance,
+  submitGeofenceSample,
+  finalizeVolunteerAttendance,
+  submitVolunteerFeedback,
+  uploadFeedbackImages,
   patchEventCoordinates,
   upload,
 } from '../controllers/event.controller.js';
@@ -76,6 +80,33 @@ router.post(
   protect,
   allowRoles('volunteer'),
   asyncHandler(markSelfAttendance)
+);
+
+router.post(
+  '/:id/geofence-sample',
+  protect,
+  allowRoles('volunteer'),
+  asyncHandler(submitGeofenceSample)
+);
+
+router.put(
+  '/:id/finalize-attendance',
+  protect,
+  allowRoles('coordinator'),
+  asyncHandler(finalizeVolunteerAttendance)
+);
+
+router.post(
+  '/:id/feedback',
+  protect,
+  allowRoles('volunteer'),
+  (req, res, next) => {
+    uploadFeedbackImages(req, res, (err) => {
+      if (err) return res.status(400).json({ success: false, message: err.message });
+      next();
+    });
+  },
+  asyncHandler(submitVolunteerFeedback)
 );
 
 export default router;

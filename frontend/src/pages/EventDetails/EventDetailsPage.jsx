@@ -1,8 +1,9 @@
 import { useParams, Link, useSearchParams } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { MapPin, Calendar, Mail, Share2, Bookmark, Clock, CheckCircle, Award, ArrowLeft, UserCheck, QrCode } from 'lucide-react';
-import { getEventById, registerForEvent, getCoordinatorEventVolunteers, markAttendance } from '../../services/eventService';
+import { getEventById, registerForEvent, getCoordinatorEventVolunteers, markAttendance, submitGeofenceSample } from '../../services/eventService';
 import MarkAttendanceModal from '../../components/attendance/MarkAttendanceModal';
+import VolunteerFeedbackModal from '../../components/attendance/VolunteerFeedbackModal';
 import EventLocationMap from '../../components/map/EventLocationMap';
 import { useAuth } from '../../hooks/useAuth';
 import Loader from '../../components/ui/Loader';
@@ -25,6 +26,8 @@ export default function EventDetailsPage() {
   const [selectedVolunteers, setSelectedVolunteers] = useState([]);
   const [attendanceLoading, setAttendanceLoading] = useState(false);
   const [showMarkAttendanceModal, setShowMarkAttendanceModal] = useState(false);
+  const [showFeedbackModal, setShowFeedbackModal] = useState(false);
+  const [sampleMessage, setSampleMessage] = useState('');
 
   useEffect(() => {
     if (!id) return;
@@ -76,6 +79,59 @@ export default function EventDetailsPage() {
       .then(setVolunteers)
       .catch(() => setVolunteers([]));
   }, [id, isCoordinator, showAttendance]);
+
+  useEffect(() => {
+    if (!isVolunteer || !event?.id) return;
+    const session = event?.myAttendance?.geofenceSession;
+    const checkInAt = session?.checkInAt;
+    const eventEnd = event?.endDate ? new Date(event.endDate) : null;
+    if (!checkInAt || !eventEnd || Number.isNaN(eventEnd.getTime()) || Date.now() > eventEnd.getTime()) return;
+
+    const intervalMinutes = event?.geofence?.sampleIntervalMinutes || 1;
+    let timer = null;
+
+    const captureSample = () => {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          try {
+            const res = await submitGeofenceSample(event.id, {
+              latitude: pos.coords.latitude,
+              longitude: pos.coords.longitude,
+            });
+            const data = res?.data;
+            if (data) {
+              setEvent((prev) => ({
+                ...prev,
+                myAttendance: {
+                  ...(prev?.myAttendance || {}),
+                  geofenceSession: {
+                    ...(prev?.myAttendance?.geofenceSession || {}),
+                    lastSampleAt: data.sampledAt,
+                    insideSamples: data.insideSamples,
+                    totalSamples: data.totalSamples,
+                    presentMinutes: data.presentMinutes,
+                    presencePercent: data.presencePercent,
+                    recommendedPresent: data.recommendedPresent,
+                  },
+                },
+              }));
+            }
+          } catch {
+            // Silent retry cycle; coordinator view will still use latest accepted samples.
+          }
+        },
+        () => {},
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    };
+
+    captureSample();
+    timer = setInterval(captureSample, intervalMinutes * 60 * 1000);
+    return () => {
+      if (timer) clearInterval(timer);
+    };
+  }, [event?.id, event?.myAttendance?.geofenceSession?.checkInAt, event?.endDate, event?.geofence?.sampleIntervalMinutes, isVolunteer]);
 
   const handleMarkAttendance = async () => {
     if (!event?.id || selectedVolunteers.length === 0 || attendanceLoading) return;
@@ -160,6 +216,7 @@ export default function EventDetailsPage() {
   const skills = event.skills ?? [];
   const timeline = event.timeline ?? [];
   const perks = event.perks ?? [];
+  const detailImages = Array.isArray(event.detailImages) ? event.detailImages : [];
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -195,6 +252,22 @@ export default function EventDetailsPage() {
               <div className="bg-white rounded-xl shadow-md p-4 sm:p-8 mb-6">
                 <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4">About the Event</h2>
                 <p className="text-gray-700 leading-relaxed">{event.detailedDescription}</p>
+              </div>
+            )}
+
+            {detailImages.length > 0 && (
+              <div className="bg-white rounded-xl shadow-md p-4 sm:p-8 mb-6">
+                <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4">Event Gallery</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {detailImages.map((img, idx) => (
+                    <img
+                      key={`${img}-${idx}`}
+                      src={img}
+                      alt={`Event detail ${idx + 1}`}
+                      className="w-full h-56 object-cover rounded-lg border border-gray-200"
+                    />
+                  ))}
+                </div>
               </div>
             )}
 
@@ -325,8 +398,10 @@ export default function EventDetailsPage() {
                   {(() => {
                     const isApproved = registrationStatus && ['approved', 'confirmed', 'role_offered'].includes(registrationStatus);
                     const isAttended = registrationStatus === 'attended';
+                    const hasFeedback = !!event?.myFeedback?.submittedAt;
                     const isWaiting = (registered || registrationStatus) && !isApproved && !isAttended;
-                    const canMarkAttendance = ['approved', 'confirmed'].includes(registrationStatus) && !isAttended;
+                    const hasCheckedIn = !!event?.myAttendance?.geofenceSession?.checkInAt;
+                    const canMarkAttendance = ['approved', 'confirmed'].includes(registrationStatus) && !isAttended && !hasCheckedIn;
                     return (
                       <>
                         <button
@@ -351,8 +426,25 @@ export default function EventDetailsPage() {
                             className="w-full flex items-center justify-center gap-2 py-3 px-6 border-2 border-emerald-600 text-emerald-700 font-semibold rounded-lg hover:bg-emerald-50 transition-colors mb-3"
                           >
                             <QrCode className="h-5 w-5" />
-                            Mark My Attendance
+                            Start Attendance Tracking
                           </button>
+                        )}
+                        {hasCheckedIn && (
+                          <div className="mb-3 p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-sm text-emerald-800">
+                            <p className="font-semibold">Attendance Tracking Active</p>
+                            <p>
+                              Presence: {event?.myAttendance?.geofenceSession?.presencePercent ?? 0}%
+                              {' '}({event?.myAttendance?.geofenceSession?.presentMinutes ?? 0} min inside geofence)
+                            </p>
+                            <p className="text-xs mt-1 text-emerald-700">
+                              Auto-sampled every {event?.geofence?.sampleIntervalMinutes || 1} minute(s) during event time.
+                            </p>
+                          </div>
+                        )}
+                        {sampleMessage && (
+                          <div className="mb-3 p-3 bg-emerald-50 text-emerald-700 text-sm rounded-lg border border-emerald-200">
+                            {sampleMessage}
+                          </div>
                         )}
                         {showMarkAttendanceModal && (
                           <MarkAttendanceModal
@@ -360,8 +452,38 @@ export default function EventDetailsPage() {
                             eventTitle={event?.title}
                             onClose={() => setShowMarkAttendanceModal(false)}
                             onSuccess={() => {
-                              setRegistrationStatus('attended');
+                              setRegistrationStatus('confirmed');
                               setShowMarkAttendanceModal(false);
+                              setSampleMessage('Initial check-in completed. Geofence tracking has started.');
+                              getEventById(event?.id ?? event?._id)
+                                .then((fresh) => setEvent(fresh))
+                                .catch(() => {});
+                            }}
+                          />
+                        )}
+                        {isAttended && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => setShowFeedbackModal(true)}
+                              className="w-full py-3 px-6 border-2 border-emerald-600 text-emerald-700 font-semibold rounded-lg hover:bg-emerald-50 transition-colors mb-3"
+                            >
+                              {hasFeedback ? 'Update My Feedback' : 'Submit My Feedback'}
+                            </button>
+                            {hasFeedback && (
+                              <div className="mb-3 p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-sm text-emerald-800">
+                                Feedback submitted: {event?.myFeedback?.rating ?? 0}/10
+                              </div>
+                            )}
+                          </>
+                        )}
+                        {showFeedbackModal && (
+                          <VolunteerFeedbackModal
+                            eventId={event?.id ?? event?._id}
+                            initialFeedback={event?.myFeedback || null}
+                            onClose={() => setShowFeedbackModal(false)}
+                            onSuccess={(feedback) => {
+                              setEvent((prev) => ({ ...prev, myFeedback: feedback || prev?.myFeedback || null }));
                             }}
                           />
                         )}
