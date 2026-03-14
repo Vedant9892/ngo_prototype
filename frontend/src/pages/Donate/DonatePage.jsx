@@ -142,50 +142,56 @@ export default function DonatePage() {
   }
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top,_#fef3c7,_#fff_45%)]">
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-10">
-        <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_0.8fr] gap-6 items-start">
-          <div className="bg-white/80 backdrop-blur rounded-[2rem] border border-amber-200 shadow-xl p-8">
-            <div className="inline-flex items-center gap-2 rounded-full bg-amber-100 text-amber-900 px-4 py-2 text-sm font-semibold mb-4">
-              <HeartHandshake className="h-4 w-4" />
-              Donation Hub
-            </div>
-            <h1 className="text-4xl font-bold text-slate-900 leading-tight">
-              Match useful donations with NGOs that can put them to work immediately.
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-emerald-50/30">
+      <div className="relative overflow-hidden">
+        {/* Decorative blobs */}
+        <div className="absolute -top-40 -right-40 w-96 h-96 bg-emerald-200/20 rounded-full blur-3xl" />
+        <div className="absolute -bottom-20 -left-20 w-72 h-72 bg-teal-200/20 rounded-full blur-3xl" />
+
+        <div className="relative bg-gradient-to-r from-emerald-700 to-emerald-500 text-white">
+          {/* Pattern overlay */}
+          <div
+            className="absolute inset-0 opacity-5"
+            style={{
+              backgroundImage:
+                'radial-gradient(circle at 1px 1px, white 1px, transparent 0)',
+              backgroundSize: '32px 32px',
+            }}
+          />
+
+          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-12 md:pt-36 md:pb-16 lg:pt-40 lg:pb-20 text-center">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 sm:mb-6">
+              Impact Stories
             </h1>
-            <p className="mt-4 text-slate-600 max-w-2xl">
-              Volunteers can post items, NGOs can request them, and the final pickup stays structured from approval through handoff.
+            <p className="text-lg text-emerald-100/70 max-w-3xl mx-auto leading-relaxed">
+              Real stories of volunteers and NGOs making measurable change
+              through structured coordination and collaboration.
             </p>
-            {!token && (
-              <div className="mt-6 flex flex-wrap gap-3">
-                <Link to="/register" className="px-5 py-3 rounded-xl bg-slate-900 text-white font-semibold">
-                  Join as Volunteer
-                </Link>
-                <Link to="/register" className="px-5 py-3 rounded-xl border border-slate-300 text-slate-700 font-semibold">
-                  Apply as NGO
-                </Link>
-              </div>
-            )}
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {[
-              { label: 'Open donation offers', value: feed.offers.length, icon: Gift },
-              { label: 'Open NGO needs', value: feed.needs.length, icon: Building2 },
-              { label: 'Volunteer-managed flow', value: volunteerHub.requests.length, icon: PackageCheck },
-              { label: 'NGO request pipeline', value: ngoHub.requests.length, icon: Calendar },
-            ].map((item) => {
-              const Icon = item.icon;
-              return (
-                <div key={item.label} className="bg-white rounded-2xl border border-amber-200 shadow-sm p-5">
-                  <div className="flex items-center justify-between text-slate-500 mb-3">
-                    <span className="text-sm">{item.label}</span>
-                    <Icon className="h-5 w-5 text-amber-700" />
+        </div>
+      </div>
+
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative z-10">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+          {[
+            { label: 'Open donation offers', value: feed.offers.length, icon: Gift },
+            { label: 'Open NGO needs', value: feed.needs.length, icon: Building2 },
+            { label: 'Volunteer-managed flow', value: volunteerHub.requests.length, icon: PackageCheck },
+            { label: 'NGO request pipeline', value: ngoHub.requests.length, icon: Calendar },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <div key={item.label} className="bg-white/80 backdrop-blur-md rounded-2xl border border-emerald-100 shadow-sm p-5 hover:shadow-md transition-all group">
+                <div className="flex items-center justify-between text-slate-500 mb-3">
+                  <span className="text-sm font-medium">{item.label}</span>
+                  <div className="p-2 bg-emerald-50 rounded-lg group-hover:bg-emerald-100 transition-colors">
+                    <Icon className="h-5 w-5 text-emerald-600" />
                   </div>
-                  <div className="text-3xl font-bold text-slate-900">{item.value}</div>
                 </div>
-              );
-            })}
-          </div>
+                <div className="text-3xl font-bold text-slate-900 group-hover:text-emerald-700 transition-colors">{item.value}</div>
+              </div>
+            );
+          })}
         </div>
       </section>
 

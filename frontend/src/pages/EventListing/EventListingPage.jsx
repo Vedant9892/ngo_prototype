@@ -62,9 +62,8 @@ function EventCard({ event, index }) {
         {/* Badges */}
         <div className="absolute top-3.5 left-3.5 flex items-center gap-2">
           <span
-            className={`px-3 py-1 rounded-full text-xs font-bold tracking-wide backdrop-blur-md ${
-              modeBadge[event.mode] || modeBadge.Offline
-            }`}
+            className={`px-3 py-1 rounded-full text-xs font-bold tracking-wide backdrop-blur-md ${modeBadge[event.mode] || modeBadge.Offline
+              }`}
           >
             {event.mode || 'Offline'}
           </span>
@@ -125,10 +124,10 @@ function EventCard({ event, index }) {
             <span>
               {event.date
                 ? new Date(event.date).toLocaleDateString('en-US', {
-                    month: 'short',
-                    day: 'numeric',
-                    year: 'numeric',
-                  })
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric',
+                })
                 : 'TBD'}
             </span>
           </div>
@@ -145,13 +144,12 @@ function EventCard({ event, index }) {
           </div>
           <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
             <div
-              className={`h-full rounded-full transition-all duration-1000 ${
-                progressPercent >= 90
+              className={`h-full rounded-full transition-all duration-1000 ${progressPercent >= 90
                   ? 'bg-gradient-to-r from-red-400 to-red-500'
                   : progressPercent >= 60
-                  ? 'bg-gradient-to-r from-amber-400 to-amber-500'
-                  : 'bg-gradient-to-r from-emerald-400 to-emerald-500'
-              }`}
+                    ? 'bg-gradient-to-r from-amber-400 to-amber-500'
+                    : 'bg-gradient-to-r from-emerald-400 to-emerald-500'
+                }`}
               style={{ width: `${progressPercent}%` }}
             />
           </div>
@@ -291,7 +289,7 @@ export default function EventListingPage() {
         <div className="absolute -top-40 -right-40 w-96 h-96 bg-emerald-200/20 rounded-full blur-3xl" />
         <div className="absolute -bottom-20 -left-20 w-72 h-72 bg-teal-200/20 rounded-full blur-3xl" />
 
-        <div className="relative bg-gradient-to-br from-slate-900 via-emerald-950 to-teal-900 text-white">
+        <div className="relative bg-gradient-to-r from-emerald-700 to-emerald-500 text-white">
           {/* Pattern overlay */}
           <div
             className="absolute inset-0 opacity-5"
@@ -302,19 +300,12 @@ export default function EventListingPage() {
             }}
           />
 
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24">
+          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-12 md:pt-34 md:pb-16 lg:pt-32 lg:pb-20">
             <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-10">
               <div className="max-w-2xl">
-                <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/10 backdrop-blur-sm rounded-full text-sm font-medium text-emerald-200 mb-5">
-                  <Sparkles className="h-4 w-4" />
-                  Discover & Volunteer
-                </div>
-                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight mb-4 leading-[1.1]">
-                  Find Events That
-                  <br />
-                  <span className="bg-gradient-to-r from-emerald-300 via-teal-200 to-cyan-300 bg-clip-text text-transparent">
-                    Matter to You
-                  </span>
+                <h1 className="text-3xl font-bold mb-1 flex items-center gap-2">
+                  <Map className="h-8 w-8" />
+                  Find Events That Matter to You
                 </h1>
                 <p className="text-lg text-emerald-100/70 max-w-lg leading-relaxed">
                   Browse volunteer opportunities, connect with NGOs, and create lasting impact in your community.
@@ -331,7 +322,7 @@ export default function EventListingPage() {
             </div>
 
             {/* ─── Search & Filters Bar ─── */}
-            <div className="bg-white/10 backdrop-blur-xl rounded-2xl border border-white/10 p-4 sm:p-5">
+            <div className="bg-white/10 backdrop-Cblur-xl rounded-2xl border border-white/10 p-4 sm:p-5">
               <div className="flex flex-col lg:flex-row gap-3">
                 {/* Search */}
                 <div className="flex-1 relative">

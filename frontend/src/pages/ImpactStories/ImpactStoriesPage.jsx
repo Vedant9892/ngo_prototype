@@ -35,16 +35,34 @@ export default function ImpactStoriesPage() {
   return (
     <div className="bg-[#F8FAFC]">
 
-      {/* HERO */}
-      <section className="bg-gradient-to-r from-emerald-700 to-teal-600 py-24 px-6 text-white text-center">
-        <h1 className="text-5xl font-bold mb-6">
-          Impact Stories
-        </h1>
-        <p className="text-xl max-w-3xl mx-auto text-white/90">
-          Real stories of volunteers and NGOs making measurable change
-          through structured coordination and collaboration.
-        </p>
-      </section>
+      {/* HERO SECTION */}
+      <div className="relative overflow-hidden">
+        {/* Decorative blobs */}
+        <div className="absolute -top-40 -right-40 w-96 h-96 bg-emerald-200/20 rounded-full blur-3xl" />
+        <div className="absolute -bottom-20 -left-20 w-72 h-72 bg-teal-200/20 rounded-full blur-3xl" />
+
+        <div className="relative bg-gradient-to-r from-emerald-700 to-emerald-500 text-white">
+          {/* Pattern overlay */}
+          <div
+            className="absolute inset-0 opacity-5"
+            style={{
+              backgroundImage:
+                'radial-gradient(circle at 1px 1px, white 1px, transparent 0)',
+              backgroundSize: '32px 32px',
+            }}
+          />
+
+          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-12 md:pt-36 md:pb-16 lg:pt-40 lg:pb-20 text-center">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 sm:mb-6">
+              Impact Stories
+            </h1>
+            <p className="text-lg text-emerald-100/70 max-w-3xl mx-auto leading-relaxed">
+              Real stories of volunteers and NGOs making measurable change
+              through structured coordination and collaboration.
+            </p>
+          </div>
+        </div>
+      </div>
 
       {/* FEATURED STORY */}
       <section className="py-20 px-6">
