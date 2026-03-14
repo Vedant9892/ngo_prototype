@@ -138,7 +138,7 @@ export default function MarkAttendanceModal({ eventId, eventTitle, onClose, onSu
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50">
       <div className="bg-white rounded-t-2xl sm:rounded-xl shadow-xl max-w-md w-full max-h-[95vh] sm:max-h-[90vh] overflow-y-auto flex flex-col min-h-[50vh] sm:min-h-0">
         <div className="p-4 border-b flex items-center justify-between flex-shrink-0">
-          <h3 className="text-lg font-bold text-gray-900">Mark Attendance</h3>
+          <h3 className="text-lg font-bold text-gray-900">Initial Check-in</h3>
           <button
             type="button"
             onClick={onClose}
@@ -155,7 +155,7 @@ export default function MarkAttendanceModal({ eventId, eventTitle, onClose, onSu
               <p className="text-sm text-gray-600 mb-4">
                 {eventTitle && <span className="font-medium">{eventTitle}</span>}
                 {eventTitle && <br />}
-                Scan the QR code at the event or enter the code manually.
+                Scan the QR code at the event or enter the code manually to start geofence tracking.
               </p>
 
               <div className="flex gap-2 mb-4 flex-wrap sm:flex-nowrap">
@@ -262,7 +262,7 @@ export default function MarkAttendanceModal({ eventId, eventTitle, onClose, onSu
                   disabled={loading}
                   className="flex-1 py-2 bg-emerald-700 text-white font-semibold rounded-lg hover:bg-emerald-800 disabled:opacity-50"
                 >
-                  {loading ? 'Marking...' : 'Mark Attendance'}
+                  {loading ? 'Starting...' : 'Start Tracking'}
                 </button>
               </div>
             </>
@@ -271,8 +271,8 @@ export default function MarkAttendanceModal({ eventId, eventTitle, onClose, onSu
           {step === STEPS.success && (
             <div className="text-center py-4">
               <CheckCircle className="h-16 w-16 text-emerald-600 mx-auto mb-4" />
-              <h4 className="text-xl font-bold text-gray-900 mb-2">Attendance Marked!</h4>
-              <p className="text-gray-600 mb-6">Your attendance has been recorded successfully.</p>
+              <h4 className="text-xl font-bold text-gray-900 mb-2">Check-in Successful!</h4>
+              <p className="text-gray-600 mb-6">Presence will now be sampled every 1 minute during the event.</p>
               <button
                 type="button"
                 onClick={onClose}

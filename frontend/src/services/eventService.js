@@ -148,6 +148,24 @@ export const markSelfAttendance = async (eventId, payload) => {
   return data;
 };
 
+export const submitGeofenceSample = async (eventId, payload) => {
+  const { data } = await api.post(`/events/${eventId}/geofence-sample`, payload);
+  return data;
+};
+
+export const finalizeVolunteerAttendance = async (eventId, volunteerId, decision) => {
+  const { data } = await api.put(`/events/${eventId}/finalize-attendance`, {
+    volunteerId,
+    decision,
+  });
+  return data;
+};
+
+export const submitVolunteerFeedback = async (eventId, payload) => {
+  const { data } = await api.post(`/events/${eventId}/feedback`, payload);
+  return data;
+};
+
 export const getNGORegistrations = async () => {
   try {
     const { data } = await api.get('/ngo/registrations');
