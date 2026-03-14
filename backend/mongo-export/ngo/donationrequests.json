@@ -1,0 +1,20 @@
+[
+  {
+    "_id": "69b525d857dcdd2cf40de03a",
+    "offerId": "69b525af57dcdd2cf40de004",
+    "ngoId": "69b522c057dcdd2cf40ddbc0",
+    "needId": "69b524f557dcdd2cf40ddfaf",
+    "message": "i need this",
+    "status": "pickup_scheduled",
+    "createdAt": "2026-03-14T09:09:44.275Z",
+    "updatedAt": "2026-03-14T09:10:30.013Z",
+    "__v": 0,
+    "donorDecisionAt": "2026-03-14T09:10:04.035Z",
+    "pickupSchedule": {
+      "pickupDate": "2026-03-20T09:10:00.000Z",
+      "location": "kalyan",
+      "notes": "noneeee"
+    },
+    "pickupScheduledAt": "2026-03-14T09:10:30.012Z"
+  }
+]

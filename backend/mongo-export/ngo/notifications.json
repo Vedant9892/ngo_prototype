@@ -1,0 +1,62 @@
+[
+  {
+    "_id": "69b522cf57dcdd2cf40ddbf5",
+    "recipient": "69b522c057dcdd2cf40ddbc0",
+    "sender": "69b51f6552b1be19420dfd55",
+    "referenceType": "ngo_application",
+    "referenceId": "69b522c057dcdd2cf40ddbc0",
+    "actionUrl": "/login",
+    "type": "NGO_APPROVAL",
+    "title": "NGO account approved",
+    "message": "Your NGO account has been approved. You can now sign in and create events.",
+    "isRead": false,
+    "createdAt": "2026-03-14T08:56:47.476Z",
+    "updatedAt": "2026-03-14T08:56:47.476Z",
+    "__v": 0
+  },
+  {
+    "_id": "69b525d857dcdd2cf40de03c",
+    "recipient": "69b5240357dcdd2cf40ddd38",
+    "sender": "69b522c057dcdd2cf40ddbc0",
+    "referenceType": "donation_request",
+    "referenceId": "69b525d857dcdd2cf40de03a",
+    "actionUrl": "/donate",
+    "type": "DONATION_REQUEST",
+    "title": "New donation request received",
+    "message": "Jio Reliance Organization requested clothes.",
+    "isRead": false,
+    "createdAt": "2026-03-14T09:09:44.309Z",
+    "updatedAt": "2026-03-14T09:09:44.309Z",
+    "__v": 0
+  },
+  {
+    "_id": "69b525ec57dcdd2cf40de072",
+    "recipient": "69b522c057dcdd2cf40ddbc0",
+    "sender": "69b5240357dcdd2cf40ddd38",
+    "referenceType": "donation_request",
+    "referenceId": "69b525d857dcdd2cf40de03a",
+    "actionUrl": "/donate",
+    "type": "DONATION_APPROVED",
+    "title": "Donation request approved",
+    "message": "clothes has been approved for your NGO. Schedule the pickup next.",
+    "isRead": false,
+    "createdAt": "2026-03-14T09:10:04.170Z",
+    "updatedAt": "2026-03-14T09:10:04.170Z",
+    "__v": 0
+  },
+  {
+    "_id": "69b5260657dcdd2cf40de0a8",
+    "recipient": "69b5240357dcdd2cf40ddd38",
+    "sender": "69b522c057dcdd2cf40ddbc0",
+    "referenceType": "donation_request",
+    "referenceId": "69b525d857dcdd2cf40de03a",
+    "actionUrl": "/donate",
+    "type": "PICKUP_SCHEDULED",
+    "title": "Pickup scheduled by NGO",
+    "message": "Jio Reliance Organization scheduled pickup for clothes.",
+    "isRead": false,
+    "createdAt": "2026-03-14T09:10:30.131Z",
+    "updatedAt": "2026-03-14T09:10:30.131Z",
+    "__v": 0
+  }
+]

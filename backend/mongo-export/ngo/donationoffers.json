@@ -1,0 +1,20 @@
+[
+  {
+    "_id": "69b525af57dcdd2cf40de004",
+    "donorUserId": "69b5240357dcdd2cf40ddd38",
+    "title": "clothes",
+    "category": "uniform",
+    "quantity": 10,
+    "unit": "items",
+    "description": "test",
+    "condition": "Good",
+    "location": "kalyan",
+    "imageUrl": "https://cdcxnfudyyguesylonrt.supabase.co/storage/v1/object/public/donations/donation-1773479342508-arkd56cx.png",
+    "preferredPickupWindow": "weekend saturdays",
+    "status": "pickup_scheduled",
+    "createdAt": "2026-03-14T09:09:03.363Z",
+    "updatedAt": "2026-03-14T09:10:30.090Z",
+    "__v": 0,
+    "selectedRequestId": "69b525d857dcdd2cf40de03a"
+  }
+]
