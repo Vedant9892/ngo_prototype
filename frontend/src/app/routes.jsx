@@ -11,6 +11,7 @@ import CreateEventPage from '../pages/CreateEvent/CreateEventPage';
 import VolunteerDashboard from '../pages/VolunteerDashboard/VolunteerDashboard';
 import CoordinatorDashboard from '../pages/CoordinatorDashboard/CoordinatorDashboard';
 import VolunteerProfilePage from '../pages/VolunteerProfile/VolunteerProfilePage';
+import NGOProfilePage from '../pages/NGOProfile/NGOProfilePage';
 import NGODashboard from '../pages/NGODashboard/NGODashboard';
 import AdminDashboard from '../pages/AdminDashboard/AdminDashboard';
 import LoginPage from '../pages/Login/LoginPage';
@@ -107,6 +108,15 @@ export default function AppRoutes() {
         element={
           <RoleProtectedRoute allowedRole="admin">
             <AdminDashboard />
+          </RoleProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/ngo/profile"
+        element={
+          <RoleProtectedRoute allowedRole="ngo">
+            <NGOProfilePage />
           </RoleProtectedRoute>
         }
       />

@@ -105,6 +105,71 @@ export const updateProfile = asyncHandler(async (req, res) => {
   });
 });
 
+export const updateNGOProfile = asyncHandler(async (req, res) => {
+  if (req.user.role !== 'ngo') {
+    return res.status(403).json({
+      success: false,
+      message: 'Only NGOs can update this profile',
+    });
+  }
+
+  const { name, organization, mission, website, contactPhone } = req.body;
+
+  const updates = {};
+
+  if (name !== undefined) {
+    const trimmed = typeof name === 'string' ? name.trim() : '';
+    if (trimmed) updates.name = trimmed;
+  }
+
+  if (organization !== undefined) {
+    const trimmed = typeof organization === 'string' ? organization.trim() : '';
+    if (!trimmed) {
+      return res.status(400).json({
+        success: false,
+        message: 'Organization cannot be empty',
+      });
+    }
+    updates.organization = trimmed;
+  }
+
+  if (mission !== undefined) {
+    updates.mission = typeof mission === 'string' ? mission.trim() || null : null;
+  }
+
+  if (website !== undefined) {
+    updates.website = typeof website === 'string' ? website.trim() || null : null;
+  }
+
+  if (contactPhone !== undefined) {
+    updates.contactPhone = typeof contactPhone === 'string' ? contactPhone.trim() || null : null;
+  }
+
+  if (Object.keys(updates).length === 0) {
+    const user = await User.findById(req.user._id).select('-password').lean();
+    return res.json({
+      success: true,
+      data: { ...user, id: user._id },
+    });
+  }
+
+  const user = await User.findByIdAndUpdate(
+    req.user._id,
+    { $set: updates },
+    { new: true, runValidators: true }
+  )
+    .select('-password')
+    .lean();
+
+  res.json({
+    success: true,
+    data: {
+      ...user,
+      id: user._id,
+    },
+  });
+});
+
 async function uploadProfilePhotoToSupabase(file) {
   if (!file || !file.buffer) return null;
   const ext = (file.originalname.split('.').pop() || 'jpg').toLowerCase();
@@ -126,10 +191,10 @@ async function uploadProfilePhotoToSupabase(file) {
 }
 
 export const updateProfilePhoto = asyncHandler(async (req, res) => {
-  if (req.user.role !== 'volunteer') {
+  if (!['volunteer', 'ngo'].includes(req.user.role)) {
     return res.status(403).json({
       success: false,
-      message: 'Only volunteers can update profile photo',
+      message: 'Only volunteers and NGOs can update profile photo',
     });
   }
 
