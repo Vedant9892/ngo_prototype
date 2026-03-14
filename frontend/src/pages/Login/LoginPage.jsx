@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { getDashboardPath } from '../../utils/constants';
 import Input from '../../components/ui/Input';
@@ -7,6 +7,7 @@ import Button from '../../components/ui/Button';
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { login, user, token } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -44,6 +45,11 @@ export default function LoginPage() {
         </div>
 
         <form onSubmit={handleSubmit} className="bg-white rounded-xl shadow-md p-6 sm:p-8">
+          {location.state?.message && (
+            <div className="mb-6 p-4 bg-emerald-50 text-emerald-800 rounded-lg text-sm">
+              {location.state.message}
+            </div>
+          )}
           {error && (
             <div className="mb-6 p-4 bg-red-50 text-red-600 rounded-lg text-sm">{error}</div>
           )}
@@ -71,6 +77,9 @@ export default function LoginPage() {
             <Link to="/register" className="text-emerald-700 font-semibold hover:underline">
               Register
             </Link>
+          </p>
+          <p className="mt-3 text-center text-xs text-gray-500">
+            NGO accounts must be approved by admin before sign-in is enabled.
           </p>
         </form>
       </div>

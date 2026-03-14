@@ -18,6 +18,7 @@ export const ROLES = {
   VOLUNTEER: "volunteer",
   COORDINATOR: "coordinator",
   NGO: "ngo",
+  ADMIN: "admin",
 };
 
 // Dashboard routing
@@ -26,6 +27,7 @@ export const getDashboardPath = (role) => {
     volunteer: "/dashboard/volunteer",
     coordinator: "/dashboard/coordinator",
     ngo: "/dashboard/ngo",
+    admin: "/dashboard/admin",
   };
   return map[role] || "/dashboard/volunteer";
 };

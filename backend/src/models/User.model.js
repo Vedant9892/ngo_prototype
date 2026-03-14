@@ -1,7 +1,8 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 
-const VALID_ROLES = ['volunteer', 'coordinator', 'ngo'];
+const VALID_ROLES = ['volunteer', 'coordinator', 'ngo', 'admin'];
+const NGO_VERIFICATION_STATUSES = ['not_required', 'pending', 'approved', 'rejected'];
 
 const userSchema = new mongoose.Schema(
   {
@@ -42,6 +43,44 @@ const userSchema = new mongoose.Schema(
       type: String,
       trim: true,
     },
+    contactPhone: {
+      type: String,
+      trim: true,
+    },
+    website: {
+      type: String,
+      trim: true,
+    },
+    mission: {
+      type: String,
+      trim: true,
+    },
+    supportingDocument: {
+      name: { type: String, trim: true },
+      mimeType: { type: String, trim: true },
+      size: { type: Number },
+      dataUrl: { type: String, trim: true },
+      uploadedAt: { type: Date },
+    },
+    verificationStatus: {
+      type: String,
+      enum: NGO_VERIFICATION_STATUSES,
+      default: 'not_required',
+    },
+    verificationSubmittedAt: {
+      type: Date,
+    },
+    verifiedAt: {
+      type: Date,
+    },
+    verifiedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+    },
+    verificationNote: {
+      type: String,
+      trim: true,
+    },
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
@@ -56,6 +95,16 @@ userSchema.pre('save', function (next) {
   }
   if (this.role === 'coordinator' && !this.createdBy) {
     return next(new Error('createdBy is required for coordinator role'));
+  }
+  if (this.role === 'ngo') {
+    if (!this.verificationStatus || this.verificationStatus === 'not_required') {
+      this.verificationStatus = 'pending';
+    }
+    if (!this.verificationSubmittedAt) {
+      this.verificationSubmittedAt = new Date();
+    }
+  } else if (!this.verificationStatus) {
+    this.verificationStatus = 'not_required';
   }
   next();
 });
@@ -72,3 +121,4 @@ userSchema.methods.comparePassword = async function (candidate) {
 
 export const User = mongoose.model('User', userSchema);
 export { VALID_ROLES };
+export { NGO_VERIFICATION_STATUSES };

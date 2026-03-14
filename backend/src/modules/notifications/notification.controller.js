@@ -39,6 +39,9 @@ function formatNotificationForDisplay(n) {
     message: n.message,
     isRead: n.isRead,
     createdAt: n.createdAt,
+    actionUrl: n.actionUrl ?? null,
+    referenceType: n.referenceType ?? null,
+    referenceId: n.referenceId ?? null,
   };
 
   const senderName = n.sender?.name ?? null;
@@ -51,6 +54,14 @@ function formatNotificationForDisplay(n) {
       return { ...base, eventTitle };
     case 'EMERGENCY_ALERT':
       return { ...base, senderName, eventTitle, emergency: true };
+    case 'DONATION_REQUEST':
+    case 'DONATION_APPROVED':
+    case 'DONATION_DECLINED':
+    case 'PICKUP_SCHEDULED':
+    case 'NGO_APPROVAL':
+    case 'NGO_REJECTION':
+    case 'SYSTEM':
+      return { ...base, senderName, eventTitle };
     default:
       return { ...base, senderName, eventTitle };
   }
