@@ -18,6 +18,16 @@ const seed = async () => {
       password: '123456',
       role: 'ngo',
       organization: 'Helping Hands',
+      verificationStatus: 'approved',
+      verifiedAt: new Date(),
+    });
+
+    await User.create({
+      name: 'Platform Admin',
+      email: 'admin@test.com',
+      password: '123456',
+      role: 'admin',
+      verificationStatus: 'not_required',
     });
 
     const coordinator = await User.create({

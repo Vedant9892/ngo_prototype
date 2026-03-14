@@ -57,6 +57,10 @@ export default function Navbar() {
             Event Map
           </Link>
 
+          <Link to="/donate" className={navLinkClass("/donate")}>
+            Donate
+          </Link>
+
           <Link to="/stories" className={navLinkClass("/stories")}>
             Impact Stories
           </Link>
@@ -115,6 +119,16 @@ export default function Navbar() {
                       Dashboard
                     </Link>
 
+                    {role === 'ngo' && (
+                      <Link
+                        to="/ngo/profile"
+                        className="block text-sm hover:text-emerald-700"
+                        onClick={() => setProfileOpen(false)}
+                      >
+                        NGO Profile
+                      </Link>
+                    )}
+
                     <button
                       onClick={() => {
                         logout();
@@ -164,6 +178,7 @@ export default function Navbar() {
             <Link to="/events" className="block py-3 text-slate-700 hover:text-emerald-700 font-medium" onClick={() => setIsOpen(false)}>Explore Events</Link>
             <Link to="/events/map" className="block py-3 text-slate-700 hover:text-emerald-700 font-medium" onClick={() => setIsOpen(false)}>Event Map</Link>
             <Link to="/stories" className="block py-3 text-slate-700 hover:text-emerald-700 font-medium" onClick={() => setIsOpen(false)}>Impact Stories</Link>
+            <Link to="/donate" className="block py-3 text-slate-700 hover:text-emerald-700 font-medium" onClick={() => setIsOpen(false)}>Donate</Link>
             <Link to="/about" className="block py-3 text-slate-700 hover:text-emerald-700 font-medium" onClick={() => setIsOpen(false)}>About</Link>
 
             {token && (
@@ -175,6 +190,14 @@ export default function Navbar() {
                   <Link to="/create-event" className="block py-3 px-4 bg-emerald-700 text-white rounded-lg font-semibold text-center" onClick={() => setIsOpen(false)}>
                     Host Event
                   </Link>
+                  <>
+                    <Link to="/ngo/profile" className="block py-3 text-slate-700 hover:text-emerald-700 font-medium" onClick={() => setIsOpen(false)}>
+                      NGO Profile
+                    </Link>
+                    <Link to="/create-event" className="block py-3 px-4 bg-emerald-700 text-white rounded-lg font-semibold text-center" onClick={() => setIsOpen(false)}>
+                      Create Event
+                    </Link>
+                  </>
                 )}
                 <div className="py-3 border-t border-gray-100">
                   <NotificationDropdown mobile />

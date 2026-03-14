@@ -8,6 +8,13 @@ export const allowRoles = (...roles) => {
         .status(403)
         .json({ success: false, message: 'Access denied for this role' });
     }
+    if (req.user.role === 'ngo' && req.user.verificationStatus !== 'approved') {
+      return res.status(403).json({
+        success: false,
+        verificationStatus: req.user.verificationStatus,
+        message: 'NGO account approval is required for this action',
+      });
+    }
     next();
   };
 };

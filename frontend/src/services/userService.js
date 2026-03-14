@@ -10,6 +10,11 @@ export const updateProfile = async (payload) => {
   return data?.data ?? data;
 };
 
+export const updateNGOProfile = async (payload) => {
+  const { data } = await api.put('/users/profile/ngo', payload);
+  return data?.data ?? data;
+};
+
 export const uploadProfilePhoto = async (file) => {
   const formData = new FormData();
   formData.append('profileImage', file);

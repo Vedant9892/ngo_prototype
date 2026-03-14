@@ -11,11 +11,14 @@ import CreateEventPage from '../pages/CreateEvent/CreateEventPage';
 import VolunteerDashboard from '../pages/VolunteerDashboard/VolunteerDashboard';
 import CoordinatorDashboard from '../pages/CoordinatorDashboard/CoordinatorDashboard';
 import VolunteerProfilePage from '../pages/VolunteerProfile/VolunteerProfilePage';
+import NGOProfilePage from '../pages/NGOProfile/NGOProfilePage';
 import NGODashboard from '../pages/NGODashboard/NGODashboard';
+import AdminDashboard from '../pages/AdminDashboard/AdminDashboard';
 import LoginPage from '../pages/Login/LoginPage';
 import RegisterPage from '../pages/Register/RegisterPage';
 import AboutPage from '../pages/About/AboutPage'; 
 import ImpactStoriesPage from '../pages/ImpactStories/ImpactStoriesPage';
+import DonatePage from '../pages/Donate/DonatePage';
 
 function VolunteerProfileRoute({ children }) {
   const { user, token, loading } = useAuth();
@@ -67,6 +70,7 @@ export default function AppRoutes() {
       <Route path="/events/map" element={<EventsMapPage />} />
       <Route path="/events/explore" element={<Navigate to="/events" replace />} />
       <Route path="/events/:id" element={<EventDetailsPage />} />
+      <Route path="/donate" element={<DonatePage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/about" element={<AboutPage />} /> {/* ✅ Working Now */}
@@ -100,6 +104,24 @@ export default function AppRoutes() {
       />
 
       <Route
+        path="/dashboard/admin"
+        element={
+          <RoleProtectedRoute allowedRole="admin">
+            <AdminDashboard />
+          </RoleProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/ngo/profile"
+        element={
+          <RoleProtectedRoute allowedRole="ngo">
+            <NGOProfilePage />
+          </RoleProtectedRoute>
+        }
+      />
+
+      <Route
         path="/dashboard/ngo"
         element={
           <RoleProtectedRoute allowedRole="ngo">
@@ -120,6 +142,7 @@ export default function AppRoutes() {
       <Route path="/volunteer-dashboard" element={<Navigate to="/dashboard/volunteer" replace />} />
       <Route path="/coordinator-dashboard" element={<Navigate to="/dashboard/coordinator" replace />} />
       <Route path="/ngo-dashboard" element={<Navigate to="/dashboard/ngo" replace />} />
+      <Route path="/admin-dashboard" element={<Navigate to="/dashboard/admin" replace />} />
     </Routes>
   );
 }

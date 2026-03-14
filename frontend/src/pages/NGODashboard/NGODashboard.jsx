@@ -107,6 +107,21 @@ export default function NGODashboard() {
             <Plus className="h-5 w-5 mr-2" />
             Host Event
           </Link>
+          <div className="mt-4 sm:mt-0 flex items-center gap-3">
+            <Link
+              to="/ngo/profile"
+              className="inline-flex items-center px-5 py-3 border border-white/60 text-white font-semibold rounded-lg hover:bg-white/10 transition-all"
+            >
+              NGO Profile
+            </Link>
+            <Link
+              to="/create-event"
+              className="inline-flex items-center px-6 py-3 bg-white text-emerald-700 font-semibold rounded-lg hover:shadow-lg transition-all"
+            >
+              <Plus className="h-5 w-5 mr-2" />
+              Create Event
+            </Link>
+          </div>
         </div>
       </div>
 

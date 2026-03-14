@@ -1,5 +1,11 @@
 import express from 'express';
-import { getProfile, updateProfile, updateProfilePhoto, uploadProfileImage } from '../controllers/user.controller.js';
+import {
+  getProfile,
+  updateProfile,
+  updateNGOProfile,
+  updateProfilePhoto,
+  uploadProfileImage,
+} from '../controllers/user.controller.js';
 import { protect } from '../middlewares/auth.middleware.js';
 import { allowRoles } from '../middlewares/role.middleware.js';
 
@@ -15,9 +21,15 @@ router.put(
   updateProfile
 );
 
+router.put(
+  '/profile/ngo',
+  allowRoles('ngo'),
+  updateNGOProfile
+);
+
 router.post(
   '/profile/photo',
-  allowRoles('volunteer'),
+  allowRoles('volunteer', 'ngo'),
   (req, res, next) => {
     uploadProfileImage(req, res, (err) => {
       if (err) {
