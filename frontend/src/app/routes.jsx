@@ -12,6 +12,7 @@ import VolunteerDashboard from '../pages/VolunteerDashboard/VolunteerDashboard';
 import CoordinatorDashboard from '../pages/CoordinatorDashboard/CoordinatorDashboard';
 import VolunteerProfilePage from '../pages/VolunteerProfile/VolunteerProfilePage';
 import NGODashboard from '../pages/NGODashboard/NGODashboard';
+import AdminDashboard from '../pages/AdminDashboard/AdminDashboard';
 import LoginPage from '../pages/Login/LoginPage';
 import RegisterPage from '../pages/Register/RegisterPage';
 import AboutPage from '../pages/About/AboutPage'; 
@@ -109,6 +110,15 @@ export default function AppRoutes() {
       />
 
       <Route
+        path="/dashboard/admin"
+        element={
+          <RoleProtectedRoute allowedRole="admin">
+            <AdminDashboard />
+          </RoleProtectedRoute>
+        }
+      />
+
+      <Route
         path="/create-event"
         element={
           <RoleProtectedRoute allowedRole="ngo">
@@ -120,6 +130,7 @@ export default function AppRoutes() {
       <Route path="/volunteer-dashboard" element={<Navigate to="/dashboard/volunteer" replace />} />
       <Route path="/coordinator-dashboard" element={<Navigate to="/dashboard/coordinator" replace />} />
       <Route path="/ngo-dashboard" element={<Navigate to="/dashboard/ngo" replace />} />
+      <Route path="/admin-dashboard" element={<Navigate to="/dashboard/admin" replace />} />
     </Routes>
   );
 }

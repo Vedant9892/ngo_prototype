@@ -20,7 +20,7 @@ import EventLocationMap from '../../components/map/EventLocationMap';
 import {
   getCoordinatorEventVolunteers,
   getAttendanceCode,
-  markAttendance,
+  finalizeVolunteerAttendance,
   approveRegistration,
   rejectRegistration,
   offerRole,
@@ -188,10 +188,10 @@ function AttendanceCodeCard({ event, onCodeLoaded }) {
     <div className="bg-white rounded-xl border border-gray-200 p-4 sm:p-6">
       <h3 className="font-semibold text-gray-900 mb-3 flex items-center">
         <QrCode className="h-5 w-5 mr-2 text-emerald-700" />
-        Attendance Code & QR
+        Check-in Code & QR
       </h3>
       <p className="text-sm text-gray-600 mb-4">
-        Volunteers can scan this QR or enter the code to mark their attendance.
+        Volunteers use this only for initial check-in. Final attendance is decided by coordinator after geofence tracking.
       </p>
       <div className="flex flex-col lg:flex-row gap-4 sm:gap-6 lg:items-stretch">
         <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 lg:flex-1 lg:min-w-0">
@@ -230,8 +230,6 @@ function AttendanceCodeCard({ event, onCodeLoaded }) {
 export default function EventAttendancePanel({ event }) {
   const [volunteers, setVolunteers] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [selectedIds, setSelectedIds] = useState([]);
-  const [attendanceLoading, setAttendanceLoading] = useState(false);
   const [actionLoadingId, setActionLoadingId] = useState(null);
   const [offerModalFor, setOfferModalFor] = useState(null);
 
@@ -246,49 +244,19 @@ export default function EventAttendancePanel({ event }) {
 
   const total = volunteers.length;
   const attended = volunteers.filter((v) => v.status === 'attended').length;
+  const recommendedPresent = volunteers.filter((v) => (v.geofenceSession?.presencePercent || 0) >= 60).length;
   const absent = total - attended;
   const percent = total > 0 ? Math.round((attended / total) * 100) : 0;
 
-  const notYetAttended = volunteers.filter((v) => ['approved', 'confirmed'].includes(v.status));
-  const canMarkAll = notYetAttended.length > 0;
-
-  const toggleSelect = (volunteerId) => {
-    setSelectedIds((prev) =>
-      prev.includes(volunteerId)
-        ? prev.filter((id) => id !== volunteerId)
-        : [...prev, volunteerId]
-    );
-  };
-
-  const selectAllPresent = () => {
-    const ids = notYetAttended.map((v) => v.volunteerId).filter(Boolean);
-    setSelectedIds(ids);
-  };
-
-  const handleMarkAttendance = async (volunteerIds) => {
-    if (!event?.id || volunteerIds.length === 0 || attendanceLoading) return;
-    setAttendanceLoading(true);
+  const handleFinalizeAttendance = async (volunteerId, decision) => {
+    if (!event?.id || !volunteerId || actionLoadingId) return;
+    setActionLoadingId(`${volunteerId}:${decision}`);
     try {
-      await markAttendance(event.id, volunteerIds);
-      setVolunteers((prev) =>
-        prev.map((v) =>
-          volunteerIds.includes(v.volunteerId) ? { ...v, status: 'attended' } : v
-        )
-      );
-      setSelectedIds((prev) => prev.filter((id) => !volunteerIds.includes(id)));
+      await finalizeVolunteerAttendance(event.id, volunteerId, decision);
+      refreshVolunteers();
     } finally {
-      setAttendanceLoading(false);
+      setActionLoadingId(null);
     }
-  };
-
-  const handleMarkSelected = () => {
-    if (selectedIds.length === 0) return;
-    handleMarkAttendance(selectedIds);
-  };
-
-  const handleMarkAllPresent = () => {
-    const ids = notYetAttended.map((v) => v.volunteerId).filter(Boolean);
-    if (ids.length > 0) handleMarkAttendance(ids);
   };
 
   const refreshVolunteers = () => {
@@ -360,6 +328,13 @@ export default function EventAttendancePanel({ event }) {
             </div>
             <div className="text-2xl font-bold text-amber-600">{absent}</div>
           </div>
+          <div className="bg-white rounded-lg shadow-sm p-3 sm:p-4">
+            <div className="flex items-center text-gray-500 text-sm mb-1">
+              <CheckSquare className="h-4 w-4 mr-1" />
+              Recommended (&gt;=60%)
+            </div>
+            <div className="text-2xl font-bold text-emerald-700">{recommendedPresent}</div>
+          </div>
           <div className="bg-white rounded-lg shadow-sm p-4 col-span-2 md:col-span-2">
             <div className="text-gray-500 text-sm mb-2">Status breakdown</div>
             <div className="flex flex-wrap gap-2">
@@ -381,43 +356,28 @@ export default function EventAttendancePanel({ event }) {
         <div className="space-y-3">
           <h3 className="font-semibold text-gray-900 flex items-center">
             <UserCheck className="h-5 w-5 mr-2 text-emerald-700" />
-            Mark Attendance
+            Final Attendance Decision
           </h3>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={handleMarkSelected}
-              disabled={selectedIds.length === 0 || attendanceLoading}
-              className="px-4 py-2 bg-emerald-700 text-white text-sm font-semibold rounded-lg hover:bg-emerald-800 disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
-            >
-              <CheckSquare className="h-4 w-4 mr-2" />
-              Mark Selected ({selectedIds.length})
-            </button>
-            <button
-              type="button"
-              onClick={handleMarkAllPresent}
-            disabled={!canMarkAll || attendanceLoading}
-            className="px-4 py-2 bg-emerald-700 text-white text-sm font-semibold rounded-lg hover:bg-emerald-800 disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
-          >
-            <UserCheck className="h-4 w-4 mr-2" />
-            Mark All Present
-            </button>
+          <div className="flex flex-wrap gap-2 items-center">
             <button
               type="button"
               onClick={() => exportAttendanceCSV(volunteers, event?.title)}
-            disabled={volunteers.length === 0}
-            className="px-4 py-2 bg-gray-600 text-white text-sm font-semibold rounded-lg hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
-          >
-            <Download className="h-4 w-4 mr-2" />
-            Export Attendance CSV
+              disabled={volunteers.length === 0}
+              className="px-4 py-2 bg-gray-600 text-white text-sm font-semibold rounded-lg hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
+            >
+              <Download className="h-4 w-4 mr-2" />
+              Export Attendance CSV
             </button>
             <Link
               to={`/events/${event?.id ?? event?._id}?markAttendance=true`}
-            className="px-4 py-2 border border-gray-300 text-gray-700 text-sm font-semibold rounded-lg hover:bg-gray-50 flex items-center"
-          >
-            Full Attendance View
+              className="px-4 py-2 border border-gray-300 text-gray-700 text-sm font-semibold rounded-lg hover:bg-gray-50 flex items-center"
+            >
+              Full Attendance View
             </Link>
           </div>
+          <p className="text-sm text-gray-600">
+            Volunteers do an initial QR/code check-in, then their in-geofence presence is sampled every 1 minute. Use the percentage column below and finalize as present/absent.
+          </p>
         </div>
 
         {volunteers.length > 0 ? (
@@ -427,9 +387,6 @@ export default function EventAttendancePanel({ event }) {
               <table className="min-w-[680px] divide-y divide-gray-200">
                 <thead className="bg-gray-50">
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">
-                      <span className="sr-only">Select</span>
-                    </th>
                     <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">
                       Volunteer Name
                     </th>
@@ -446,6 +403,12 @@ export default function EventAttendancePanel({ event }) {
                       Marked Info
                     </th>
                     <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">
+                      Geofence Presence
+                    </th>
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">
+                      Volunteer Feedback
+                    </th>
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">
                       Actions
                     </th>
                   </tr>
@@ -453,24 +416,18 @@ export default function EventAttendancePanel({ event }) {
                 <tbody className="divide-y divide-gray-200">
                   {volunteers.map((v) => {
                     const isAttended = v.status === 'attended';
-                    const isApprovedOrConfirmed = ['approved', 'confirmed'].includes(v.status);
-                    const isSelected = selectedIds.includes(v.volunteerId);
                     const isPending = v.status === 'pending';
                     const isRoleOffered = v.status === 'role_offered';
                     const acting = actionLoadingId === v.id;
                     const skills = Array.isArray(v.skills) ? v.skills : [];
+                    const presencePercent = v.geofenceSession?.presencePercent ?? 0;
+                    const presentMinutes = v.geofenceSession?.presentMinutes ?? 0;
+                    const recommended = presencePercent >= 60;
+                    const canFinalize = ['approved', 'confirmed', 'attended'].includes(v.status) && !!v.geofenceSession?.checkInAt;
+                    const finalDecision = v.geofenceSession?.coordinatorDecision || 'pending';
+                    const feedback = v.volunteerFeedback || null;
                     return (
                       <tr key={v.id} className="hover:bg-gray-50">
-                        <td className="px-4 py-3">
-                          {isApprovedOrConfirmed && !isAttended && (
-                            <input
-                              type="checkbox"
-                              checked={isSelected}
-                              onChange={() => toggleSelect(v.volunteerId)}
-                              className="rounded border-gray-300"
-                            />
-                          )}
-                        </td>
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-2">
                             <Link
@@ -522,6 +479,40 @@ export default function EventAttendancePanel({ event }) {
                             '—'
                           )}
                         </td>
+                        <td className="px-4 py-3 text-sm text-gray-700">
+                          {v.geofenceSession?.checkInAt ? (
+                            <div className="space-y-1">
+                              <div className="font-semibold text-emerald-700">{presencePercent}%</div>
+                              <div className="text-xs text-gray-500">{presentMinutes} min inside</div>
+                              <div className={`text-xs font-medium ${recommended ? 'text-emerald-700' : 'text-amber-700'}`}>
+                                {recommended ? 'Recommended: Present' : 'Recommended: Review'}
+                              </div>
+                            </div>
+                          ) : (
+                            <span className="text-xs text-gray-500">No check-in yet</span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 text-sm text-gray-700 max-w-xs align-top">
+                          {feedback?.submittedAt ? (
+                            <div className="space-y-1">
+                              <div className="font-semibold text-emerald-700">Rating: {feedback.rating ?? 0}/10</div>
+                              {feedback.workDone && <p className="text-xs text-gray-600 line-clamp-3"><span className="font-semibold">Work:</span> {feedback.workDone}</p>}
+                              {feedback.problemNoticed && <p className="text-xs text-gray-600 line-clamp-3"><span className="font-semibold">Problems:</span> {feedback.problemNoticed}</p>}
+                              {feedback.improvements && <p className="text-xs text-gray-600 line-clamp-3"><span className="font-semibold">Improve:</span> {feedback.improvements}</p>}
+                              {Array.isArray(feedback.images) && feedback.images.length > 0 && (
+                                <div className="flex flex-wrap gap-2 pt-1">
+                                  {feedback.images.slice(0, 3).map((img, idx) => (
+                                    <a key={`${img}-${idx}`} href={img} target="_blank" rel="noreferrer" className="text-xs text-emerald-700 hover:underline">
+                                      Image {idx + 1}
+                                    </a>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="text-xs text-gray-500">No feedback yet</span>
+                          )}
+                        </td>
                         <td className="px-4 py-3">
                           {isPending && (
                             <div className="flex flex-wrap gap-1">
@@ -551,6 +542,27 @@ export default function EventAttendancePanel({ event }) {
                                   Offer Role
                                 </button>
                               )}
+                            </div>
+                          )}
+                          {!isPending && canFinalize && (
+                            <div className="flex flex-wrap gap-1 items-center">
+                              <button
+                                type="button"
+                                onClick={() => handleFinalizeAttendance(v.volunteerId, 'present')}
+                                disabled={actionLoadingId === `${v.volunteerId}:present`}
+                                className="px-2 py-1 text-xs font-semibold bg-emerald-700 text-white rounded hover:bg-emerald-800 disabled:opacity-50"
+                              >
+                                Mark Present
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleFinalizeAttendance(v.volunteerId, 'absent')}
+                                disabled={actionLoadingId === `${v.volunteerId}:absent`}
+                                className="px-2 py-1 text-xs font-semibold bg-amber-600 text-white rounded hover:bg-amber-700 disabled:opacity-50"
+                              >
+                                Mark Absent
+                              </button>
+                              <span className="text-xs text-gray-500">Final: {finalDecision}</span>
                             </div>
                           )}
                           {isRoleOffered && (

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, Map, List, Filter } from 'lucide-react';
+import { Search, Map, List, Filter, ChevronDown } from 'lucide-react';
 import { getEvents, registerForEvent } from '../../services/eventService';
 import { useAuth } from '../../hooks/useAuth';
 import EventsMapView from '../../components/map/EventsMapView';
@@ -70,48 +70,64 @@ export default function EventsMapPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-gradient-to-r from-emerald-700 to-emerald-500 text-white py-8 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-              <h1 className="text-3xl font-bold mb-1 flex items-center gap-2">
-                <Map className="h-8 w-8" />
-                Events Map
-              </h1>
-              <p className="text-emerald-100">Explore all events near you on the map and sign up directly.</p>
-            </div>
-            <Link
-              to="/events"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-emerald-700 font-semibold rounded-lg hover:shadow-lg transition-all"
-            >
-              <List className="h-4 w-4" />
-              List View
-            </Link>
-          </div>
+      {/* ════════════ Hero Section ════════════ */}
+      <div className="relative overflow-hidden">
+        {/* Decorative blobs */}
+        <div className="absolute -top-40 -right-40 w-96 h-96 bg-emerald-200/20 rounded-full blur-3xl" />
+        <div className="absolute -bottom-20 -left-20 w-72 h-72 bg-teal-200/20 rounded-full blur-3xl" />
 
-          {/* Search & Filter bar */}
-          <div className="mt-6 flex flex-col sm:flex-row gap-3">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-emerald-300" />
-              <input
-                type="text"
-                placeholder="Search by event name or location…"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-9 pr-4 py-2.5 rounded-lg bg-white/15 text-white placeholder-emerald-200 border border-white/30 focus:outline-none focus:ring-2 focus:ring-white/50"
-              />
+        <div className="relative bg-gradient-to-r from-emerald-700 to-emerald-500 text-white">
+          {/* Pattern overlay */}
+          <div
+            className="absolute inset-0 opacity-5"
+            style={{
+              backgroundImage:
+                'radial-gradient(circle at 1px 1px, white 1px, transparent 0)',
+              backgroundSize: '32px 32px',
+            }}
+          />
+
+          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-12 md:pt-34 md:pb-16 lg:pt-32 lg:pb-20">
+            <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-10">
+              <div className="max-w-2xl">
+                <h1 className="text-3xl font-bold mb-1 flex items-center gap-2">
+                  <Map className="h-8 w-8" />
+                  Events Map
+                </h1>
+                <p className="text-lg text-emerald-100/70 max-w-lg leading-relaxed">
+                  Explore all events near you on the map and sign up directly.
+                </p>
+              </div>
             </div>
-            <select
-              value={modeFilter}
-              onChange={(e) => setModeFilter(e.target.value)}
-              className="px-4 py-2.5 rounded-lg bg-white/15 text-white border border-white/30 focus:outline-none focus:ring-2 focus:ring-white/50"
-            >
-              <option value="">All Modes</option>
-              <option value="Offline">Offline</option>
-              <option value="Online">Online</option>
-              <option value="Hybrid">Hybrid</option>
-            </select>
+
+            {/* ─── Search & Filters Bar ─── */}
+            <div className="bg-white/10 backdrop-blur-xl rounded-2xl border border-white/10 p-4 sm:p-5">
+              <div className="flex flex-col sm:flex-row gap-3">
+                <div className="flex-1 relative">
+                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-emerald-300/60 h-5 w-5" />
+                  <input
+                    type="text"
+                    placeholder="Search by event name or location…"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    className="w-full pl-12 pr-4 py-3.5 rounded-xl bg-white/10 text-white placeholder-white/40 border border-white/10 focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/20 focus:outline-none transition-all text-sm"
+                  />
+                </div>
+                <div className="relative w-full sm:w-48">
+                  <select
+                    value={modeFilter}
+                    onChange={(e) => setModeFilter(e.target.value)}
+                    className="w-full appearance-none pl-4 pr-10 py-3.5 rounded-xl bg-white/10 text-white border border-white/10 focus:outline-none focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/20 backdrop-blur-sm text-sm cursor-pointer transition-all"
+                  >
+                    <option className="text-black" value="">All Modes</option>
+                    <option className="text-black" value="Offline">Offline</option>
+                    <option className="text-black" value="Online">Online</option>
+                    <option className="text-black" value="Hybrid">Hybrid</option>
+                  </select>
+                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 text-white/50 h-4 w-4 pointer-events-none" />
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>

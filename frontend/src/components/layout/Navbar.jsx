@@ -11,7 +11,6 @@ export default function Navbar() {
 
   const [isOpen, setIsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
 
   const role = user?.role;
   const dashboardPath = role ? getDashboardPath(role) : '/login';
@@ -118,6 +117,16 @@ export default function Navbar() {
                       Dashboard
                     </Link>
 
+                    {role === 'ngo' && (
+                      <Link
+                        to="/ngo/profile"
+                        className="block text-sm hover:text-emerald-700"
+                        onClick={() => setProfileOpen(false)}
+                      >
+                        NGO Profile
+                      </Link>
+                    )}
+
                     <button
                       onClick={() => {
                         logout();
@@ -130,7 +139,7 @@ export default function Navbar() {
                   </div>
                 )}
               </div>
-            </>
+            </div>
           ) : (
             <>
               <Link

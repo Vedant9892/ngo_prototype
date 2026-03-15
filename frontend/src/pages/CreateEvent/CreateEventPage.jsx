@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Upload, X, Plus } from 'lucide-react';
 import { createEvent, getNGOCoordinators } from '../../services/eventService';
+import CoordinatePickerMap from '../../components/map/CoordinatePickerMap';
 export default function CreateEventPage() {
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
@@ -10,11 +11,20 @@ export default function CreateEventPage() {
   const [bannerFile, setBannerFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
   const [coordinators, setCoordinators] = useState([]);
+  const [geofenceLat, setGeofenceLat] = useState(NaN);
+  const [geofenceLng, setGeofenceLng] = useState(NaN);
+  const [detailImageFiles, setDetailImageFiles] = useState([]);
+  const [detailImagePreviews, setDetailImagePreviews] = useState([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
   useEffect(() => {
     getNGOCoordinators().then((list) => setCoordinators(Array.isArray(list) ? list : []));
   }, []);
+
+  useEffect(() => () => {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    detailImagePreviews.forEach((u) => URL.revokeObjectURL(u));
+  }, [previewUrl, detailImagePreviews]);
 
   const handleAddSkill = () => {
     const trimmed = currentSkill.trim();
@@ -56,10 +66,16 @@ export default function CreateEventPage() {
 
     const form = e.target;
     const eventDate = form.eventDate?.value;
-    const eventTime = form.eventTime?.value;
-    const dateISO = eventDate && eventTime
-      ? `${eventDate}T${eventTime}:00`
-      : eventDate || '';
+    const startTime = form.startTime?.value;
+    const endTime = form.endTime?.value;
+    const dateISO = eventDate && startTime ? `${eventDate}T${startTime}:00` : eventDate || '';
+    const endDateISO = eventDate && endTime ? `${eventDate}T${endTime}:00` : '';
+
+    if (!dateISO || !endDateISO || new Date(endDateISO) <= new Date(dateISO)) {
+      setError('Please provide a valid start and end time for the event');
+      setSubmitting(false);
+      return;
+    }
 
     if (!bannerFile) {
       setError('Please upload an event banner image');
@@ -74,9 +90,16 @@ export default function CreateEventPage() {
     formData.append('location', form.location?.value || '');
     formData.append('mode', form.mode?.value || 'Offline');
     formData.append('date', dateISO);
+    formData.append('endDate', endDateISO);
     formData.append('registrationDeadline', form.registrationDeadline?.value || '');
     formData.append('volunteersRequired', form.maxVolunteers?.value || '0');
     formData.append('contactEmail', form.contactEmail?.value || '');
+    formData.append('coordinatesLat', form.geofenceCenterLat?.value || '');
+    formData.append('coordinatesLng', form.geofenceCenterLng?.value || '');
+    formData.append('geofenceCenterLat', form.geofenceCenterLat?.value || '');
+    formData.append('geofenceCenterLng', form.geofenceCenterLng?.value || '');
+    formData.append('geofenceRadiusMeters', form.geofenceRadiusMeters?.value || '100');
+    formData.append('geofenceSampleIntervalMinutes', '1');
     formData.append('skills', JSON.stringify(skills));
     formData.append('roles', form.querySelector('#roles')?.value || '');
     formData.append('eligibility', form.querySelector('#eligibility')?.value || '');
@@ -84,6 +107,7 @@ export default function CreateEventPage() {
     const coordinatorId = form.querySelector('#coordinatorId')?.value;
     if (coordinatorId) formData.append('coordinatorId', coordinatorId);
     formData.append('bannerImage', bannerFile);
+    detailImageFiles.forEach((file) => formData.append('detailImages', file));
 
     try {
       await createEvent(formData);
@@ -99,7 +123,7 @@ export default function CreateEventPage() {
     <div className="min-h-screen bg-gray-50 py-6 sm:py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto">
         <div className="mb-6 sm:mb-8">
-          <h1 className="text-2xl sm:text-4xl font-bold text-gray-900 mb-2">Create New Event</h1>
+          <h1 className="text-2xl sm:text-4xl font-bold text-gray-900 mb-2">Host New Event</h1>
           <p className="text-base sm:text-lg text-gray-600">
             Fill in the details to post your volunteer opportunity
           </p>
@@ -218,6 +242,37 @@ export default function CreateEventPage() {
               )}
             </div>
 
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                Event Detail Images (optional)
+              </label>
+              <input
+                type="file"
+                multiple
+                accept="image/jpeg,image/png,image/webp"
+                onChange={(e) => {
+                  const files = Array.from(e.target.files || []);
+                  if (files.some((f) => !f.type.startsWith('image/'))) {
+                    setError('Only image files are allowed for detail images');
+                    return;
+                  }
+                  setError(null);
+                  detailImagePreviews.forEach((u) => URL.revokeObjectURL(u));
+                  const previews = files.map((f) => URL.createObjectURL(f));
+                  setDetailImageFiles(files);
+                  setDetailImagePreviews(previews);
+                }}
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg"
+              />
+              {detailImagePreviews.length > 0 && (
+                <div className="mt-3 grid grid-cols-2 md:grid-cols-4 gap-3">
+                  {detailImagePreviews.map((src, idx) => (
+                    <img key={`${src}-${idx}`} src={src} alt={`Detail ${idx + 1}`} className="w-full h-24 object-cover rounded-lg border border-gray-200" />
+                  ))}
+                </div>
+              )}
+            </div>
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label htmlFor="location" className="block text-sm font-semibold text-gray-700 mb-2">
@@ -264,16 +319,93 @@ export default function CreateEventPage() {
                 />
               </div>
               <div>
-                <label htmlFor="eventTime" className="block text-sm font-semibold text-gray-700 mb-2">
-                  Event Time <span className="text-red-500">*</span>
+                <label htmlFor="startTime" className="block text-sm font-semibold text-gray-700 mb-2">
+                  Start Time <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="time"
-                  id="eventTime"
-                  name="eventTime"
+                  id="startTime"
+                  name="startTime"
                   required
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
                 />
+              </div>
+              <div>
+                <label htmlFor="endTime" className="block text-sm font-semibold text-gray-700 mb-2">
+                  End Time <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="time"
+                  id="endTime"
+                  name="endTime"
+                  required
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                />
+              </div>
+            </div>
+
+            <div className="bg-emerald-50 border border-emerald-100 rounded-lg p-4">
+              <h3 className="text-sm font-semibold text-emerald-800 mb-3">Geofence (Attendance Zone)</h3>
+              <p className="text-xs text-emerald-700 mb-3">
+                Set the event zone center and radius. Volunteer presence is sampled every 1 minute inside this area.
+              </p>
+              <CoordinatePickerMap
+                lat={geofenceLat}
+                lng={geofenceLng}
+                onPick={(lat, lng) => {
+                  setGeofenceLat(lat);
+                  setGeofenceLng(lng);
+                }}
+                height="260px"
+              />
+              <p className="text-xs text-emerald-700 mt-2 mb-3">Click on map to select exact geofence center coordinates.</p>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <label htmlFor="geofenceCenterLat" className="block text-xs font-semibold text-gray-700 mb-1">
+                    Center Latitude <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="number"
+                    id="geofenceCenterLat"
+                    name="geofenceCenterLat"
+                    required
+                    step="any"
+                    placeholder="e.g., 18.5204"
+                    value={Number.isFinite(geofenceLat) ? geofenceLat : ''}
+                    onChange={(e) => setGeofenceLat(e.target.value === '' ? NaN : Number(e.target.value))}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="geofenceCenterLng" className="block text-xs font-semibold text-gray-700 mb-1">
+                    Center Longitude <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="number"
+                    id="geofenceCenterLng"
+                    name="geofenceCenterLng"
+                    required
+                    step="any"
+                    placeholder="e.g., 73.8567"
+                    value={Number.isFinite(geofenceLng) ? geofenceLng : ''}
+                    onChange={(e) => setGeofenceLng(e.target.value === '' ? NaN : Number(e.target.value))}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="geofenceRadiusMeters" className="block text-xs font-semibold text-gray-700 mb-1">
+                    Radius (meters) <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="number"
+                    id="geofenceRadiusMeters"
+                    name="geofenceRadiusMeters"
+                    required
+                    min="10"
+                    defaultValue="100"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                  />
+                </div>
               </div>
             </div>
 
@@ -445,7 +577,7 @@ export default function CreateEventPage() {
                   disabled={submitting}
                   className="px-8 py-3 bg-gradient-to-r from-emerald-700 to-emerald-500 text-white font-semibold rounded-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all disabled:opacity-50"
                 >
-                  {submitting ? 'Publishing...' : 'Publish Event'}
+                  {submitting ? 'Publishing...' : 'Host Event'}
                 </button>
               </div>
             </div>
@@ -455,4 +587,3 @@ export default function CreateEventPage() {
     </div>
   );
 }
-

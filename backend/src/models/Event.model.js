@@ -38,11 +38,30 @@ const eventSchema = new mongoose.Schema(
       lat: { type: Number, default: null },
       lng: { type: Number, default: null },
     },
+    geofence: {
+      center: {
+        lat: { type: Number, default: null },
+        lng: { type: Number, default: null },
+      },
+      radiusMeters: {
+        type: Number,
+        default: 100,
+        min: 10,
+      },
+      sampleIntervalMinutes: {
+        type: Number,
+        default: 1,
+        min: 1,
+      },
+    },
     mode: {
       type: String,
       enum: ['Online', 'Offline', 'Hybrid'],
     },
     date: {
+      type: Date,
+    },
+    endDate: {
       type: Date,
     },
     registrationDeadline: {
@@ -52,6 +71,12 @@ const eventSchema = new mongoose.Schema(
       type: String,
       trim: true,
     },
+    detailImages: [
+      {
+        type: String,
+        trim: true,
+      },
+    ],
     skills: [String],
     volunteersRequired: {
       type: Number,

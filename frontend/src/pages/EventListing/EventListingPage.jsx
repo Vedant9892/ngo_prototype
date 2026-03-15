@@ -1,40 +1,30 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, MapPin, Calendar, Users, TrendingUp, ChevronDown } from 'lucide-react';
+import {
+  Search,
+  MapPin,
+  Calendar,
+  Users,
+  TrendingUp,
+  ChevronDown,
+  Map,
+  ArrowRight,
+  Sparkles,
+  SlidersHorizontal,
+  X,
+  Clock,
+  Heart,
+} from 'lucide-react';
 import { getEvents } from '../../services/eventService';
 import Loader from '../../components/ui/Loader';
 
-const CATEGORY_FILTERS = [
-  { id: 'all', label: 'All Events' },
-  { id: 'upcoming', label: 'Upcoming' },
-  { id: 'trending', label: 'Trending' },
-  { id: 'past', label: 'Past Events' },
-];
-
-function getStartOfToday() {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  return today;
-}
-
-function getEventMeta(event) {
-  const eventDate = event?.date ? new Date(event.date) : null;
-  const startOfToday = getStartOfToday();
-  const isPastEvent = event?.isPastEvent ?? (eventDate ? eventDate < startOfToday : false);
-  const isUpcomingEvent = event?.isUpcomingEvent ?? (eventDate ? eventDate >= startOfToday : false);
-
-  return {
-    isPastEvent,
-    isUpcomingEvent,
-    registrationCount: event?.registrationCount ?? event?.volunteersRegistered ?? 0,
-  };
-}
-
-function EventCard({ event, activeCategory }) {
+/* ─────────────── Event Card ─────────────── */
+function EventCard({ event, index }) {
   const volunteersRequired = event.volunteersRequired ?? 0;
   const volunteersRegistered = event.volunteersRegistered ?? 0;
   const spotsLeft = Math.max(0, volunteersRequired - volunteersRegistered);
   const isAlmostFull = spotsLeft <= 10 && spotsLeft > 0;
+  const isFull = spotsLeft === 0 && volunteersRequired > 0;
   const skills = event.skills ?? [];
   const { isPastEvent, isUpcomingEvent, registrationCount } = getEventMeta(event);
 
@@ -61,86 +51,169 @@ function EventCard({ event, activeCategory }) {
     });
   }
 
+  const progressPercent =
+    volunteersRequired > 0
+      ? Math.min(100, Math.round((volunteersRegistered / volunteersRequired) * 100))
+      : 0;
+
+  // Mode badge colours
+  const modeBadge = {
+    Online: 'bg-blue-500/90 text-white',
+    Offline: 'bg-slate-800/80 text-white',
+    Hybrid: 'bg-violet-500/90 text-white',
+  };
+
   return (
-    <div className="h-full bg-white rounded-xl shadow-md hover:shadow-xl transition-all transform hover:-translate-y-1 overflow-hidden flex flex-col">
-      <div className="relative h-48 overflow-hidden">
+    <div
+      className="group relative flex flex-col bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-2xl hover:shadow-emerald-100/60 transition-all duration-500 hover:-translate-y-1.5"
+      style={{ animationDelay: `${index * 80}ms` }}
+    >
+      {/* Image Section */}
+      <div className="relative h-52 overflow-hidden">
         <img
-          src={event.bannerImage || 'https://placehold.co/600x400?text=Event'}
+          src={event.bannerImage || 'https://placehold.co/600x400/1a1a2e/eaeaea?text=Event'}
           alt={event.title}
-          className="w-full h-full object-cover"
+          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+          onError={(e) => {
+            e.target.onerror = null;
+            e.target.src = 'https://placehold.co/600x400/1a1a2e/eaeaea?text=Event';
+          }}
         />
-        {badges.length > 0 && (
-          <div className="absolute top-3 right-3 flex flex-wrap justify-end gap-2 max-w-[75%]">
-            {badges.map((badge) => (
-              <div
-                key={badge.key}
-                className={`${badge.className} px-3 py-1 rounded-full text-sm font-semibold flex items-center gap-1`}
-              >
-                {badge.icon ?? null}
-                <span>{badge.label}</span>
-              </div>
-            ))}
-          </div>
-        )}
-        <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-sm font-semibold">
-          {event.mode || 'Offline'}
+        {/* Gradient overlay */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+
+        {/* Badges */}
+        <div className="absolute top-3.5 left-3.5 flex items-center gap-2">
+          <span
+            className={`px-3 py-1 rounded-full text-xs font-bold tracking-wide backdrop-blur-md ${modeBadge[event.mode] || modeBadge.Offline
+              }`}
+          >
+            {event.mode || 'Offline'}
+          </span>
+          {trending && (
+            <span className="flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold tracking-wide bg-gradient-to-r from-amber-400 to-orange-500 text-white shadow-lg shadow-orange-200/40">
+              <TrendingUp className="h-3 w-3" />
+              Trending
+            </span>
+          )}
         </div>
+
+        {/* Spots badge on image */}
+        {isFull ? (
+          <div className="absolute bottom-3.5 right-3.5 px-3 py-1 rounded-full text-xs font-bold bg-red-500/90 text-white backdrop-blur-md">
+            Fully Booked
+          </div>
+        ) : isAlmostFull ? (
+          <div className="absolute bottom-3.5 right-3.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/90 text-white backdrop-blur-md animate-pulse">
+            Almost Full!
+          </div>
+        ) : null}
+
+        {/* Favourite icon */}
+        <button className="absolute top-3.5 right-3.5 p-2 rounded-full bg-white/20 backdrop-blur-md text-white hover:bg-white/40 transition-all opacity-0 group-hover:opacity-100 duration-300">
+          <Heart className="h-4 w-4" />
+        </button>
       </div>
 
-      <div className="p-4 sm:p-6 flex flex-1 flex-col">
-        <div className="text-sm text-emerald-700 font-semibold mb-2">{event.ngoName || 'NGO'}</div>
-        <h3 className="text-xl font-bold text-gray-900 mb-2 line-clamp-2">{event.title}</h3>
-        <p className="text-gray-600 text-sm mb-4 line-clamp-2">{event.description || ''}</p>
+      {/* Card Body — flex-1 makes all bodies equal height */}
+      <div className="flex flex-col flex-1 p-5">
+        {/* NGO Name */}
+        <p className="text-xs font-bold tracking-widest uppercase text-emerald-600 mb-1.5">
+          {event.ngoName || 'NGO'}
+        </p>
 
-        <div className="space-y-2 mb-4">
-          <div className="flex items-center text-sm text-gray-600">
-            <MapPin className="h-4 w-4 mr-2 text-gray-400" />
-            {event.location || 'TBD'}
+        {/* Event Title */}
+        <h3 className="text-lg font-bold text-gray-900 leading-snug line-clamp-2 mb-2 group-hover:text-emerald-700 transition-colors duration-300">
+          {event.title}
+        </h3>
+
+        {/* Description */}
+        <p className="text-sm text-gray-500 line-clamp-2 mb-4 leading-relaxed">
+          {event.description || 'Join this exciting volunteer opportunity and make a difference in your community.'}
+        </p>
+
+        {/* Meta info */}
+        <div className="space-y-2.5 mb-4">
+          <div className="flex items-center gap-2.5 text-sm text-gray-600">
+            <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600">
+              <MapPin className="h-3.5 w-3.5" />
+            </div>
+            <span className="truncate">{event.location || 'TBD'}</span>
           </div>
-          <div className="flex items-center text-sm text-gray-600">
-            <Calendar className="h-4 w-4 mr-2 text-gray-400" />
-            {event.date
-              ? new Date(event.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-              : 'TBD'}
-          </div>
-          <div className="flex items-center text-sm text-gray-600">
-            <Users className="h-4 w-4 mr-2 text-gray-400" />
-            {isPastEvent
-              ? `${registrationCount} volunteer${registrationCount === 1 ? '' : 's'} joined`
-              : `${spotsLeft} ${spotsLeft === 1 ? 'spot' : 'spots'} left`}
-            {!isPastEvent && isAlmostFull && <span className="ml-2 text-orange-600 font-semibold">Almost Full!</span>}
+          <div className="flex items-center gap-2.5 text-sm text-gray-600">
+            <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600">
+              <Calendar className="h-3.5 w-3.5" />
+            </div>
+            <span>
+              {event.date
+                ? new Date(event.date).toLocaleDateString('en-US', {
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric',
+                })
+                : 'TBD'}
+            </span>
           </div>
         </div>
 
+        {/* Progress bar */}
+        <div className="mb-4">
+          <div className="flex items-center justify-between text-xs mb-1.5">
+            <span className="text-gray-500 font-medium">
+              <Users className="h-3.5 w-3.5 inline mr-1" />
+              {spotsLeft} {spotsLeft === 1 ? 'spot' : 'spots'} left
+            </span>
+            <span className="text-gray-400 font-medium">{progressPercent}% filled</span>
+          </div>
+          <div className="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
+            <div
+              className={`h-full rounded-full transition-all duration-1000 ${progressPercent >= 90
+                  ? 'bg-gradient-to-r from-red-400 to-red-500'
+                  : progressPercent >= 60
+                    ? 'bg-gradient-to-r from-amber-400 to-amber-500'
+                    : 'bg-gradient-to-r from-emerald-400 to-emerald-500'
+                }`}
+              style={{ width: `${progressPercent}%` }}
+            />
+          </div>
+        </div>
+
+        {/* Skills */}
         {skills.length > 0 && (
-          <div className="flex flex-wrap gap-2 mb-4">
-            {skills.slice(0, 3).map((skill, index) => (
+          <div className="flex flex-wrap gap-1.5 mb-5">
+            {skills.slice(0, 3).map((skill, i) => (
               <span
-                key={index}
-                className="px-3 py-1 bg-emerald-50 text-emerald-700 text-xs font-medium rounded-full"
+                key={i}
+                className="px-2.5 py-1 bg-emerald-50 text-emerald-700 text-[11px] font-semibold rounded-md tracking-wide"
               >
                 {skill}
               </span>
             ))}
             {skills.length > 3 && (
-              <span className="px-3 py-1 bg-gray-100 text-gray-600 text-xs font-medium rounded-full">
+              <span className="px-2.5 py-1 bg-gray-100 text-gray-500 text-[11px] font-semibold rounded-md">
                 +{skills.length - 3}
               </span>
             )}
           </div>
         )}
 
+        {/* Spacer pushes button to bottom */}
+        <div className="mt-auto" />
+
+        {/* CTA Button */}
         <Link
           to={`/events/${event.id ?? event._id}`}
-          className="block w-full text-center px-4 py-2 bg-gradient-to-r from-emerald-700 to-emerald-500 text-white font-semibold rounded-lg hover:shadow-lg transition-all mt-auto"
+          className="flex items-center justify-center gap-2 w-full py-3 px-5 bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-500 text-white text-sm font-bold rounded-xl hover:shadow-lg hover:shadow-emerald-200/50 transform hover:scale-[1.02] active:scale-[0.98] transition-all duration-300"
         >
           View Details
+          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
         </Link>
       </div>
     </div>
   );
 }
 
+/* ─────────────── Main Page ─────────────── */
 export default function EventListingPage() {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -150,6 +223,7 @@ export default function EventListingPage() {
   const [locationFilter, setLocationFilter] = useState('all');
   const [modeFilter, setModeFilter] = useState('all');
   const [skillFilter, setSkillFilter] = useState('all');
+  const [showFilters, setShowFilters] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -173,8 +247,10 @@ export default function EventListingPage() {
       .finally(() => {
         if (!cancelled) setLoading(false);
       });
-    return () => { cancelled = true; };
-  }, [activeCategory]);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const filteredEvents = events.filter((event) => {
     const matchesSearch =
@@ -182,8 +258,7 @@ export default function EventListingPage() {
       (event.title && event.title.toLowerCase().includes(searchQuery.toLowerCase())) ||
       (event.description && event.description.toLowerCase().includes(searchQuery.toLowerCase()));
     const matchesLocation =
-      locationFilter === 'all' ||
-      (event.location && event.location.toLowerCase().includes(locationFilter.toLowerCase()));
+      locationFilter === 'all' || (event.location && event.location.includes(locationFilter));
     const matchesMode = modeFilter === 'all' || event.mode === modeFilter;
     const matchesSkill =
       skillFilter === 'all' ||
@@ -192,24 +267,40 @@ export default function EventListingPage() {
     return matchesSearch && matchesLocation && matchesMode && matchesSkill;
   });
 
+  const trendingEvents = events.filter((event) => event.trending);
+  const activeFilters = [locationFilter, modeFilter, skillFilter].filter((f) => f !== 'all').length;
+
+  const clearFilters = () => {
+    setLocationFilter('all');
+    setModeFilter('all');
+    setSkillFilter('all');
+    setSearchQuery('');
+  };
+
+  /* ─── Loading ─── */
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 py-8 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-emerald-50/30 flex items-center justify-center">
         <Loader size="lg" />
       </div>
     );
   }
 
+  /* ─── Error ─── */
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50 py-8 px-4 flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-red-600 text-lg mb-4">{error}</p>
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-emerald-50/30 flex items-center justify-center px-4">
+        <div className="text-center max-w-md">
+          <div className="w-20 h-20 mx-auto mb-6 rounded-2xl bg-red-50 flex items-center justify-center">
+            <X className="h-10 w-10 text-red-400" />
+          </div>
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">Something went wrong</h2>
+          <p className="text-gray-500 mb-6">{error}</p>
           <button
             onClick={() => window.location.reload()}
-            className="px-6 py-2 bg-emerald-700 text-white rounded-lg hover:bg-emerald-800"
+            className="px-8 py-3 bg-gradient-to-r from-emerald-700 to-teal-500 text-white font-semibold rounded-xl hover:shadow-lg transition-all"
           >
-            Retry
+            Try Again
           </button>
         </div>
       </div>
@@ -217,112 +308,213 @@ export default function EventListingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto">
-        <div className="mb-6 sm:mb-8">
-          <h1 className="text-2xl sm:text-4xl font-bold text-gray-900 mb-2">Discover Opportunities</h1>
-          <p className="text-base sm:text-lg text-gray-600">Find volunteer events that match your passion and skills</p>
-        </div>
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-emerald-50/30">
+      {/* ════════════ Hero Section ════════════ */}
+      <div className="relative overflow-hidden">
+        {/* Decorative blobs */}
+        <div className="absolute -top-40 -right-40 w-96 h-96 bg-emerald-200/20 rounded-full blur-3xl" />
+        <div className="absolute -bottom-20 -left-20 w-72 h-72 bg-teal-200/20 rounded-full blur-3xl" />
 
-        <div className="bg-white rounded-xl shadow-sm p-4 sm:p-6 mb-6 sm:mb-8">
-          <div className="flex flex-wrap gap-3 mb-4 sm:mb-6">
-            {CATEGORY_FILTERS.map((filter) => {
-              const isActive = activeCategory === filter.id;
-              return (
+        <div className="relative bg-gradient-to-r from-emerald-700 to-emerald-500 text-white">
+          {/* Pattern overlay */}
+          <div
+            className="absolute inset-0 opacity-5"
+            style={{
+              backgroundImage:
+                'radial-gradient(circle at 1px 1px, white 1px, transparent 0)',
+              backgroundSize: '32px 32px',
+            }}
+          />
+
+          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-12 md:pt-34 md:pb-16 lg:pt-32 lg:pb-20">
+            <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-10">
+              <div className="max-w-2xl">
+                <h1 className="text-3xl font-bold mb-1 flex items-center gap-2">
+                  <Map className="h-8 w-8" />
+                  Find Events That Matter to You
+                </h1>
+                <p className="text-lg text-emerald-100/70 max-w-lg leading-relaxed">
+                  Browse volunteer opportunities, connect with NGOs, and create lasting impact in your community.
+                </p>
+              </div>
+
+              <Link
+                to="/events/map"
+                className="inline-flex items-center gap-2.5 px-6 py-3 bg-white text-emerald-800 font-bold rounded-xl hover:shadow-xl hover:shadow-white/10 transition-all hover:scale-105 active:scale-100 self-start lg:self-auto"
+              >
+                <Map className="h-5 w-5" />
+                Explore Map
+              </Link>
+            </div>
+
+            {/* ─── Search & Filters Bar ─── */}
+            <div className="bg-white/10 backdrop-Cblur-xl rounded-2xl border border-white/10 p-4 sm:p-5">
+              <div className="flex flex-col lg:flex-row gap-3">
+                {/* Search */}
+                <div className="flex-1 relative">
+                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-emerald-300/60 h-5 w-5" />
+                  <input
+                    type="text"
+                    placeholder="Search events, organizations, causes..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full pl-12 pr-4 py-3.5 rounded-xl bg-white/10 text-white placeholder-white/40 border border-white/10 focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/20 focus:outline-none transition-all text-sm"
+                  />
+                </div>
+
+                {/* Desktop Filters */}
+                <div className="hidden lg:flex items-center gap-3">
+                  <FilterSelect
+                    value={locationFilter}
+                    onChange={(e) => setLocationFilter(e.target.value)}
+                    label="Location"
+                  >
+                    <option value="all">All Locations</option>
+                    <option value="Mumbai">Mumbai</option>
+                    <option value="Delhi">Delhi</option>
+                    <option value="Bangalore">Bangalore</option>
+                    <option value="Chennai">Chennai</option>
+                    <option value="Pune">Pune</option>
+                  </FilterSelect>
+
+                  <FilterSelect
+                    value={modeFilter}
+                    onChange={(e) => setModeFilter(e.target.value)}
+                    label="Mode"
+                  >
+                    <option value="all">All Modes</option>
+                    <option value="Online">Online</option>
+                    <option value="Offline">Offline</option>
+                    <option value="Hybrid">Hybrid</option>
+                  </FilterSelect>
+                </div>
+
+                {/* Mobile filter toggle */}
                 <button
-                  key={filter.id}
-                  type="button"
-                  onClick={() => setActiveCategory(filter.id)}
-                  className={`px-4 py-2 rounded-full text-sm font-semibold transition-all ${
-                    isActive
-                      ? 'bg-emerald-700 text-white shadow-md'
-                      : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                  }`}
+                  onClick={() => setShowFilters(!showFilters)}
+                  className="lg:hidden flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white/10 border border-white/10 text-white text-sm font-medium"
                 >
-                  {filter.label}
+                  <SlidersHorizontal className="h-4 w-4" />
+                  Filters
+                  {activeFilters > 0 && (
+                    <span className="ml-1 px-2 py-0.5 bg-emerald-500 text-white text-xs font-bold rounded-full">
+                      {activeFilters}
+                    </span>
+                  )}
                 </button>
-              );
-            })}
-          </div>
+              </div>
 
-          <div className="flex flex-col lg:flex-row gap-4">
-            <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
-              <input
-                type="text"
-                placeholder="Search events..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
-              />
-            </div>
-            <div className="flex flex-col sm:flex-row gap-4">
-              <div className="relative">
-                <select
-                  value={locationFilter}
-                  onChange={(e) => setLocationFilter(e.target.value)}
-                  className="appearance-none pl-4 pr-10 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-white cursor-pointer"
-                >
-                  <option value="all">All Locations</option>
-                  <option value="Mumbai">Mumbai</option>
-                  <option value="Delhi">Delhi</option>
-                  <option value="Bangalore">Bangalore</option>
-                  <option value="Chennai">Chennai</option>
-                  <option value="Pune">Pune</option>
-                  <option value="Online">Online</option>
-                </select>
-                <ChevronDown className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5 pointer-events-none" />
-              </div>
-              <div className="relative">
-                <select
-                  value={skillFilter}
-                  onChange={(e) => setSkillFilter(e.target.value)}
-                  className="appearance-none pl-4 pr-10 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-white cursor-pointer"
-                >
-                  <option value="all">All Skills</option>
-                  <option value="Teaching">Teaching</option>
-                  <option value="Programming">Programming</option>
-                  <option value="Teamwork">Teamwork</option>
-                  <option value="Communication">Communication</option>
-                  <option value="Organization">Organization</option>
-                </select>
-                <ChevronDown className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5 pointer-events-none" />
-              </div>
-              <div className="relative">
-                <select
-                  value={modeFilter}
-                  onChange={(e) => setModeFilter(e.target.value)}
-                  className="appearance-none pl-4 pr-10 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-white cursor-pointer"
-                >
-                  <option value="all">All Modes</option>
-                  <option value="Online">Online</option>
-                  <option value="Offline">Offline</option>
-                  <option value="Hybrid">Hybrid</option>
-                </select>
-                <ChevronDown className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5 pointer-events-none" />
-              </div>
+              {/* Mobile Filters Panel */}
+              {showFilters && (
+                <div className="lg:hidden mt-3 pt-3 border-t border-white/10 flex flex-col sm:flex-row gap-3">
+                  <FilterSelect
+                    value={locationFilter}
+                    onChange={(e) => setLocationFilter(e.target.value)}
+                    label="Location"
+                  >
+                    <option value="all">All Locations</option>
+                    <option value="Mumbai">Mumbai</option>
+                    <option value="Delhi">Delhi</option>
+                    <option value="Bangalore">Bangalore</option>
+                    <option value="Chennai">Chennai</option>
+                    <option value="Pune">Pune</option>
+                  </FilterSelect>
+
+                  <FilterSelect
+                    value={modeFilter}
+                    onChange={(e) => setModeFilter(e.target.value)}
+                    label="Mode"
+                  >
+                    <option value="all">All Modes</option>
+                    <option value="Online">Online</option>
+                    <option value="Offline">Offline</option>
+                    <option value="Hybrid">Hybrid</option>
+                  </FilterSelect>
+                </div>
+              )}
             </div>
           </div>
         </div>
+      </div>
 
-        <div className="mb-6">
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">
-            {CATEGORY_FILTERS.find((filter) => filter.id === activeCategory)?.label || 'All Events'}
-          </h2>
-          <p className="text-gray-600">
-            {filteredEvents.length} {filteredEvents.length === 1 ? 'opportunity' : 'opportunities'} found
-          </p>
+      {/* ════════════ Content Section ════════════ */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+        {/* Stats bar */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900">
+              {searchQuery || activeFilters > 0 ? 'Search Results' : 'All Events'}
+            </h2>
+            <p className="text-gray-500 mt-1">
+              <span className="text-emerald-600 font-bold">{filteredEvents.length}</span>{' '}
+              {filteredEvents.length === 1 ? 'opportunity' : 'opportunities'} found
+            </p>
+          </div>
+
+          {activeFilters > 0 && (
+            <button
+              onClick={clearFilters}
+              className="inline-flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium rounded-lg transition-colors self-start sm:self-auto"
+            >
+              <X className="h-4 w-4" />
+              Clear all filters
+            </button>
+          )}
         </div>
 
+        {/* ─── Trending Section ─── */}
+        {trendingEvents.length > 0 && !searchQuery && activeFilters === 0 && (
+          <div className="mb-14">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 shadow-lg shadow-orange-200/40">
+                <TrendingUp className="h-5 w-5 text-white" />
+              </div>
+              <div>
+                <h2 className="text-xl font-bold text-gray-900">Trending Now</h2>
+                <p className="text-sm text-gray-500">Most popular opportunities this week</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {trendingEvents.map((event, i) => (
+                <EventCard key={event.id ?? event._id} event={event} index={i} />
+              ))}
+            </div>
+
+            {/* Divider */}
+            <div className="mt-12 flex items-center gap-4">
+              <div className="flex-1 h-px bg-gradient-to-r from-transparent via-gray-200 to-transparent" />
+              <span className="text-xs font-medium text-gray-400 uppercase tracking-widest">
+                All Opportunities
+              </span>
+              <div className="flex-1 h-px bg-gradient-to-r from-transparent via-gray-200 to-transparent" />
+            </div>
+          </div>
+        )}
+
+        {/* ─── Events Grid ─── */}
         {filteredEvents.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredEvents.map((event) => (
-            <EventCard key={event.id ?? event._id} event={event} activeCategory={activeCategory} />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 xl:gap-8">
+            {filteredEvents.map((event, i) => (
+              <EventCard key={event.id ?? event._id} event={event} index={i} />
             ))}
           </div>
         ) : (
-          <div className="text-center py-12 bg-white rounded-xl">
-            <p className="text-gray-500 text-lg">No events found. Check back later for new opportunities.</p>
+          <div className="text-center py-20">
+            <div className="w-24 h-24 mx-auto mb-6 rounded-3xl bg-gray-50 flex items-center justify-center">
+              <Search className="h-10 w-10 text-gray-300" />
+            </div>
+            <h3 className="text-xl font-bold text-gray-900 mb-2">No events found</h3>
+            <p className="text-gray-500 max-w-md mx-auto mb-6">
+              We couldn't find any events matching your criteria. Try adjusting your filters or
+              check back later for new opportunities.
+            </p>
+            <button
+              onClick={clearFilters}
+              className="inline-flex items-center gap-2 px-6 py-3 bg-emerald-700 text-white font-semibold rounded-xl hover:bg-emerald-800 transition-colors"
+            >
+              Clear Filters
+            </button>
           </div>
         )}
       </div>
@@ -330,3 +522,18 @@ export default function EventListingPage() {
   );
 }
 
+/* ─────────────── Filter Select Component ─────────────── */
+function FilterSelect({ value, onChange, label, children }) {
+  return (
+    <div className="relative min-w-[160px]">
+      <select
+        value={value}
+        onChange={onChange}
+        className="w-full appearance-none pl-4 pr-10 py-3.5 rounded-xl bg-white/10 text-white border border-white/10 focus:outline-none focus:border-emerald-400/50 focus:ring-2 focus:ring-emerald-400/20 backdrop-blur-sm text-sm cursor-pointer transition-all"
+      >
+        {children}
+      </select>
+      <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 text-white/50 h-4 w-4 pointer-events-none" />
+    </div>
+  );
+}
