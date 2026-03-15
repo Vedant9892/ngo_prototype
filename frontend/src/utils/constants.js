@@ -1,4 +1,4 @@
-// In production with separate deployments, VITE_API_URL must be set to your backend URL (e.g. https://xxx.vercel.app/api)
+// In production with separate deployments, set VITE_API_URL to backend URL (e.g. https://xxx.vercel.app/api)
 // API Base URL Configuration
 const isDev = import.meta.env.DEV;
 
@@ -11,7 +11,7 @@ export const API_BASE_URL =
   import.meta.env.VITE_API_URL ||
   (isDev
     ? "http://localhost:5000/api"
-    : "https://ngo-dmce-ybfc.vercel.app/api");
+    : "/api");
 
 // Roles
 export const ROLES = {
