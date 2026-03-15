@@ -63,7 +63,7 @@ export default function NGODashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="theme-shell flex items-center justify-center">
         <Loader size="lg" />
       </div>
     );
@@ -71,7 +71,7 @@ export default function NGODashboard() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="theme-shell flex items-center justify-center">
         <div className="text-center">
           <p className="text-red-600 text-lg mb-4">{error}</p>
           <button
@@ -183,7 +183,7 @@ function OverviewTab({ stats, events }) {
   return (
     <div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-6 sm:mb-8">
-        <div className="bg-white rounded-xl shadow-md p-4 sm:p-6 border-l-4 border-emerald-600">
+        <div className="theme-stat-card">
           <div className="flex items-center justify-between mb-2">
             <span className="text-gray-600">Total Volunteers</span>
             <Users className="h-6 w-6 text-emerald-600" />
@@ -214,14 +214,14 @@ function OverviewTab({ stats, events }) {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl shadow-md p-4 sm:p-8">
+      <div className="theme-section-card p-4 sm:p-8">
         <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-6">Recent Events</h2>
         {events.length > 0 ? (
           <div className="space-y-4">
             {events.slice(0, 5).map((event) => (
               <div
                 key={event.id}
-                className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-4 border border-gray-200 rounded-lg hover:border-emerald-600 transition-colors"
+                className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 transition-all hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-sm sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <img

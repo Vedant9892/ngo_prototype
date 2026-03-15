@@ -465,6 +465,12 @@ export const updateEvent = asyncHandler(async (req, res) => {
 
 const VALID_MODES = ['Online', 'Offline', 'Hybrid'];
 
+function getStartOfToday() {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return today;
+}
+
 function buildEventFilters(query) {
   const filter = {};
   const mode = query?.mode;
@@ -481,11 +487,22 @@ function buildEventFilters(query) {
   } else if (trending === 'false' || trending === false) {
     filter.trending = false;
   }
+
+  const categoryFilter = typeof query?.filter === 'string' ? query.filter.trim().toLowerCase() : '';
+  const startOfToday = getStartOfToday();
+  if (categoryFilter === 'upcoming') {
+    filter.date = { $gte: startOfToday };
+  } else if (categoryFilter === 'past') {
+    filter.date = { $lt: startOfToday };
+  }
+
   return filter;
 }
 
 export const getEvents = asyncHandler(async (req, res) => {
   const filter = buildEventFilters(req.query);
+  const categoryFilter = typeof req.query?.filter === 'string' ? req.query.filter.trim().toLowerCase() : '';
+  const startOfToday = getStartOfToday();
   const events = await Event.find(filter)
     .populate('ngoId', 'name')
     .sort({ date: 1 })
@@ -498,13 +515,32 @@ export const getEvents = asyncHandler(async (req, res) => {
       eventId: ev._id,
       status: { $in: ['pending', 'approved', 'role_offered', 'confirmed', 'attended'] },
     });
-    result.push(formatEvent({ ...ev, volunteersRegistered: count }));
+    const formatted = formatEvent({ ...ev, volunteersRegistered: count });
+    const eventDate = formatted?.date ? new Date(formatted.date) : null;
+    const isPastEvent = eventDate ? eventDate < startOfToday : false;
+    result.push({
+      ...formatted,
+      volunteersRegistered: count,
+      registrationCount: count,
+      isPastEvent,
+      isUpcomingEvent: eventDate ? eventDate >= startOfToday : false,
+    });
   }
+
+  const finalResult = categoryFilter === 'trending'
+    ? [...result].sort((a, b) => {
+        const countDiff = (b.registrationCount ?? 0) - (a.registrationCount ?? 0);
+        if (countDiff !== 0) return countDiff;
+        const aDate = a.date ? new Date(a.date).getTime() : Number.MAX_SAFE_INTEGER;
+        const bDate = b.date ? new Date(b.date).getTime() : Number.MAX_SAFE_INTEGER;
+        return aDate - bDate;
+      })
+    : result;
 
   res.json({
     success: true,
-    data: result,
-    events: result,
+    data: finalResult,
+    events: finalResult,
   });
 });
 
@@ -593,6 +629,16 @@ export const registerForEvent = asyncHandler(async (req, res) => {
   const event = await Event.findById(id);
   if (!event) {
     return res.status(404).json({ success: false, message: 'Event not found' });
+  }
+
+  if (event.date) {
+    const eventDate = new Date(event.date);
+    if (eventDate < getStartOfToday()) {
+      return res.status(400).json({
+        success: false,
+        message: 'Registration is closed for this past event',
+      });
+    }
   }
 
   const rawEventRoles = event.eventRoles || [];

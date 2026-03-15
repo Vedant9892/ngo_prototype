@@ -26,7 +26,30 @@ function EventCard({ event, index }) {
   const isAlmostFull = spotsLeft <= 10 && spotsLeft > 0;
   const isFull = spotsLeft === 0 && volunteersRequired > 0;
   const skills = event.skills ?? [];
-  const trending = event.trending ?? false;
+  const { isPastEvent, isUpcomingEvent, registrationCount } = getEventMeta(event);
+
+  const badges = [];
+  if (activeCategory === 'trending') {
+    badges.push({
+      key: 'trending',
+      label: 'Trending',
+      className: 'bg-orange-500 text-white',
+      icon: <TrendingUp className="h-4 w-4" />,
+    });
+  }
+  if (activeCategory === 'past' || isPastEvent) {
+    badges.push({
+      key: 'past',
+      label: 'Past Event',
+      className: 'bg-slate-800/90 text-white',
+    });
+  } else if (activeCategory === 'upcoming' || isUpcomingEvent) {
+    badges.push({
+      key: 'upcoming',
+      label: 'Upcoming',
+      className: 'bg-emerald-600 text-white',
+    });
+  }
 
   const progressPercent =
     volunteersRequired > 0
@@ -195,6 +218,7 @@ export default function EventListingPage() {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [activeCategory, setActiveCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [locationFilter, setLocationFilter] = useState('all');
   const [modeFilter, setModeFilter] = useState('all');
@@ -205,7 +229,9 @@ export default function EventListingPage() {
     let cancelled = false;
     setLoading(true);
     setError(null);
-    getEvents()
+    const params = activeCategory === 'all' ? {} : { filter: activeCategory };
+
+    getEvents(params)
       .then((data) => {
         if (!cancelled) {
           const list = Array.isArray(data) ? data : (data?.events ?? []);
