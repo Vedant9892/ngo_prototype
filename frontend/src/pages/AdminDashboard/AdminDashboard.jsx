@@ -255,13 +255,13 @@ function AdminMapTab({ events }) {
   return (
     <div>
       <div className="mb-6">
-        <h2 className="text-xl font-bold text-slate-900 dark:text-white">All Events Map</h2>
-        <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
+        <h2 className="text-xl font-bold text-slate-900">All Events Map</h2>
+        <p className="text-slate-500 text-sm mt-1">
           Platform-wide view of all {events.length} event{events.length !== 1 ? 's' : ''}. Map auto-zooms to the event distribution.
         </p>
       </div>
       {events.length === 0 ? (
-        <div className="text-center py-16 bg-white dark:bg-slate-900 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400">
+        <div className="text-center py-16 bg-white rounded-2xl border-2 border-dashed border-slate-200 text-slate-500">
           <MapIcon className="h-12 w-12 mx-auto mb-3 opacity-40" />
           <p className="text-lg font-medium">No events with location data yet.</p>
         </div>

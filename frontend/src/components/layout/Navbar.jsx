@@ -14,10 +14,9 @@ export default function Navbar() {
   const dashboardPath = role ? getDashboardPath(role) : '/login';
 
   const navLinkClass = (path) =>
-    `relative text-sm font-semibold transition-all duration-300 ${
-      location.pathname === path
-        ? 'text-emerald-700 dark:text-emerald-400'
-        : 'text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400'
+    `relative text-sm font-semibold transition-all duration-300 ${location.pathname === path
+      ? 'text-emerald-700 dark:text-emerald-400'
+      : 'text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400'
     }`;
 
   return (
@@ -31,9 +30,7 @@ export default function Navbar() {
 
         {/* Logo - Center on mobile, Left on desktop */}
         <Link to="/" className="flex items-center gap-2 group absolute md:relative left-1/2 md:left-auto -translate-x-1/2 md:translate-x-0">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-bold text-sm shadow-md shadow-emerald-200 dark:shadow-none">
-            S
-          </div>
+          <img src="/img/logooo.png" alt="SevaSetu Logo" className="w-10 h-10 object-contain drop-shadow-md" />
           <span className="text-xl font-bold text-slate-800 dark:text-white">SevaSetu</span>
         </Link>
 
@@ -138,14 +135,14 @@ export default function Navbar() {
                 </button>
               </>
             ) : (
-                <div className="pt-4 mt-2 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-3">
-                    <Link to="/login" className="block py-3 px-4 text-center text-slate-700 dark:text-slate-300 font-semibold border border-slate-200 dark:border-slate-700 rounded-xl" onClick={() => setIsOpen(false)}>
-                        Sign In
-                    </Link>
-                    <Link to="/register" className="block py-3 px-4 bg-emerald-600 text-white font-semibold text-center rounded-xl" onClick={() => setIsOpen(false)}>
-                        Get Started
-                    </Link>
-                </div>
+              <div className="pt-4 mt-2 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-3">
+                <Link to="/login" className="block py-3 px-4 text-center text-slate-700 dark:text-slate-300 font-semibold border border-slate-200 dark:border-slate-700 rounded-xl" onClick={() => setIsOpen(false)}>
+                  Sign In
+                </Link>
+                <Link to="/register" className="block py-3 px-4 bg-emerald-600 text-white font-semibold text-center rounded-xl" onClick={() => setIsOpen(false)}>
+                  Get Started
+                </Link>
+              </div>
             )}
 
             {!token && (

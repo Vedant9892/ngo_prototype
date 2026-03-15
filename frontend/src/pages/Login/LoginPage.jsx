@@ -48,9 +48,7 @@ export default function LoginPage() {
         <div className="relative z-10 flex flex-col justify-between p-12 text-white w-full">
           {/* Logo */}
           <div className="flex items-center gap-2">
-            <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-white font-bold backdrop-blur-sm">
-              S
-            </div>
+            <img src="/img/logooo.png" alt="SevaSetu Logo" className="w-10 h-10 object-contain" />
             <span className="text-xl font-bold">SevaSetu</span>
           </div>
 

@@ -67,7 +67,7 @@
     @apply min-h-screen text-slate-900;
     background:
       radial-gradient(circle at top left, rgba(16, 185, 129, 0.12), transparent 28%),
-      linear-gradient(180deg, rgba(255,255,255,0.9) 0%, rgba(243,248,246,0.96) 100%);
+      linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(243, 248, 246, 0.96) 100%);
   }
 
   .theme-page {
@@ -94,7 +94,7 @@
     background:
       radial-gradient(circle at top right, rgba(45, 212, 191, 0.18), transparent 26%),
       radial-gradient(circle at left bottom, rgba(16, 185, 129, 0.14), transparent 24%),
-      linear-gradient(135deg, rgba(255,255,255,0.98), rgba(236,253,245,0.95));
+      linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(236, 253, 245, 0.95));
     box-shadow: 0 22px 55px rgba(15, 118, 110, 0.1);
   }
 
@@ -277,10 +277,12 @@
     height: 4px;
     transform: translateY(-0px);
   }
+
   50% {
     height: 16px;
     transform: translateY(-4px);
   }
+
   100% {
     height: 4px;
     transform: translateY(-0px);
@@ -338,8 +340,7 @@
 .three-body__dot:nth-child(2)::after {
   bottom: 0;
   left: 0;
-  animation: wobble1 var(--uib-speed) infinite calc(var(--uib-speed) * -0.15)
-    ease-in-out;
+  animation: wobble1 var(--uib-speed) infinite calc(var(--uib-speed) * -0.15) ease-in-out;
 }
 
 .three-body__dot:nth-child(3) {
@@ -358,16 +359,20 @@
   0% {
     transform: rotate(0deg);
   }
+
   100% {
     transform: rotate(360deg);
   }
 }
 
 @keyframes wobble1 {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0%) scale(1);
     opacity: 1;
   }
+
   50% {
     transform: translateY(-66%) scale(0.65);
     opacity: 0.8;
@@ -375,10 +380,13 @@
 }
 
 @keyframes wobble2 {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0%) scale(1);
     opacity: 1;
   }
+
   50% {
     transform: translateY(66%) scale(0.65);
     opacity: 0.8;
@@ -391,9 +399,20 @@
 }
 
 @keyframes marker-pulse {
-  0% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.2); opacity: 0.8; }
-  100% { transform: scale(1); opacity: 1; }
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  50% {
+    transform: scale(1.2);
+    opacity: 0.8;
+  }
+
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 
 .animate-marker-pulse {
@@ -406,13 +425,14 @@
     opacity: 0;
     transform: translateY(24px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
 
-.grid > [class*="group"] {
+.grid>[class*="group"] {
   animation: fadeInUp 0.5s ease-out forwards;
 }
 
