@@ -15,10 +15,8 @@ export default function Footer() {
           {/* Brand */}
           <div className="space-y-4">
             <div className="flex items-center gap-2">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-bold text-sm">
-                S
-              </div>
-              <span className="text-lg font-bold text-slate-800">SevaSetu</span>
+              <img src="/img/logooo.png" alt="SevaSetu Logo" className="w-10 h-10 object-contain" />
+              <span className="text-xl font-bold text-slate-900">SevaSetu</span>
             </div>
             <p className="text-sm text-slate-500 leading-relaxed">
               Connecting volunteers with meaningful opportunities to create lasting impact in communities.

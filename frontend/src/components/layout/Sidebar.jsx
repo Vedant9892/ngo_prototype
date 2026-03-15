@@ -77,9 +77,7 @@ export default function Sidebar() {
     >
       {/* Logo */}
       <div className="flex items-center gap-3 px-5 py-5 border-b border-slate-50 dark:border-slate-800">
-        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-bold text-sm shrink-0">
-          S
-        </div>
+        <img src="/img/logooo.png" alt="SevaSetu Logo" className="w-9 h-9 object-contain" />
         {!collapsed && (
           <div className="flex items-center gap-2">
             <span className="text-lg font-bold text-slate-800 dark:text-white">SevaSetu</span>

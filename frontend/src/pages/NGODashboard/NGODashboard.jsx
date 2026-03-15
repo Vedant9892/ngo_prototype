@@ -84,7 +84,7 @@ export default function NGODashboard() {
 
   if (loading) {
     return (
-      <div className="bg-white dark:bg-slate-950 flex items-center justify-center min-h-[60vh]">
+      <div className="bg-white flex items-center justify-center min-h-[60vh]">
         <Loader size="lg" />
       </div>
     );
@@ -92,12 +92,12 @@ export default function NGODashboard() {
 
   if (error) {
     return (
-      <div className="bg-white dark:bg-slate-950 flex items-center justify-center min-h-[60vh]">
+      <div className="bg-white flex items-center justify-center min-h-[60vh]">
         <div className="text-center">
-          <p className="text-red-600 dark:text-red-400 text-lg mb-4">{error}</p>
+          <p className="text-red-600 text-lg mb-4">{error}</p>
           <button
             onClick={() => window.location.reload()}
-            className="px-6 py-2 bg-emerald-700 dark:bg-emerald-600 text-white rounded-lg hover:bg-emerald-800 dark:hover:bg-emerald-700 transition-colors"
+            className="px-6 py-2 bg-emerald-700 text-white rounded-lg hover:bg-emerald-800 transition-colors"
           >
             Retry
           </button>
@@ -116,24 +116,24 @@ export default function NGODashboard() {
   return (
     <>
       {/* Welcome banner */}
-      <div className="bg-gradient-to-r from-emerald-50 to-teal-50 dark:from-slate-900 dark:to-slate-800 border border-emerald-100 dark:border-slate-700 rounded-2xl p-6 mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-colors">
+      <div className="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-100 rounded-2xl p-6 mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-colors">
         <div className="flex items-center gap-4">
-          <Building2 className="h-10 w-10 text-emerald-600 dark:text-emerald-400" />
+          <Building2 className="h-10 w-10 text-emerald-600" />
           <div>
-            <h2 className="text-2xl font-bold text-slate-800 dark:text-white mb-1">NGO Dashboard</h2>
-            <p className="text-slate-500 dark:text-slate-400">Manage your events and track volunteer engagement</p>
+            <h2 className="text-2xl font-bold text-slate-800 mb-1">NGO Dashboard</h2>
+            <p className="text-slate-500">Manage your events and track volunteer engagement</p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <Link
             to="/profile/ngo"
-            className="inline-flex items-center px-4 py-2 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 font-semibold rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-all"
+            className="inline-flex items-center px-4 py-2 border border-slate-300 text-slate-700 font-semibold rounded-lg hover:bg-slate-50 transition-all"
           >
             NGO Profile
           </Link>
           <Link
             to="/create-event"
-            className="inline-flex items-center px-5 py-2 bg-emerald-700 dark:bg-emerald-600 text-white font-bold rounded-lg hover:shadow-lg dark:hover:shadow-emerald-900/40 transition-all"
+            className="inline-flex items-center px-5 py-2 bg-emerald-700 text-white font-bold rounded-lg hover:shadow-lg transition-all"
           >
             <Plus className="h-4 w-4 mr-2" />
             Host Event
