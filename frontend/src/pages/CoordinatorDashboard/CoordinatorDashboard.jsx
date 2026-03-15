@@ -34,6 +34,10 @@ import SendNotificationPanel from './SendNotificationPanel';
 import EventsMapView from '../../components/map/EventsMapView';
 import { useAuth } from '../../hooks/useAuth';
 
+function getEventId(event) {
+  return event?.id ?? event?._id;
+}
+
 export default function CoordinatorDashboard() {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -378,10 +382,11 @@ function AssignedEventsTab({ events, expandedEventId, expandedView, toggleExpand
       {events.length > 0 ? (
         <div className="space-y-5">
           {events.map((event) => {
-            const isExpanded = expandedEventId === event.id;
+            const eventId = getEventId(event);
+            const isExpanded = expandedEventId === eventId;
             const isPast = event.date && new Date(event.date) < new Date();
             return (
-              <div key={event.id} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-lg transition-all duration-300">
+              <div key={eventId} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-lg transition-all duration-300">
                 {/* Assignment Banner */}
                 <div className="px-5 py-2.5 bg-gradient-to-r from-emerald-50 to-teal-50 border-b border-emerald-100 flex items-center gap-2">
                   <UserCheck className="h-4 w-4 text-emerald-600" />
@@ -427,22 +432,22 @@ function AssignedEventsTab({ events, expandedEventId, expandedView, toggleExpand
 
                     {/* Action Buttons */}
                     <div className="flex flex-wrap items-center gap-2">
-                      <Link to={`/events/${event.id ?? event._id}`} className="inline-flex items-center gap-1.5 px-4 py-2 bg-white border border-gray-200 text-gray-700 text-sm font-semibold rounded-lg hover:bg-gray-50 transition-colors">
+                      <Link to={`/events/${eventId}`} className="inline-flex items-center gap-1.5 px-4 py-2 bg-white border border-gray-200 text-gray-700 text-sm font-semibold rounded-lg hover:bg-gray-50 transition-colors">
                         <Eye className="h-4 w-4" /> View Details
                       </Link>
-                      <button type="button" onClick={() => toggleExpand(event.id, 'volunteers')}
+                      <button type="button" onClick={() => toggleExpand(eventId, 'volunteers')}
                         className={`inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg transition-colors ${
                           isExpanded && expandedView === 'volunteers' ? 'bg-emerald-700 text-white' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
                         }`}>
                         <UserCheck className="h-4 w-4" /> Manage Event
                         {isExpanded && expandedView === 'volunteers' ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                       </button>
-                      <Link to={`/events/${event.id ?? event._id}?markAttendance=true`}
+                      <Link to={`/events/${eventId}?markAttendance=true`}
                         className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-50 text-blue-700 text-sm font-semibold rounded-lg hover:bg-blue-100 transition-colors">
                         <BarChart3 className="h-4 w-4" /> Attendance
                       </Link>
                       {isPast && (
-                        <button type="button" onClick={() => toggleExpand(event.id, 'report')}
+                        <button type="button" onClick={() => toggleExpand(eventId, 'report')}
                           className={`inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg transition-colors ${
                             isExpanded && expandedView === 'report' ? 'bg-purple-700 text-white' : 'bg-purple-50 text-purple-700 hover:bg-purple-100'
                           }`}>
@@ -600,13 +605,14 @@ function AttendanceTab({ events, expandedEventId, toggleExpand }) {
 
       <div className="space-y-4">
         {events.map((event) => {
-          const isExpanded = expandedEventId === event.id;
+          const eventId = getEventId(event);
+          const isExpanded = expandedEventId === eventId;
           const isPast = event.date && new Date(event.date) < new Date();
           return (
-            <div key={event.id} className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+            <div key={eventId} className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
               <button
                 type="button"
-                onClick={() => toggleExpand(event.id, 'volunteers')}
+                onClick={() => toggleExpand(eventId, 'volunteers')}
                 className="w-full flex items-center gap-4 p-5 text-left hover:bg-gray-50/50 transition-colors"
               >
                 <img

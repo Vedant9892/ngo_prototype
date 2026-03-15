@@ -18,8 +18,25 @@ import {
 import { getEvents } from '../../services/eventService';
 import Loader from '../../components/ui/Loader';
 
+function getEventId(event) {
+  return event?.id ?? event?._id;
+}
+
+function getEventMeta(event) {
+  const registrationCount = event?.volunteersRegistered ?? event?.registrationCount ?? 0;
+  const eventDate = event?.date ? new Date(event.date) : null;
+  const now = new Date();
+  const isValidDate = eventDate && !Number.isNaN(eventDate.getTime());
+
+  return {
+    registrationCount,
+    isPastEvent: Boolean(isValidDate && eventDate < now),
+    isUpcomingEvent: Boolean(isValidDate && eventDate >= now),
+  };
+}
+
 /* ─────────────── Event Card ─────────────── */
-function EventCard({ event, index }) {
+function EventCard({ event, index, activeCategory = 'all', trending = false }) {
   const volunteersRequired = event.volunteersRequired ?? 0;
   const volunteersRegistered = event.volunteersRegistered ?? 0;
   const spotsLeft = Math.max(0, volunteersRequired - volunteersRegistered);
@@ -27,6 +44,8 @@ function EventCard({ event, index }) {
   const isFull = spotsLeft === 0 && volunteersRequired > 0;
   const skills = event.skills ?? [];
   const { isPastEvent, isUpcomingEvent, registrationCount } = getEventMeta(event);
+  const eventId = getEventId(event);
+  const isTrending = trending || Boolean(event.trending);
 
   const badges = [];
   if (activeCategory === 'trending') {
@@ -90,12 +109,18 @@ function EventCard({ event, index }) {
           >
             {event.mode || 'Offline'}
           </span>
-          {trending && (
+          {isTrending && badges.length === 0 && (
             <span className="flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold tracking-wide bg-gradient-to-r from-amber-400 to-orange-500 text-white shadow-lg shadow-orange-200/40">
               <TrendingUp className="h-3 w-3" />
               Trending
             </span>
           )}
+          {badges.map((badge) => (
+            <span key={badge.key} className={`flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold tracking-wide ${badge.className}`}>
+              {badge.icon ?? null}
+              {badge.label}
+            </span>
+          ))}
         </div>
 
         {/* Spots badge on image */}
@@ -161,7 +186,9 @@ function EventCard({ event, index }) {
           <div className="flex items-center justify-between text-xs mb-1.5">
             <span className="text-gray-500 font-medium">
               <Users className="h-3.5 w-3.5 inline mr-1" />
-              {spotsLeft} {spotsLeft === 1 ? 'spot' : 'spots'} left
+              {volunteersRequired > 0
+                ? `${spotsLeft} ${spotsLeft === 1 ? 'spot' : 'spots'} left`
+                : `${registrationCount} registered`}
             </span>
             <span className="text-gray-400 font-medium">{progressPercent}% filled</span>
           </div>
@@ -202,7 +229,7 @@ function EventCard({ event, index }) {
 
         {/* CTA Button */}
         <Link
-          to={`/events/${event.id ?? event._id}`}
+          to={`/events/${eventId}`}
           className="flex items-center justify-center gap-2 w-full py-3 px-5 bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-500 text-white text-sm font-bold rounded-xl hover:shadow-lg hover:shadow-emerald-200/50 transform hover:scale-[1.02] active:scale-[0.98] transition-all duration-300"
         >
           View Details
@@ -250,7 +277,7 @@ export default function EventListingPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [activeCategory]);
 
   const filteredEvents = events.filter((event) => {
     const matchesSearch =
@@ -477,7 +504,7 @@ export default function EventListingPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {trendingEvents.map((event, i) => (
-                <EventCard key={event.id ?? event._id} event={event} index={i} />
+                <EventCard key={getEventId(event)} event={event} index={i} activeCategory={activeCategory} trending />
               ))}
             </div>
 
@@ -496,7 +523,7 @@ export default function EventListingPage() {
         {filteredEvents.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 xl:gap-8">
             {filteredEvents.map((event, i) => (
-              <EventCard key={event.id ?? event._id} event={event} index={i} />
+              <EventCard key={getEventId(event)} event={event} index={i} activeCategory={activeCategory} trending={Boolean(event.trending)} />
             ))}
           </div>
         ) : (

@@ -13,10 +13,12 @@ import CoordinatorDashboard from '../pages/CoordinatorDashboard/CoordinatorDashb
 import VolunteerProfilePage from '../pages/VolunteerProfile/VolunteerProfilePage';
 import NGODashboard from '../pages/NGODashboard/NGODashboard';
 import AdminDashboard from '../pages/AdminDashboard/AdminDashboard';
+import NGOProfilePage from '../pages/NGOProfile/NGOProfilePage';
 import LoginPage from '../pages/Login/LoginPage';
 import RegisterPage from '../pages/Register/RegisterPage';
 import AboutPage from '../pages/About/AboutPage'; 
 import ImpactStoriesPage from '../pages/ImpactStories/ImpactStoriesPage';
+import DonatePage from '../pages/Donate/DonatePage';
 
 function VolunteerProfileRoute({ children }) {
   const { user, token, loading } = useAuth();
@@ -65,9 +67,12 @@ export default function AppRoutes() {
     <Routes>
       <Route path="/" element={<LandingPage />} />
       <Route path="/events" element={<EventListingPage />} />
+      <Route path="/exploreevents" element={<Navigate to="/events" replace />} />
+      <Route path="/explore-events" element={<Navigate to="/events" replace />} />
       <Route path="/events/map" element={<EventsMapPage />} />
       <Route path="/events/explore" element={<Navigate to="/events" replace />} />
       <Route path="/events/:id" element={<EventDetailsPage />} />
+      <Route path="/donate" element={<DonatePage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/about" element={<AboutPage />} /> {/* ✅ Working Now */}
@@ -131,6 +136,18 @@ export default function AppRoutes() {
       <Route path="/coordinator-dashboard" element={<Navigate to="/dashboard/coordinator" replace />} />
       <Route path="/ngo-dashboard" element={<Navigate to="/dashboard/ngo" replace />} />
       <Route path="/admin-dashboard" element={<Navigate to="/dashboard/admin" replace />} />
+
+      {/* Profile routes */}
+      <Route path="/profile/volunteer/me" element={<Navigate to="/volunteer/me" replace />} />
+      <Route path="/ngo/profile" element={<Navigate to="/profile/ngo" replace />} />
+      <Route
+        path="/profile/ngo"
+        element={
+          <RoleProtectedRoute allowedRole="ngo">
+            <NGOProfilePage />
+          </RoleProtectedRoute>
+        }
+      />
     </Routes>
   );
 }

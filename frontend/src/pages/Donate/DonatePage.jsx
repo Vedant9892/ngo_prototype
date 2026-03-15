@@ -1,18 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Building2, Calendar, Gift, HeartHandshake, PackageCheck, PlusCircle } from 'lucide-react';
+import { Building2, Gift, Lock, PlusCircle } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import Loader from '../../components/ui/Loader';
 import {
-  approveDonationRequest,
   createDonationNeed,
   createDonationOffer,
-  declineDonationRequest,
   getDonationFeed,
   getNGODonationHub,
-  getVolunteerDonationHub,
   requestDonationOffer,
-  scheduleDonationPickup,
 } from '../../services/donationService';
 
 const emptyOfferForm = {
@@ -43,12 +39,10 @@ export default function DonatePage() {
   const { token, user } = useAuth();
   const role = user?.role || 'public';
   const [feed, setFeed] = useState({ offers: [], needs: [] });
-  const [volunteerHub, setVolunteerHub] = useState({ offers: [], requests: [] });
-  const [ngoHub, setNgoHub] = useState({ needs: [], requests: [] });
+  const [ngoNeeds, setNgoNeeds] = useState([]);
   const [offerForm, setOfferForm] = useState(emptyOfferForm);
   const [needForm, setNeedForm] = useState(emptyNeedForm);
   const [requestDrafts, setRequestDrafts] = useState({});
-  const [pickupDrafts, setPickupDrafts] = useState({});
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -59,11 +53,9 @@ export default function DonatePage() {
     try {
       const feedData = await getDonationFeed();
       setFeed(feedData || { offers: [], needs: [] });
-      if (token && role === 'volunteer') {
-        setVolunteerHub(await getVolunteerDonationHub());
-      }
       if (token && role === 'ngo') {
-        setNgoHub(await getNGODonationHub());
+        const hub = await getNGODonationHub();
+        setNgoNeeds(hub?.needs ?? []);
       }
     } catch (err) {
       setError(err.response?.data?.message || err.message || 'Failed to load donation hub');
@@ -120,19 +112,6 @@ export default function DonatePage() {
     }
   };
 
-  const submitPickupSchedule = async (requestId) => {
-    setSubmitting(true);
-    setError('');
-    try {
-      await scheduleDonationPickup(requestId, pickupDrafts[requestId] || {});
-      await loadData();
-    } catch (err) {
-      setError(err.response?.data?.message || err.message || 'Failed to schedule pickup');
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-amber-50">
@@ -143,136 +122,130 @@ export default function DonatePage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-emerald-50/30">
+      {/* Hero */}
       <div className="relative overflow-hidden">
-        {/* Decorative blobs */}
         <div className="absolute -top-40 -right-40 w-96 h-96 bg-emerald-200/20 rounded-full blur-3xl" />
         <div className="absolute -bottom-20 -left-20 w-72 h-72 bg-teal-200/20 rounded-full blur-3xl" />
-
         <div className="relative bg-gradient-to-r from-emerald-700 to-emerald-500 text-white">
-          {/* Pattern overlay */}
           <div
             className="absolute inset-0 opacity-5"
-            style={{
-              backgroundImage:
-                'radial-gradient(circle at 1px 1px, white 1px, transparent 0)',
-              backgroundSize: '32px 32px',
-            }}
+            style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, white 1px, transparent 0)', backgroundSize: '32px 32px' }}
           />
-
           <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-12 md:pt-36 md:pb-16 lg:pt-40 lg:pb-20 text-center">
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 sm:mb-6">
-              Impact Stories
+              {role === 'volunteer' ? 'Donate to NGOs' : role === 'ngo' ? 'Request Donations' : 'Donation Hub'}
             </h1>
-            <p className="text-lg text-emerald-100/70 max-w-3xl mx-auto leading-relaxed">
-              Real stories of volunteers and NGOs making measurable change
-              through structured coordination and collaboration.
+            <p className="text-lg text-emerald-100/70 max-w-2xl mx-auto leading-relaxed">
+              {role === 'volunteer'
+                ? 'Browse what NGOs are looking for and publish your donation offers.'
+                : role === 'ngo'
+                ? 'Submit what your organization needs and browse available volunteer donations.'
+                : 'Connect volunteers and NGOs through item donations and community giving.'}
             </p>
           </div>
         </div>
       </div>
 
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 relative z-10">
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-          {[
-            { label: 'Open donation offers', value: feed.offers.length, icon: Gift },
-            { label: 'Open NGO needs', value: feed.needs.length, icon: Building2 },
-            { label: 'Volunteer-managed flow', value: volunteerHub.requests.length, icon: PackageCheck },
-            { label: 'NGO request pipeline', value: ngoHub.requests.length, icon: Calendar },
-          ].map((item) => {
-            const Icon = item.icon;
-            return (
-              <div key={item.label} className="bg-white/80 backdrop-blur-md rounded-2xl border border-emerald-100 shadow-sm p-5 hover:shadow-md transition-all group">
-                <div className="flex items-center justify-between text-slate-500 mb-3">
-                  <span className="text-sm font-medium">{item.label}</span>
-                  <div className="p-2 bg-emerald-50 rounded-lg group-hover:bg-emerald-100 transition-colors">
-                    <Icon className="h-5 w-5 text-emerald-600" />
-                  </div>
-                </div>
-                <div className="text-3xl font-bold text-slate-900 group-hover:text-emerald-700 transition-colors">{item.value}</div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6 pb-16">
+        {error && (
+          <div className="rounded-2xl bg-red-50 text-red-700 px-5 py-4 border border-red-100">{error}</div>
+        )}
 
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 space-y-8">
-        {error && <div className="rounded-2xl bg-red-50 text-red-700 px-5 py-4 border border-red-100">{error}</div>}
-
+        {/* ── Volunteer view ── */}
         {role === 'volunteer' && (
-          <div className="grid grid-cols-1 xl:grid-cols-[0.9fr_1.1fr] gap-6">
-            <Panel title="Post a donation" icon={PlusCircle}>
-              <DonationOfferForm form={offerForm} setForm={setOfferForm} onSubmit={submitOffer} submitting={submitting} />
-            </Panel>
-            <Panel title="Incoming NGO requests" icon={HeartHandshake}>
-              <VolunteerRequestList
-                requests={volunteerHub.requests}
-                onApprove={async (id) => {
-                  await approveDonationRequest(id);
-                  await loadData();
-                }}
-                onDecline={async (id) => {
-                  await declineDonationRequest(id);
-                  await loadData();
-                }}
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+            <Panel title="Post a Donation" icon={PlusCircle}>
+              <DonationOfferForm
+                form={offerForm}
+                setForm={setOfferForm}
+                onSubmit={submitOffer}
+                submitting={submitting}
               />
+            </Panel>
+            <Panel title="What NGOs Need" icon={Building2}>
+              <p className="text-sm text-slate-500 mb-4">
+                Browse what NGOs are requesting — post an offer if you have something that matches.
+                Manage your active offers and incoming requests from your{' '}
+                <Link to="/profile/volunteer/me" className="text-emerald-700 font-semibold hover:underline">
+                  profile
+                </Link>
+                .
+              </p>
+              <DonationNeedFeed needs={feed.needs} />
             </Panel>
           </div>
         )}
 
+        {/* ── NGO view ── */}
         {role === 'ngo' && (
-          <div className="grid grid-cols-1 xl:grid-cols-[0.9fr_1.1fr] gap-6">
-            <Panel title="Post what your NGO needs" icon={Building2}>
-              <DonationNeedForm form={needForm} setForm={setNeedForm} onSubmit={submitNeed} submitting={submitting} />
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+            <Panel title="Submit a Need" icon={Building2}>
+              <DonationNeedForm
+                form={needForm}
+                setForm={setNeedForm}
+                onSubmit={submitNeed}
+                submitting={submitting}
+              />
             </Panel>
-            <Panel title="Approved requests and pickup" icon={PackageCheck}>
-              <NGORequestList
-                requests={ngoHub.requests}
-                pickupDrafts={pickupDrafts}
-                setPickupDrafts={setPickupDrafts}
-                onSchedule={submitPickupSchedule}
+            <Panel title="Volunteer Offers Available" icon={Gift}>
+              <p className="text-sm text-slate-500 mb-4">
+                Browse what volunteers are offering. Request a donation to receive it.
+                Track your requests and schedule pickups from your{' '}
+                <Link to="/profile/ngo" className="text-emerald-700 font-semibold hover:underline">
+                  NGO profile
+                </Link>
+                .
+              </p>
+              <DonationOfferFeed
+                offers={feed.offers}
+                role={role}
+                ngoNeeds={ngoNeeds}
+                requestDrafts={requestDrafts}
+                setRequestDrafts={setRequestDrafts}
+                onRequest={submitOfferRequest}
                 submitting={submitting}
               />
             </Panel>
           </div>
         )}
 
-        <div className="grid grid-cols-1 xl:grid-cols-[1.1fr_0.9fr] gap-6">
-          <Panel title="Donation offers from volunteers" icon={Gift}>
-            <DonationOfferFeed
-              offers={feed.offers}
-              role={role}
-              ngoNeeds={ngoHub.needs}
-              requestDrafts={requestDrafts}
-              setRequestDrafts={setRequestDrafts}
-              onRequest={submitOfferRequest}
-              submitting={submitting}
-            />
-          </Panel>
-          <Panel title="Current NGO needs" icon={Building2}>
-            <DonationNeedFeed needs={feed.needs} />
-          </Panel>
-        </div>
-
-        {role === 'volunteer' && (
-          <Panel title="Your donation offers" icon={PackageCheck}>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {volunteerHub.offers.map((offer) => (
-                <OfferCard key={offer.id} offer={offer} />
-              ))}
-              {volunteerHub.offers.length === 0 && <EmptyState text="You have not posted any donation offers yet." />}
+        {/* ── Public / other roles ── */}
+        {role !== 'volunteer' && role !== 'ngo' && (
+          <>
+            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 flex flex-col sm:flex-row sm:items-center gap-4">
+              <div className="flex-1">
+                <div className="flex items-center gap-2 text-amber-800 font-semibold mb-1">
+                  <Lock className="h-4 w-4" />
+                  Log in to donate or request items
+                </div>
+                <p className="text-sm text-amber-700">
+                  Volunteers can post donation offers. NGOs can submit needs and request volunteer donations.
+                </p>
+              </div>
+              <Link
+                to="/login"
+                className="shrink-0 px-5 py-2.5 bg-amber-700 text-white font-semibold rounded-xl hover:bg-amber-800 transition-colors"
+              >
+                Log in
+              </Link>
             </div>
-          </Panel>
-        )}
-
-        {role === 'ngo' && (
-          <Panel title="Your NGO needs" icon={Building2}>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {ngoHub.needs.map((need) => (
-                <NeedCard key={need.id} need={need} />
-              ))}
-              {ngoHub.needs.length === 0 && <EmptyState text="You have not posted any NGO needs yet." />}
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+              <Panel title="Volunteer Offers" icon={Gift}>
+                <DonationOfferFeed
+                  offers={feed.offers}
+                  role="public"
+                  ngoNeeds={[]}
+                  requestDrafts={{}}
+                  setRequestDrafts={() => {}}
+                  onRequest={() => {}}
+                  submitting={false}
+                />
+              </Panel>
+              <Panel title="NGO Needs" icon={Building2}>
+                <DonationNeedFeed needs={feed.needs} />
+              </Panel>
             </div>
-          </Panel>
+          </>
         )}
       </section>
     </div>
@@ -355,26 +328,26 @@ function DonationOfferFeed({ offers, role, ngoNeeds, requestDrafts, setRequestDr
   return (
     <div className="space-y-4">
       {offers.map((offer) => (
-        <div key={offer.id} className="rounded-2xl border border-slate-200 p-5 bg-slate-50/60">
+        <div key={offer.id ?? offer._id} className="rounded-2xl border border-slate-200 p-5 bg-slate-50/60">
           <OfferCard offer={offer} />
           {role === 'ngo' && offer.status === 'open' && (
             <div className="mt-4 border-t border-slate-200 pt-4 space-y-3">
               <SelectField
                 label="Link this to an NGO need"
-                value={requestDrafts[offer.id]?.needId || ''}
-                onChange={(value) => setRequestDrafts((prev) => ({ ...prev, [offer.id]: { ...(prev[offer.id] || {}), needId: value } }))}
-                options={['', ...ngoNeeds.map((need) => need.id)]}
-                optionLabels={{ '': 'No linked need', ...Object.fromEntries(ngoNeeds.map((need) => [need.id, need.title])) }}
+                value={requestDrafts[offer.id ?? offer._id]?.needId || ''}
+                onChange={(value) => setRequestDrafts((prev) => ({ ...prev, [offer.id ?? offer._id]: { ...(prev[offer.id ?? offer._id] || {}), needId: value } }))}
+                options={['', ...ngoNeeds.map((need) => need.id ?? need._id)]}
+                optionLabels={{ '': 'No linked need', ...Object.fromEntries(ngoNeeds.map((need) => [need.id ?? need._id, need.title])) }}
               />
               <TextArea
                 label="Message to donor"
-                value={requestDrafts[offer.id]?.message || ''}
-                onChange={(value) => setRequestDrafts((prev) => ({ ...prev, [offer.id]: { ...(prev[offer.id] || {}), message: value } }))}
+                value={requestDrafts[offer.id ?? offer._id]?.message || ''}
+                onChange={(value) => setRequestDrafts((prev) => ({ ...prev, [offer.id ?? offer._id]: { ...(prev[offer.id ?? offer._id] || {}), message: value } }))}
               />
               <button
                 type="button"
                 disabled={submitting}
-                onClick={() => onRequest(offer.id)}
+                onClick={() => onRequest(offer.id ?? offer._id)}
                 className="rounded-xl bg-emerald-700 text-white font-semibold px-4 py-3 disabled:opacity-50"
               >
                 Request this donation
@@ -392,99 +365,9 @@ function DonationNeedFeed({ needs }) {
   return (
     <div className="space-y-4">
       {needs.map((need) => (
-        <NeedCard key={need.id} need={need} />
+        <NeedCard key={need.id ?? need._id} need={need} />
       ))}
       {needs.length === 0 && <EmptyState text="No NGO needs are open right now." />}
-    </div>
-  );
-}
-
-function VolunteerRequestList({ requests, onApprove, onDecline }) {
-  return (
-    <div className="space-y-4">
-      {requests.map((request) => (
-        <div key={request.id} className="rounded-2xl border border-slate-200 p-5 bg-slate-50/60">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <div className="text-lg font-semibold text-slate-900">{request.offer?.title}</div>
-              <div className="text-sm text-slate-600">{request.ngo?.organization || request.ngo?.name}</div>
-              {request.ngo?.mission && <p className="text-sm text-slate-500 mt-2">{request.ngo.mission}</p>}
-              {request.message && <p className="text-sm text-slate-700 mt-2">Request note: {request.message}</p>}
-            </div>
-            <StatusBadge status={request.status} />
-          </div>
-          {request.ngo?.website && (
-            <a href={request.ngo.website} target="_blank" rel="noreferrer" className="inline-flex mt-3 text-sm font-semibold text-emerald-700 hover:underline">
-              Visit NGO website
-            </a>
-          )}
-          {request.status === 'requested' && (
-            <div className="mt-4 flex flex-wrap gap-3">
-              <button type="button" onClick={() => onApprove(request.id)} className="rounded-xl bg-emerald-700 text-white font-semibold px-4 py-3">
-                Approve donation
-              </button>
-              <button type="button" onClick={() => onDecline(request.id)} className="rounded-xl bg-red-600 text-white font-semibold px-4 py-3">
-                Decline
-              </button>
-            </div>
-          )}
-        </div>
-      ))}
-      {requests.length === 0 && <EmptyState text="No NGOs have requested your donation offers yet." />}
-    </div>
-  );
-}
-
-function NGORequestList({ requests, pickupDrafts, setPickupDrafts, onSchedule, submitting }) {
-  return (
-    <div className="space-y-4">
-      {requests.map((request) => (
-        <div key={request.id} className="rounded-2xl border border-slate-200 p-5 bg-slate-50/60">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <div className="text-lg font-semibold text-slate-900">{request.offer?.title}</div>
-              <div className="text-sm text-slate-600">Status: {request.status}</div>
-            </div>
-            <StatusBadge status={request.status} />
-          </div>
-          {request.status === 'approved' && (
-            <div className="mt-4 space-y-3">
-              <TwoColFields>
-                <Field
-                  label="Pickup date"
-                  type="datetime-local"
-                  value={pickupDrafts[request.id]?.pickupDate || ''}
-                  onChange={(value) => setPickupDrafts((prev) => ({ ...prev, [request.id]: { ...(prev[request.id] || {}), pickupDate: value } }))}
-                />
-                <Field
-                  label="Pickup location"
-                  value={pickupDrafts[request.id]?.location || ''}
-                  onChange={(value) => setPickupDrafts((prev) => ({ ...prev, [request.id]: { ...(prev[request.id] || {}), location: value } }))}
-                />
-              </TwoColFields>
-              <TextArea
-                label="Pickup notes"
-                value={pickupDrafts[request.id]?.notes || ''}
-                onChange={(value) => setPickupDrafts((prev) => ({ ...prev, [request.id]: { ...(prev[request.id] || {}), notes: value } }))}
-              />
-              <button
-                type="button"
-                disabled={submitting}
-                onClick={() => onSchedule(request.id)}
-                className="rounded-xl bg-emerald-700 text-white font-semibold px-4 py-3 disabled:opacity-50"
-              >
-                Schedule pickup
-              </button>
-            </div>
-          )}
-          {request.pickupSchedule?.pickupDate && (
-            <div className="mt-4 text-sm text-slate-600">
-              Pickup scheduled for {new Date(request.pickupSchedule.pickupDate).toLocaleString()} at {request.pickupSchedule.location || 'TBD'}
-            </div>
-          )}
-        </div>
-      ))}
-      {requests.length === 0 && <EmptyState text="You have not requested any donations yet." />}
     </div>
   );
 }

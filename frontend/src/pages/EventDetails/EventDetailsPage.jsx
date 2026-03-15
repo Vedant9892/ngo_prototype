@@ -28,6 +28,7 @@ export default function EventDetailsPage() {
   const [showMarkAttendanceModal, setShowMarkAttendanceModal] = useState(false);
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
   const [sampleMessage, setSampleMessage] = useState('');
+  const eventId = event?.id ?? event?._id;
 
   useEffect(() => {
     if (!id) return;
@@ -81,7 +82,7 @@ export default function EventDetailsPage() {
   }, [id, isCoordinator, showAttendance]);
 
   useEffect(() => {
-    if (!isVolunteer || !event?.id) return;
+    if (!isVolunteer || !eventId) return;
     const session = event?.myAttendance?.geofenceSession;
     const checkInAt = session?.checkInAt;
     const eventEnd = event?.endDate ? new Date(event.endDate) : null;
@@ -95,7 +96,7 @@ export default function EventDetailsPage() {
       navigator.geolocation.getCurrentPosition(
         async (pos) => {
           try {
-            const res = await submitGeofenceSample(event.id, {
+            const res = await submitGeofenceSample(eventId, {
               latitude: pos.coords.latitude,
               longitude: pos.coords.longitude,
             });
@@ -131,13 +132,13 @@ export default function EventDetailsPage() {
     return () => {
       if (timer) clearInterval(timer);
     };
-  }, [event?.id, event?.myAttendance?.geofenceSession?.checkInAt, event?.endDate, event?.geofence?.sampleIntervalMinutes, isVolunteer]);
+  }, [eventId, event?.myAttendance?.geofenceSession?.checkInAt, event?.endDate, event?.geofence?.sampleIntervalMinutes, isVolunteer]);
 
   const handleMarkAttendance = async () => {
-    if (!event?.id || selectedVolunteers.length === 0 || attendanceLoading) return;
+    if (!eventId || selectedVolunteers.length === 0 || attendanceLoading) return;
     setAttendanceLoading(true);
     try {
-      await markAttendance(event.id, selectedVolunteers);
+      await markAttendance(eventId, selectedVolunteers);
       setSelectedVolunteers([]);
       setVolunteers((prev) =>
         prev.map((v) =>
@@ -166,13 +167,11 @@ export default function EventDetailsPage() {
       window.location.href = '/login';
       return;
     }
-    const eventId = event?.id ?? event?._id;
     if (!eventId || registering || registered || registrationStatus) return;
     handleRegister(firstValidRole);
   };
 
   const handleRegister = async (appliedRole = null) => {
-    const eventId = event?.id ?? event?._id;
     if (!eventId || registering || registered || registrationStatus) return;
     setRegError(null);
     setRegistering(true);
@@ -211,7 +210,9 @@ export default function EventDetailsPage() {
     );
   }
 
-  const roles = event.roles ?? [];
+  const roles = Array.isArray(event.roles) && event.roles.length > 0
+    ? event.roles
+    : eventRoles.map((role) => role?.title?.trim()).filter(Boolean);
   const eligibility = event.eligibility ?? [];
   const skills = event.skills ?? [];
   const timeline = event.timeline ?? [];
@@ -527,7 +528,7 @@ export default function EventDetailsPage() {
                       .filter((v) => v.status !== 'attended')
                       .map((v) => (
                         <label
-                          key={v.id}
+                          key={v.id ?? v._id ?? v.volunteerId}
                           className="flex items-center gap-2 cursor-pointer text-sm"
                         >
                           <input
@@ -538,7 +539,7 @@ export default function EventDetailsPage() {
                           />
                           <span>{v.name || v.email || 'Volunteer'}</span>
                           {v.status === 'attended' && (
-                            <span className="text-emerald-700 text-xs">âœ“ Attended</span>
+                            <span className="text-emerald-700 text-xs">✓ Attended</span>
                           )}
                         </label>
                       ))}

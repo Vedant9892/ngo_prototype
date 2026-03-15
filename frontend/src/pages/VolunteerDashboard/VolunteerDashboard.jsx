@@ -11,6 +11,10 @@ import {
 } from '../../services/eventService';
 import Loader from '../../components/ui/Loader';
 
+function getEventId(event) {
+  return event?.id ?? event?._id;
+}
+
 export default function VolunteerDashboard() {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [stats, setStats] = useState(null);
@@ -202,8 +206,8 @@ function DashboardTab({ stats, registeredEvents }) {
           <div className="space-y-4">
             {registeredEvents.map((event) => (
               <Link
-                key={event.id}
-                to={`/events/${event.id ?? event._id}`}
+                key={getEventId(event)}
+                to={`/events/${getEventId(event)}`}
                 className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 transition-all hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-md sm:gap-4 sm:p-4"
               >
                 <img
@@ -302,7 +306,7 @@ function EventsTab({ registeredEvents, completedEvents, onRefresh }) {
               const acting = actionLoadingId === regId;
               return (
                 <div
-                  key={event.id}
+                  key={getEventId(event)}
                   className="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-shadow"
                 >
                   <img
@@ -376,7 +380,7 @@ function EventsTab({ registeredEvents, completedEvents, onRefresh }) {
         {eventTab === 'completed' &&
           (completedEvents.length > 0 ? (
             completedEvents.map((event) => (
-              <div key={event.id} className="theme-section-card overflow-hidden">
+              <div key={getEventId(event)} className="theme-section-card overflow-hidden">
                 <img
                   src={event.bannerImage || 'https://placehold.co/600x240?text=Event'}
                   alt={event.title}

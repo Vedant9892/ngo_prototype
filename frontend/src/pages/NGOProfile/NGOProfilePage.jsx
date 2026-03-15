@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Building2, Globe, Mail, Phone, ShieldCheck, Upload } from 'lucide-react';
+import { ArrowLeft, Building2, Calendar, Gift, Globe, Mail, PackageCheck, Phone, ShieldCheck, Upload } from 'lucide-react';
 import { getProfile, updateNGOProfile, uploadProfilePhoto } from '../../services/userService';
+import { getNGOEvents } from '../../services/eventService';
+import { getNGODonationHub, scheduleDonationPickup } from '../../services/donationService';
 import Loader from '../../components/ui/Loader';
 
 export default function NGOProfilePage() {
@@ -19,6 +21,11 @@ export default function NGOProfilePage() {
     website: '',
     mission: '',
   });
+  const [events, setEvents] = useState([]);
+  const [ngoHub, setNgoHub] = useState({ needs: [], requests: [] });
+  const [pickupDrafts, setPickupDrafts] = useState({});
+  const [hubLoading, setHubLoading] = useState(true);
+  const [hubError, setHubError] = useState('');
 
   const loadProfile = async () => {
     setLoading(true);
@@ -44,6 +51,25 @@ export default function NGOProfilePage() {
     loadProfile();
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+    setHubLoading(true);
+    setHubError('');
+    Promise.all([getNGOEvents().catch(() => []), getNGODonationHub().catch(() => ({ needs: [], requests: [] }))])
+      .then(([eventsData, hubData]) => {
+        if (cancelled) return;
+        setEvents(eventsData ?? []);
+        setNgoHub(hubData ?? { needs: [], requests: [] });
+      })
+      .catch((err) => {
+        if (!cancelled) setHubError(err?.message || 'Failed to load activity');
+      })
+      .finally(() => {
+        if (!cancelled) setHubLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, []);
+
   const onSave = async (e) => {
     e.preventDefault();
     setSaving(true);
@@ -57,6 +83,16 @@ export default function NGOProfilePage() {
       setError(err.response?.data?.message || err.message || 'Failed to update NGO profile');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const submitPickupSchedule = async (requestId) => {
+    try {
+      await scheduleDonationPickup(requestId, pickupDrafts[requestId] || {});
+      const hub = await getNGODonationHub();
+      setNgoHub(hub ?? { needs: [], requests: [] });
+    } catch (err) {
+      setHubError(err?.message || 'Failed to schedule pickup');
     }
   };
 
@@ -207,6 +243,183 @@ export default function NGOProfilePage() {
           </form>
         </div>
       </div>
+
+      {/* ── Activity sections ── */}
+      {hubLoading ? (
+        <div className="mt-8 flex justify-center">
+          <Loader size="md" />
+        </div>
+      ) : (
+        <>
+          {hubError && (
+            <div className="mt-6 p-4 bg-red-50 text-red-700 rounded-xl text-sm">{hubError}</div>
+          )}
+
+          {/* Events */}
+          <div className="mt-8 bg-white rounded-2xl border border-emerald-100 shadow-sm overflow-hidden">
+            <div className="px-6 py-4 border-b border-gray-100 flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-emerald-50 flex items-center justify-center">
+                <Calendar className="h-5 w-5 text-emerald-600" />
+              </div>
+              <h2 className="text-lg font-bold text-gray-900">Your Events</h2>
+              <span className="ml-auto text-sm text-gray-500">{events.length} total</span>
+            </div>
+            <div className="p-6">
+              {events.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {events.map((ev) => (
+                    <Link
+                      key={ev.id ?? ev._id}
+                      to={`/events/${ev.id ?? ev._id}`}
+                      className="rounded-xl border border-gray-200 p-4 hover:border-emerald-300 hover:bg-emerald-50/40 transition-colors block"
+                    >
+                      <div className="font-semibold text-gray-900 truncate">{ev.title}</div>
+                      <div className="text-sm text-gray-500 mt-1">
+                        {ev.date ? new Date(ev.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Date TBD'}
+                        {ev.location && <span className="ml-2">· {ev.location}</span>}
+                      </div>
+                      <span className={`inline-block mt-2 px-2 py-0.5 rounded-full text-xs font-semibold ${
+                        ev.status === 'active' ? 'bg-emerald-100 text-emerald-800'
+                          : ev.status === 'completed' ? 'bg-sky-100 text-sky-800'
+                          : 'bg-amber-100 text-amber-800'
+                      }`}>
+                        {ev.status || 'upcoming'}
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-gray-500">
+                  No events yet.{' '}
+                  <Link to="/dashboard/ngo" className="text-emerald-700 font-semibold hover:underline">
+                    Create one from your dashboard
+                  </Link>
+                  .
+                </p>
+              )}
+            </div>
+          </div>
+
+          {/* Donation needs */}
+          <div className="mt-6 bg-white rounded-2xl border border-amber-100 shadow-sm overflow-hidden">
+            <div className="px-6 py-4 border-b border-gray-100 flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-amber-50 flex items-center justify-center">
+                <Gift className="h-5 w-5 text-amber-600" />
+              </div>
+              <h2 className="text-lg font-bold text-gray-900">Donation Needs Posted</h2>
+              <span className="ml-auto text-sm text-gray-500">{ngoHub.needs.length} open</span>
+            </div>
+            <div className="p-6">
+              {ngoHub.needs.length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {ngoHub.needs.map((need) => (
+                    <div key={need.id ?? need._id} className="rounded-xl border border-gray-200 p-4 bg-gray-50">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <div className="font-medium text-gray-900">{need.title}</div>
+                          <div className="text-xs text-gray-500 mt-0.5">{need.category}</div>
+                        </div>
+                        <span className={`shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold ${
+                          need.urgency === 'high' ? 'bg-red-100 text-red-700'
+                            : need.urgency === 'medium' ? 'bg-amber-100 text-amber-700'
+                            : 'bg-gray-100 text-gray-600'
+                        }`}>
+                          {need.urgency || need.status}
+                        </span>
+                      </div>
+                      <div className="mt-2 text-xs text-gray-600">
+                        {need.quantity} {need.unit}
+                        {need.neededBy && <span className="ml-2">· By {new Date(need.neededBy).toLocaleDateString()}</span>}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-gray-500">
+                  No donation needs posted yet.{' '}
+                  <Link to="/donate" className="text-emerald-700 font-semibold hover:underline">
+                    Submit a need
+                  </Link>
+                  .
+                </p>
+              )}
+            </div>
+          </div>
+
+          {/* Request pipeline */}
+          <div className="mt-6 mb-8 bg-white rounded-2xl border border-sky-100 shadow-sm overflow-hidden">
+            <div className="px-6 py-4 border-b border-gray-100 flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-sky-50 flex items-center justify-center">
+                <PackageCheck className="h-5 w-5 text-sky-600" />
+              </div>
+              <h2 className="text-lg font-bold text-gray-900">Donation Request Pipeline</h2>
+              <span className="ml-auto text-sm text-gray-500">{ngoHub.requests.length} requests</span>
+            </div>
+            <div className="p-6 space-y-4">
+              {ngoHub.requests.length > 0 ? ngoHub.requests.map((req) => (
+                <div key={req.id ?? req._id} className="rounded-xl border border-gray-200 p-4 bg-white">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <div className="font-medium text-gray-900">{req.offer?.title || 'Donation offer'}</div>
+                      <div className="text-sm text-gray-500 mt-0.5">
+                        From: {req.offer?.volunteer?.name || req.volunteer?.name || 'Volunteer'}
+                      </div>
+                    </div>
+                    <span className={`shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold ${
+                      req.status === 'approved' ? 'bg-emerald-100 text-emerald-800'
+                        : req.status === 'declined' ? 'bg-red-100 text-red-700'
+                        : req.status === 'scheduled' ? 'bg-sky-100 text-sky-800'
+                        : 'bg-amber-100 text-amber-800'
+                    }`}>
+                      {req.status}
+                    </span>
+                  </div>
+                  {req.status === 'approved' && (
+                    <div className="mt-4 space-y-3 border-t border-gray-100 pt-3">
+                      <p className="text-xs text-gray-500 font-medium">Schedule pickup</p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label className="block text-xs font-medium text-gray-600">
+                          Pickup date/time
+                          <input
+                            type="datetime-local"
+                            value={pickupDrafts[req.id ?? req._id]?.pickupDate || ''}
+                            onChange={(e) => setPickupDrafts((prev) => ({ ...prev, [req.id ?? req._id]: { ...(prev[req.id ?? req._id] || {}), pickupDate: e.target.value } }))}
+                            className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
+                          />
+                        </label>
+                        <label className="block text-xs font-medium text-gray-600">
+                          Pickup location
+                          <input
+                            type="text"
+                            value={pickupDrafts[req.id ?? req._id]?.location || ''}
+                            onChange={(e) => setPickupDrafts((prev) => ({ ...prev, [req.id ?? req._id]: { ...(prev[req.id ?? req._id] || {}), location: e.target.value } }))}
+                            className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
+                          />
+                        </label>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => submitPickupSchedule(req.id ?? req._id)}
+                        className="px-4 py-2 bg-emerald-700 text-white text-sm font-semibold rounded-lg hover:bg-emerald-800"
+                      >
+                        Confirm pickup
+                      </button>
+                    </div>
+                  )}
+                  {req.pickupSchedule?.pickupDate && (
+                    <div className="mt-3 text-xs text-gray-600 bg-emerald-50 rounded-lg px-3 py-2">
+                      Pickup on {new Date(req.pickupSchedule.pickupDate).toLocaleString()}
+                      {req.pickupSchedule.location && <span> · {req.pickupSchedule.location}</span>}
+                    </div>
+                  )}
+                </div>
+              )) : (
+                <p className="text-sm text-gray-500">No donation requests yet.</p>
+              )}
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }

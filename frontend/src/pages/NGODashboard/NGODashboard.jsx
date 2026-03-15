@@ -15,6 +15,10 @@ import ManageCoordinatorsTab from './ManageCoordinatorsTab';
 import EditEventModal from './EditEventModal';
 import EventsMapView from '../../components/map/EventsMapView';
 
+function getEventId(event) {
+  return event?.id ?? event?._id;
+}
+
 export default function NGODashboard() {
   const [activeTab, setActiveTab] = useState('overview');
   const [stats, setStats] = useState(null);
@@ -220,7 +224,7 @@ function OverviewTab({ stats, events }) {
           <div className="space-y-4">
             {events.slice(0, 5).map((event) => (
               <div
-                key={event.id}
+                key={getEventId(event)}
                 className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 transition-all hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-sm sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="flex items-center gap-3 min-w-0">
@@ -288,11 +292,12 @@ function ManageEventsTab({ events, coordinators = [], onRefresh }) {
 
   const handleSaveCoordinator = async (e) => {
     e.preventDefault();
-    if (!assigningCoordinatorEvent?.id) return;
+    const eventId = getEventId(assigningCoordinatorEvent);
+    if (!eventId) return;
     setSaving(true);
     setEditError('');
     try {
-      await updateEvent(assigningCoordinatorEvent.id, {
+      await updateEvent(eventId, {
         coordinatorId: coordinatorId || null,
       });
       handleCloseAssignCoordinator();
@@ -321,7 +326,7 @@ function ManageEventsTab({ events, coordinators = [], onRefresh }) {
         <div className="grid grid-cols-1 gap-6">
           {events.map((event) => (
             <div
-              key={event.id}
+              key={getEventId(event)}
               className="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-shadow"
             >
               <div className="flex flex-col md:flex-row">
@@ -456,7 +461,7 @@ function ManageEventsTab({ events, coordinators = [], onRefresh }) {
                   >
                     <option value="">None</option>
                     {coordinators.map((c) => (
-                      <option key={c.id} value={c.id}>
+                      <option key={c.id ?? c._id} value={c.id ?? c._id}>
                         {c.name} ({c.email})
                       </option>
                     ))}
@@ -596,7 +601,7 @@ function AttendanceTab({ events }) {
                 const attended = event.attended ?? Math.floor(registered * 0.9);
                 const rate = registered > 0 ? Math.round((attended / registered) * 100) : 0;
                 return (
-                  <tr key={event.id} className="hover:bg-gray-50">
+                  <tr key={getEventId(event)} className="hover:bg-gray-50">
                     <td className="px-6 py-4">
                       <div className="font-medium text-gray-900">{event.title}</div>
                     </td>
