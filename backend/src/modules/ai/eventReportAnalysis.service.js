@@ -1,5 +1,80 @@
-const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-1.5-flash';
+const GEMINI_API_VERSION = process.env.GEMINI_API_VERSION || 'v1beta';
+const GEMINI_API_BASE = `https://generativelanguage.googleapis.com/${GEMINI_API_VERSION}/models`;
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+
+const REFINE_REPORT_JSON_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  properties: {
+    summary: { type: 'string' },
+    totalVolunteersParticipated: { type: 'integer' },
+    activitiesConducted: { type: 'string' },
+    challengesFaced: { type: 'string' },
+    impactCreated: { type: 'string' },
+    volunteerPerformanceNotes: { type: 'string' },
+    suggestionsForFuture: { type: 'string' },
+  },
+  required: [
+    'summary',
+    'totalVolunteersParticipated',
+    'activitiesConducted',
+    'challengesFaced',
+    'impactCreated',
+    'volunteerPerformanceNotes',
+    'suggestionsForFuture',
+  ],
+};
+
+const NGO_IMPROVEMENT_JSON_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  properties: {
+    overallHealthScore: { type: 'number' },
+    executiveSummary: { type: 'string' },
+    topIssues: {
+      type: 'array',
+      items: { type: 'string' },
+    },
+    recommendations: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        properties: {
+          priority: { type: 'string', enum: ['high', 'medium', 'low'] },
+          issue: { type: 'string' },
+          recommendation: { type: 'string' },
+          owner: { type: 'string' },
+          timeline: { type: 'string' },
+        },
+        required: ['priority', 'issue', 'recommendation', 'owner', 'timeline'],
+      },
+    },
+    kpis: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        avgAttendanceRate: { type: 'number' },
+        totalEventsAnalyzed: { type: 'integer' },
+        totalVolunteersReached: { type: 'integer' },
+        avgVolunteerParticipation: { type: 'number' },
+      },
+      required: [
+        'avgAttendanceRate',
+        'totalEventsAnalyzed',
+        'totalVolunteersReached',
+        'avgVolunteerParticipation',
+      ],
+    },
+  },
+  required: [
+    'overallHealthScore',
+    'executiveSummary',
+    'topIssues',
+    'recommendations',
+    'kpis',
+  ],
+};
 
 function buildRefinePrompt({ eventData, reportDraft }) {
   return `You are an event report editor for NGO operations.
@@ -9,7 +84,8 @@ Task:
 - Preserve original meaning and facts.
 - DO NOT add any new suggestions, recommendations, numbers, or facts.
 - If a section is empty, keep it empty.
-- Output ONLY JSON.
+- Return exactly one valid JSON object.
+- Do not wrap the JSON in markdown fences.
 
 Return exact schema:
 {
@@ -36,7 +112,7 @@ function buildNgoImprovementPrompt(payload) {
 
 Analyze historical event reports and generate an improvement report.
 Use ONLY the provided data.
-Return ONLY JSON in this schema:
+Return exactly one valid JSON object in this schema:
 {
   "overallHealthScore": number,
   "executiveSummary": string,
@@ -66,17 +142,89 @@ ${JSON.stringify(reports, null, 2)}
 `;
 }
 
-function parseFirstJsonObject(text) {
-  if (!text) return null;
-  const start = text.indexOf('{');
-  const end = text.lastIndexOf('}');
-  if (start === -1 || end === -1 || end <= start) return null;
-  const raw = text.slice(start, end + 1);
+function tryParseJsonObject(raw) {
+  if (!raw || typeof raw !== 'string') return null;
   try {
     return JSON.parse(raw);
   } catch {
     return null;
   }
+}
+
+function stripMarkdownCodeFence(text) {
+  const fencedMatch = text.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+  return fencedMatch ? fencedMatch[1].trim() : text.trim();
+}
+
+function extractBalancedJsonObject(text) {
+  for (let start = 0; start < text.length; start += 1) {
+    if (text[start] !== '{') continue;
+
+    let depth = 0;
+    let inString = false;
+    let escaped = false;
+
+    for (let index = start; index < text.length; index += 1) {
+      const char = text[index];
+
+      if (escaped) {
+        escaped = false;
+        continue;
+      }
+
+      if (char === '\\') {
+        escaped = true;
+        continue;
+      }
+
+      if (char === '"') {
+        inString = !inString;
+        continue;
+      }
+
+      if (inString) continue;
+
+      if (char === '{') depth += 1;
+      if (char === '}') depth -= 1;
+
+      if (depth === 0) {
+        const candidate = text.slice(start, index + 1);
+        const parsed = tryParseJsonObject(candidate);
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          return parsed;
+        }
+        break;
+      }
+    }
+  }
+
+  return null;
+}
+
+function parseFirstJsonObject(text) {
+  if (!text || typeof text !== 'string') return null;
+
+  const directParsed = tryParseJsonObject(text.trim());
+  if (directParsed && typeof directParsed === 'object' && !Array.isArray(directParsed)) {
+    return directParsed;
+  }
+
+  const unfencedText = stripMarkdownCodeFence(text);
+  const unfencedParsed = tryParseJsonObject(unfencedText);
+  if (unfencedParsed && typeof unfencedParsed === 'object' && !Array.isArray(unfencedParsed)) {
+    return unfencedParsed;
+  }
+
+  return extractBalancedJsonObject(unfencedText);
+}
+
+function extractGeminiText(data) {
+  const parts = data?.candidates?.[0]?.content?.parts;
+  if (!Array.isArray(parts)) return '';
+  return parts
+    .map((part) => (typeof part?.text === 'string' ? part.text : ''))
+    .join('')
+    .trim();
 }
 
 function normalizeEventAnalysis(output) {
@@ -141,7 +289,7 @@ function normalizeNgoImprovement(output, fallbackStats) {
   };
 }
 
-async function callGeminiJson(prompt) {
+async function callGeminiJson(prompt, responseJsonSchema) {
   const apiKey = process.env.GOOGLE_GEMINI_API_KEY || process.env.GEMINI_API_KEY;
   if (!apiKey) {
     throw new Error('Gemini API key is missing in environment');
@@ -156,6 +304,7 @@ async function callGeminiJson(prompt) {
       generationConfig: {
         temperature: 0.2,
         responseMimeType: 'application/json',
+        responseJsonSchema,
       },
     }),
   });
@@ -166,9 +315,17 @@ async function callGeminiJson(prompt) {
   }
 
   const data = await response.json();
-  const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+  const text = extractGeminiText(data);
   const parsed = parseFirstJsonObject(text);
-  if (!parsed) throw new Error('Gemini returned invalid JSON output');
+  if (!parsed) {
+    const finishReason = data?.candidates?.[0]?.finishReason;
+    const finishMessage = data?.candidates?.[0]?.finishMessage;
+    const promptBlockReason = data?.promptFeedback?.blockReason;
+    const responsePreview = text ? text.slice(0, 400) : JSON.stringify(data).slice(0, 400);
+    throw new Error(
+      `Gemini returned invalid JSON output. finishReason=${finishReason || 'unknown'}; promptBlockReason=${promptBlockReason || 'none'}; finishMessage=${finishMessage || 'none'}; preview=${responsePreview}`
+    );
+  }
   return parsed;
 }
 
@@ -196,23 +353,23 @@ async function callLangChainJsonIfAvailable(prompt) {
   }
 }
 
-async function runJsonGeneration(prompt) {
+async function runJsonGeneration(prompt, responseJsonSchema) {
   if ((process.env.USE_LANGCHAIN || '').toLowerCase() === 'true') {
     try {
       const parsed = await callLangChainJsonIfAvailable(prompt);
       return { parsed, provider: 'langchain-gemini' };
     } catch {
-      const parsed = await callGeminiJson(prompt);
+      const parsed = await callGeminiJson(prompt, responseJsonSchema);
       return { parsed, provider: 'gemini-direct-fallback' };
     }
   }
-  const parsed = await callGeminiJson(prompt);
+  const parsed = await callGeminiJson(prompt, responseJsonSchema);
   return { parsed, provider: 'gemini-direct' };
 }
 
 export async function refineCoordinatorReportDraft(payload) {
   const prompt = buildRefinePrompt(payload);
-  const { parsed, provider } = await runJsonGeneration(prompt);
+  const { parsed, provider } = await runJsonGeneration(prompt, REFINE_REPORT_JSON_SCHEMA);
   return {
     provider,
     refined: normalizeRefinedDraft(parsed, payload.reportDraft || {}),
@@ -221,7 +378,7 @@ export async function refineCoordinatorReportDraft(payload) {
 
 export async function analyzeNgoImprovement(payload, fallbackStats = {}) {
   const prompt = buildNgoImprovementPrompt(payload);
-  const { parsed, provider } = await runJsonGeneration(prompt);
+  const { parsed, provider } = await runJsonGeneration(prompt, NGO_IMPROVEMENT_JSON_SCHEMA);
   return {
     provider,
     analysis: normalizeNgoImprovement(parsed, fallbackStats),

@@ -283,9 +283,48 @@ export const getAdminReportByEvent = async (eventId) => {
   }
 };
 
-export const generateNgoImprovementReport = async () => {
-  const { data } = await api.post('/ngo/reports/improvement-analysis');
+export const getSavedEventImprovementReport = async (eventId) => {
+  try {
+    const { data } = await api.get(`/ngo/reports/${eventId}/improvement-analysis`);
+    return data?.data ?? null;
+  } catch {
+    return null;
+  }
+};
+
+export const generateEventImprovementReport = async (eventId) => {
+  const { data } = await api.post(`/ngo/reports/${eventId}/improvement-analysis`);
   return data?.data ?? null;
+};
+
+function triggerBlobDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+export const downloadNgoEventReportPdf = async (eventId, suggestedFilename) => {
+  const { data } = await api.get(`/ngo/reports/events/${eventId}/pdf`, {
+    responseType: 'blob',
+  });
+  triggerBlobDownload(new Blob([data], { type: 'application/pdf' }), suggestedFilename || `event-report-${eventId}.pdf`);
+};
+
+export const downloadEventImprovementReportPdf = async (eventId, suggestedFilename = 'event-improvement-report.pdf') => {
+  const { data } = await api.get(`/ngo/reports/${eventId}/improvement-analysis/pdf`, {
+    responseType: 'blob',
+  });
+  triggerBlobDownload(new Blob([data], { type: 'application/pdf' }), suggestedFilename);
+};
+
+export const downloadNgoEventVolunteersCsv = async (eventId, suggestedFilename) => {
+  const { data } = await api.get(`/ngo/reports/events/${eventId}/volunteers.csv`, {
+    responseType: 'blob',
+  });
+  triggerBlobDownload(new Blob([data], { type: 'text/csv;charset=utf-8;' }), suggestedFilename || `volunteers-${eventId}.csv`);
 };
 
 
