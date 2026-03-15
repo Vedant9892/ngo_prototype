@@ -43,7 +43,7 @@ export default function CoordinatorDashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="theme-shell flex items-center justify-center">
         <Loader size="lg" />
       </div>
     );
@@ -51,7 +51,7 @@ export default function CoordinatorDashboard() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="theme-shell flex items-center justify-center">
         <div className="text-center">
           <p className="text-red-600 text-lg mb-4">{error}</p>
           <button
@@ -66,11 +66,11 @@ export default function CoordinatorDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="bg-gradient-to-r from-emerald-700 to-emerald-500 text-white py-8 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
+    <div className="theme-shell">
+      <div className="px-4 pt-8 sm:px-6 lg:px-8">
+        <div className="theme-hero max-w-7xl mx-auto">
           <h1 className="text-3xl font-bold mb-2">Coordinator Dashboard</h1>
-          <p className="text-emerald-100">Manage events assigned to you</p>
+          <p className="text-slate-600">Manage assigned events, coordinate volunteers, and switch easily between list and map views.</p>
         </div>
       </div>
 
@@ -79,16 +79,16 @@ export default function CoordinatorDashboard() {
           <h2 className="text-xl sm:text-2xl font-bold text-gray-900">Assigned Events</h2>
           <div className="flex items-center gap-3">
             {/* View toggle */}
-            <div className="flex rounded-lg overflow-hidden border border-gray-200">
+            <div className="flex overflow-hidden rounded-xl border border-emerald-100 bg-white shadow-sm">
               <button
                 onClick={() => setActiveView('list')}
-                className={`px-4 py-2 text-sm font-semibold transition-colors ${activeView === 'list' ? 'bg-emerald-700 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}
+                className={`px-4 py-2 text-sm font-semibold transition-colors ${activeView === 'list' ? 'bg-emerald-700 text-white' : 'bg-white text-gray-600 hover:bg-emerald-50'}`}
               >
                 List
               </button>
               <button
                 onClick={() => setActiveView('map')}
-                className={`px-4 py-2 text-sm font-semibold transition-colors flex items-center gap-1 ${activeView === 'map' ? 'bg-emerald-700 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}
+                className={`px-4 py-2 text-sm font-semibold transition-colors flex items-center gap-1 ${activeView === 'map' ? 'bg-emerald-700 text-white' : 'bg-white text-gray-600 hover:bg-emerald-50'}`}
               >
                 <Map className="h-4 w-4" />
                 Map
@@ -107,10 +107,7 @@ export default function CoordinatorDashboard() {
             {events.map((event) => {
               const isExpanded = expandedEventId === event.id;
               return (
-                <div
-                  key={event.id}
-                  className="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-shadow"
-                >
+                <div key={event.id} className="theme-section-card overflow-hidden transition-shadow hover:shadow-md">
                   <div className="flex flex-col md:flex-row">
                     <img
                       src={event.bannerImage || 'https://placehold.co/400x200?text=Event'}
@@ -181,7 +178,7 @@ export default function CoordinatorDashboard() {
             })}
           </div>
         ) : (
-          <div className="text-center py-12 bg-white rounded-xl text-gray-500">
+          <div className="theme-section-card text-center py-12 text-gray-500">
             <p className="text-lg">No events assigned to you yet.</p>
             <p className="mt-2 text-sm mb-4">Events will appear here when an NGO assigns you as coordinator.</p>
             <Link
@@ -213,7 +210,7 @@ function CoordinatorMapView({ events, navigate }) {
 
   if (localEvents.length === 0) {
     return (
-      <div className="text-center py-12 bg-white rounded-xl text-gray-500">
+      <div className="theme-section-card text-center py-12 text-gray-500">
         <p className="text-lg">No events to show on the map.</p>
       </div>
     );

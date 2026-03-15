@@ -55,7 +55,7 @@ export default function VolunteerDashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="theme-shell flex items-center justify-center">
         <Loader size="lg" />
       </div>
     );
@@ -63,7 +63,7 @@ export default function VolunteerDashboard() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="theme-shell flex items-center justify-center">
         <div className="text-center">
           <p className="text-red-600 text-lg mb-4">{error}</p>
           <button
@@ -85,25 +85,25 @@ export default function VolunteerDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="bg-gradient-to-r from-emerald-700 to-emerald-500 text-white py-8 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
+    <div className="theme-shell">
+      <div className="px-4 pt-8 sm:px-6 lg:px-8">
+        <div className="theme-hero max-w-7xl mx-auto">
           <h1 className="text-3xl font-bold mb-2">Volunteer Dashboard</h1>
-          <p className="text-emerald-100">Track your impact and manage your volunteering journey</p>
+          <p className="max-w-2xl text-slate-600">Track your impact, manage your volunteering journey, and keep your upcoming opportunities in one place.</p>
         </div>
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="bg-white rounded-lg shadow-sm mb-8 overflow-hidden">
+        <div className="theme-tabbar mb-8 overflow-hidden">
           <div className="flex overflow-x-auto border-b scrollbar-thin -mb-px" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
             {['dashboard', 'events', 'certificates', 'profile'].map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`flex-shrink-0 px-4 sm:px-6 py-4 font-semibold transition-colors capitalize whitespace-nowrap ${
+                className={`theme-tab ${
                   activeTab === tab
-                    ? 'text-emerald-700 border-b-2 border-emerald-700'
-                    : 'text-gray-600 hover:text-gray-900'
+                    ? 'theme-tab-active'
+                    : ''
                 }`}
               >
                 {tab === 'events' ? 'My Events' : tab}
@@ -143,7 +143,7 @@ function DashboardTab({ stats, registeredEvents }) {
   return (
     <div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-6 sm:mb-8">
-        <div className="bg-white rounded-xl shadow-md p-4 sm:p-6 border-l-4 border-emerald-600">
+        <div className="theme-stat-card">
           <div className="flex items-center justify-between mb-2">
             <span className="text-gray-600">Total Events</span>
             <Calendar className="h-6 w-6 text-emerald-600" />
@@ -151,7 +151,7 @@ function DashboardTab({ stats, registeredEvents }) {
           <div className="text-3xl font-bold text-gray-900">{stats.totalEvents}</div>
           <div className="text-sm text-gray-500 mt-1">Joined events</div>
         </div>
-        <div className="bg-white rounded-xl shadow-md p-4 sm:p-6 border-l-4 border-emerald-500">
+        <div className="theme-stat-card">
           <div className="flex items-center justify-between mb-2">
             <span className="text-gray-600">Hours Volunteered</span>
             <Clock className="h-6 w-6 text-emerald-600" />
@@ -159,7 +159,7 @@ function DashboardTab({ stats, registeredEvents }) {
           <div className="text-3xl font-bold text-gray-900">{stats.totalHours}</div>
           <div className="text-sm text-gray-500 mt-1">Total hours</div>
         </div>
-        <div className="bg-white rounded-xl shadow-md p-4 sm:p-6 border-l-4 border-purple-500">
+        <div className="theme-stat-card">
           <div className="flex items-center justify-between mb-2">
             <span className="text-gray-600">Upcoming</span>
             <TrendingUp className="h-6 w-6 text-purple-500" />
@@ -167,7 +167,7 @@ function DashboardTab({ stats, registeredEvents }) {
           <div className="text-3xl font-bold text-gray-900">{stats.upcoming}</div>
           <div className="text-sm text-gray-500 mt-1">Scheduled events</div>
         </div>
-        <div className="bg-white rounded-xl shadow-md p-4 sm:p-6 border-l-4 border-orange-500">
+        <div className="theme-stat-card">
           <div className="flex items-center justify-between mb-2">
             <span className="text-gray-600">Completed</span>
             <Award className="h-6 w-6 text-orange-500" />
@@ -177,7 +177,7 @@ function DashboardTab({ stats, registeredEvents }) {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl shadow-md p-4 sm:p-8 mb-8">
+      <div className="theme-section-card p-4 sm:p-8 mb-8">
         <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-6">Upcoming Events</h2>
         {registeredEvents.length > 0 ? (
           <div className="space-y-4">
@@ -185,7 +185,7 @@ function DashboardTab({ stats, registeredEvents }) {
               <Link
                 key={event.id}
                 to={`/events/${event.id ?? event._id}`}
-                className="flex items-center p-3 sm:p-4 border border-gray-200 rounded-lg hover:border-emerald-600 hover:shadow-md transition-all gap-3 sm:gap-4"
+                className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 transition-all hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-md sm:gap-4 sm:p-4"
               >
                 <img
                   src={event.bannerImage || 'https://placehold.co/80x80?text=Event'}
@@ -349,7 +349,7 @@ function EventsTab({ registeredEvents, completedEvents, onRefresh }) {
               );
             })
           ) : (
-            <div className="col-span-2 text-center py-12 bg-white rounded-xl text-gray-500">
+            <div className="col-span-2 theme-section-card text-center py-12 text-gray-500">
               No registered events yet. <Link to="/events" className="text-emerald-700 hover:underline">Browse events</Link>
             </div>
           ))}
@@ -357,7 +357,7 @@ function EventsTab({ registeredEvents, completedEvents, onRefresh }) {
         {eventTab === 'completed' &&
           (completedEvents.length > 0 ? (
             completedEvents.map((event) => (
-              <div key={event.id} className="bg-white rounded-xl shadow-md overflow-hidden">
+              <div key={event.id} className="theme-section-card overflow-hidden">
                 <img
                   src={event.bannerImage || 'https://placehold.co/600x240?text=Event'}
                   alt={event.title}
@@ -388,7 +388,7 @@ function EventsTab({ registeredEvents, completedEvents, onRefresh }) {
               </div>
             ))
           ) : (
-            <div className="col-span-2 text-center py-12 bg-white rounded-xl text-gray-500">
+            <div className="col-span-2 theme-section-card text-center py-12 text-gray-500">
               No completed events yet.
             </div>
           ))}
@@ -443,10 +443,7 @@ function CertificatesTab({ certificates }) {
       {certificates.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {certificates.map((cert) => (
-            <div
-              key={cert.id}
-              className="bg-white rounded-xl shadow-md p-6 border-t-4 border-emerald-700"
-            >
+            <div key={cert.id} className="theme-section-card p-6">
               <div className="flex items-center justify-between mb-4">
                 <Award className="h-12 w-12 text-emerald-700" />
                 <span className="text-sm text-gray-500">{cert.hours ?? 0} hours</span>
@@ -484,7 +481,7 @@ function CertificatesTab({ certificates }) {
           ))}
         </div>
       ) : (
-        <div className="text-center py-12 bg-white rounded-xl text-gray-500">
+        <div className="theme-section-card text-center py-12 text-gray-500">
           <p className="text-lg">No certificates yet. Complete events to earn certificates.</p>
         </div>
       )}
@@ -573,7 +570,7 @@ function ProfileTab() {
   if (loading) {
     return (
       <div className="max-w-2xl">
-        <div className="bg-white rounded-xl shadow-md p-8 flex justify-center">
+        <div className="theme-section-card p-8 flex justify-center">
           <Loader size="md" />
         </div>
       </div>
@@ -590,7 +587,7 @@ function ProfileTab() {
           View Full Profile
         </Link>
       </div>
-      <div className="bg-white rounded-xl shadow-md p-4 sm:p-8">
+      <div className="theme-section-card p-4 sm:p-8">
         <h2 className="text-2xl font-bold text-gray-900 mb-6">Profile Settings</h2>
 
         <div className="space-y-6">
@@ -637,7 +634,7 @@ function ProfileTab() {
               type="text"
               value={profile?.name ?? ''}
               readOnly
-              className="w-full px-4 py-2 border border-gray-200 rounded-lg bg-gray-50 text-gray-600"
+            className="theme-input bg-slate-50 text-gray-600"
             />
           </div>
           <div>
@@ -646,7 +643,7 @@ function ProfileTab() {
               type="email"
               value={profile?.email ?? ''}
               readOnly
-              className="w-full px-4 py-2 border border-gray-200 rounded-lg bg-gray-50 text-gray-600"
+            className="theme-input bg-slate-50 text-gray-600"
             />
           </div>
           <div>
@@ -656,7 +653,7 @@ function ProfileTab() {
               placeholder="e.g., Teaching, Communication, Leadership"
               value={skillsInput}
               onChange={(e) => setSkillsInput(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+              className="theme-input"
             />
             <p className="text-xs text-gray-500 mt-1">Separate skills with commas</p>
           </div>
@@ -665,7 +662,7 @@ function ProfileTab() {
             <select
               value={experienceLevel}
               onChange={(e) => setExperienceLevel(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+              className="theme-input"
             >
               <option value="">Select level</option>
               <option value="Beginner">Beginner</option>
@@ -687,7 +684,7 @@ function ProfileTab() {
           <button
             onClick={handleSave}
             disabled={saving}
-            className="w-full bg-gradient-to-r from-emerald-700 to-emerald-500 text-white font-semibold py-3 rounded-lg hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            className="theme-button-primary w-full disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {saving ? 'Saving...' : 'Save Changes'}
           </button>

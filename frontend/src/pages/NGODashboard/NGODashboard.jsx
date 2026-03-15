@@ -62,7 +62,7 @@ export default function NGODashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="theme-shell flex items-center justify-center">
         <Loader size="lg" />
       </div>
     );
@@ -70,7 +70,7 @@ export default function NGODashboard() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="theme-shell flex items-center justify-center">
         <div className="text-center">
           <p className="text-red-600 text-lg mb-4">{error}</p>
           <button
@@ -92,16 +92,16 @@ export default function NGODashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="bg-gradient-to-r from-emerald-700 to-emerald-500 text-white py-8 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center">
+    <div className="theme-shell">
+      <div className="px-4 pt-8 sm:px-6 lg:px-8">
+        <div className="theme-hero max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center">
           <div>
             <h1 className="text-3xl font-bold mb-2">NGO Dashboard</h1>
-            <p className="text-emerald-100">Manage your events and track volunteer engagement</p>
+            <p className="text-slate-600">Manage your events, coordinators, registrations, and impact reporting from one workspace.</p>
           </div>
           <Link
             to="/create-event"
-            className="mt-4 sm:mt-0 inline-flex items-center px-6 py-3 bg-white text-emerald-700 font-semibold rounded-lg hover:shadow-lg transition-all"
+            className="theme-button-primary mt-4 sm:mt-0"
           >
             <Plus className="h-5 w-5 mr-2" />
             Create Event
@@ -110,17 +110,13 @@ export default function NGODashboard() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="bg-white rounded-lg shadow-sm mb-8 overflow-hidden">
+        <div className="theme-tabbar mb-8 overflow-hidden">
           <div className="flex overflow-x-auto border-b -mb-px" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
             {['overview', 'events', 'map', 'registrations', 'coordinators', 'attendance', 'reports'].map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`flex-shrink-0 px-4 sm:px-6 py-4 font-semibold transition-colors capitalize whitespace-nowrap ${
-                  activeTab === tab
-                    ? 'text-emerald-700 border-b-2 border-emerald-700'
-                    : 'text-gray-600 hover:text-gray-900'
-                }`}
+                className={`theme-tab ${activeTab === tab ? 'theme-tab-active' : ''}`}
               >
                 {tab === 'events' ? 'Events' : tab === 'coordinators' ? 'Coordinators' : tab === 'map' ? '🗺 Event Map' : tab}
               </button>
@@ -154,28 +150,28 @@ function OverviewTab({ stats, events }) {
   return (
     <div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-6 sm:mb-8">
-        <div className="bg-white rounded-xl shadow-md p-4 sm:p-6 border-l-4 border-emerald-600">
+        <div className="theme-stat-card">
           <div className="flex items-center justify-between mb-2">
             <span className="text-gray-600">Total Volunteers</span>
             <Users className="h-6 w-6 text-emerald-600" />
           </div>
           <div className="text-3xl font-bold text-gray-900">{stats.totalVolunteers}</div>
           </div>
-        <div className="bg-white rounded-xl shadow-md p-4 sm:p-6 border-l-4 border-emerald-500">
+        <div className="theme-stat-card">
           <div className="flex items-center justify-between mb-2">
             <span className="text-gray-600">Active Events</span>
             <Calendar className="h-6 w-6 text-emerald-600" />
           </div>
           <div className="text-3xl font-bold text-gray-900">{stats.activeEvents}</div>
           </div>
-        <div className="bg-white rounded-xl shadow-md p-4 sm:p-6 border-l-4 border-purple-500">
+        <div className="theme-stat-card">
           <div className="flex items-center justify-between mb-2">
             <span className="text-gray-600">Attendance Rate</span>
             <TrendingUp className="h-6 w-6 text-purple-500" />
           </div>
           <div className="text-3xl font-bold text-gray-900">{stats.attendanceRate}%</div>
           </div>
-        <div className="bg-white rounded-xl shadow-md p-4 sm:p-6 border-l-4 border-orange-500">
+        <div className="theme-stat-card">
           <div className="flex items-center justify-between mb-2">
             <span className="text-gray-600">Volunteer Hours</span>
             <Clock className="h-6 w-6 text-orange-500" />
@@ -185,14 +181,14 @@ function OverviewTab({ stats, events }) {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl shadow-md p-4 sm:p-8">
+      <div className="theme-section-card p-4 sm:p-8">
         <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-6">Recent Events</h2>
         {events.length > 0 ? (
           <div className="space-y-4">
             {events.slice(0, 5).map((event) => (
               <div
                 key={event.id}
-                className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-4 border border-gray-200 rounded-lg hover:border-emerald-600 transition-colors"
+                className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 transition-all hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-sm sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <img
@@ -388,7 +384,7 @@ function ManageEventsTab({ events, coordinators = [], onRefresh }) {
           ))}
         </div>
       ) : (
-        <div className="text-center py-12 bg-white rounded-xl text-gray-500">
+        <div className="theme-section-card text-center py-12 text-gray-500">
           <p className="text-lg">No events yet. Create your first event to get started.</p>
           <Link to="/create-event" className="mt-4 inline-block text-emerald-700 font-semibold hover:underline">
             Create Event

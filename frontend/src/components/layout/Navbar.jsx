@@ -14,109 +14,105 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
 
   const role = user?.role;
-  const dashboardPath = role ? getDashboardPath(role) : "/login";
+  const dashboardPath = role ? getDashboardPath(role) : '/login';
 
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 40);
     };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   const navLinkClass = (path) =>
-    `relative text-sm font-semibold transition-all duration-300
-     ${location.pathname === path
-      ? "text-emerald-800"
-      : "text-slate-700 hover:text-emerald-700"
+    `relative rounded-full px-3 py-2 text-sm font-semibold transition-all duration-300 ${
+      location.pathname === path
+        ? 'bg-emerald-50 text-emerald-800 shadow-sm'
+        : 'text-slate-700 hover:bg-white/80 hover:text-emerald-700'
     }`;
 
   return (
     <nav
-      className={`fixed w-full z-[1001] transition-all duration-300 ${scrolled
-          ? "theme-glass-nav shadow-md py-3"
-          : "theme-glass-nav py-4"
-        }`}
+      className={`fixed w-full z-[1001] transition-all duration-300 ${
+        scrolled
+          ? 'theme-glass-nav py-3 shadow-[0_10px_30px_rgba(15,118,110,0.12)]'
+          : 'theme-glass-nav py-4'
+      }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center">
-
-        {/* LOGO */}
+      <div className="max-w-7xl mx-auto flex items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link to="/" className="flex items-center gap-3 group">
-          <div className="bg-gradient-to-r from-emerald-700 to-teal-600 p-2 rounded-xl shadow-md group-hover:scale-110 transition">
+          <div className="rounded-2xl bg-gradient-to-r from-emerald-800 to-teal-600 p-2.5 shadow-[0_12px_24px_rgba(6,95,70,0.2)] transition group-hover:scale-105">
             <Heart className="h-5 w-5 text-white" fill="white" />
           </div>
-          <span className="text-xl font-bold text-gray-800 group-hover:text-emerald-700 transition">
-            SevaSetu
-          </span>
+          <div>
+            <div className="text-xl font-extrabold tracking-tight text-slate-900 transition group-hover:text-emerald-700">
+              SevaSetu
+            </div>
+            <div className="hidden text-[11px] uppercase tracking-[0.24em] text-slate-500 sm:block">
+              Volunteer Platform
+            </div>
+          </div>
         </Link>
 
-        {/* DESKTOP MENU */}
-        <div className="hidden md:flex items-center gap-10">
-          <Link to="/" className={navLinkClass("/")}>
+        <div className="hidden items-center gap-3 rounded-full border border-emerald-100 bg-white/80 px-3 py-2 shadow-sm backdrop-blur-sm md:flex">
+          <Link to="/" className={navLinkClass('/')}>
             Home
           </Link>
-
-          <Link to="/events" className={navLinkClass("/events")}>
+          <Link to="/events" className={navLinkClass('/events')}>
             Explore Events
           </Link>
-
-          <Link to="/events/map" className={navLinkClass("/events/map")}>
-            🗺 Event Map
+          <Link to="/events/map" className={navLinkClass('/events/map')}>
+            Event Map
           </Link>
-
-          <Link to="/stories" className={navLinkClass("/stories")}>
+          <Link to="/stories" className={navLinkClass('/stories')}>
             Impact Stories
           </Link>
-
-          <Link to="/about" className={navLinkClass("/about")}>
+          <Link to="/about" className={navLinkClass('/about')}>
             About
           </Link>
-
           {token && (
             <Link to={dashboardPath} className={navLinkClass(dashboardPath)}>
               Dashboard
             </Link>
           )}
-
-          {token && role === "ngo" && (
-            <Link
-              to="/create-event"
-              className="px-4 py-2 bg-emerald-700 text-white rounded-lg text-sm font-medium hover:bg-emerald-800 transition"
-            >
-              Create Event
-            </Link>
-          )}
         </div>
 
-        {/* RIGHT SIDE */}
-        <div className="hidden md:flex items-center gap-4">
+        <div className="hidden items-center gap-3 md:flex">
+          {token && role === 'ngo' && (
+            <Link to="/create-event" className="theme-button-primary px-4 py-2.5 text-sm">
+              Host Event
+            </Link>
+          )}
 
           {token ? (
             <>
-              {/* Notifications */}
               <NotificationDropdown />
 
-              {/* PROFILE */}
               <div className="relative">
                 <button
-                  onClick={() => setProfileOpen(!profileOpen)}
-                  className="flex items-center gap-2 px-3 py-2 bg-white/90 border border-emerald-100 shadow-sm rounded-xl hover:shadow-md transition"
+                  onClick={() => setProfileOpen((prev) => !prev)}
+                  className="flex items-center gap-2 rounded-full border border-emerald-100 bg-white/90 px-3 py-2 shadow-sm transition hover:shadow-md"
                 >
-                  <div className="w-8 h-8 rounded-full bg-gradient-to-r from-emerald-600 to-emerald-500 text-white flex items-center justify-center font-semibold">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-r from-emerald-700 to-teal-600 font-semibold text-white shadow-sm">
                     {user?.name?.charAt(0)}
                   </div>
-                  <ChevronDown size={16} />
+                  <div className="pr-1 text-left">
+                    <div className="max-w-28 truncate text-sm font-semibold text-slate-800">{user?.name}</div>
+                    <div className="text-[11px] uppercase tracking-[0.18em] text-slate-500">{role || 'user'}</div>
+                  </div>
+                  <ChevronDown size={16} className="text-slate-500" />
                 </button>
 
                 {profileOpen && (
-                  <div className="absolute right-0 mt-3 w-52 bg-white rounded-xl shadow-xl border border-emerald-100 p-4 space-y-3">
-                    <div className="text-sm font-semibold text-gray-700">
-                      {user?.name}
+                  <div className="absolute right-0 mt-3 w-56 space-y-3 rounded-2xl border border-emerald-100 bg-white p-4 shadow-xl">
+                    <div className="border-b border-slate-100 pb-3">
+                      <div className="text-sm font-semibold text-slate-800">{user?.name}</div>
+                      <div className="mt-1 text-xs uppercase tracking-[0.18em] text-slate-500">{role}</div>
                     </div>
 
                     <Link
                       to={dashboardPath}
-                      className="block text-sm hover:text-emerald-700"
+                      className="block rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-700"
                       onClick={() => setProfileOpen(false)}
                     >
                       Dashboard
@@ -127,7 +123,7 @@ export default function Navbar() {
                         logout();
                         setProfileOpen(false);
                       }}
-                      className="flex items-center gap-2 text-sm text-red-500 hover:text-red-600"
+                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50"
                     >
                       <LogOut size={16} /> Logout
                     </button>
@@ -139,15 +135,11 @@ export default function Navbar() {
             <>
               <Link
                 to="/login"
-                className="text-sm font-medium text-gray-700 hover:text-emerald-700 transition"
+                className="rounded-full px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-white/80 hover:text-emerald-700"
               >
                 Sign In
               </Link>
-
-              <Link
-                to="/register"
-                className="px-6 py-2 bg-gradient-to-r from-emerald-700 to-teal-600 text-white rounded-xl font-semibold shadow-lg hover:scale-105 transition"
-              >
+              <Link to="/register" className="theme-button-primary text-sm">
                 Get Started
               </Link>
             </>
@@ -155,7 +147,7 @@ export default function Navbar() {
         </div>
 
         <button
-          className="md:hidden text-gray-700 p-2 -mr-2"
+          className="rounded-xl p-2 text-gray-700 hover:bg-white/80 md:hidden"
           onClick={() => setIsOpen(!isOpen)}
           aria-label="Toggle menu"
         >
@@ -163,36 +155,35 @@ export default function Navbar() {
         </button>
       </div>
 
-      {/* MOBILE MENU */}
       {isOpen && (
-        <div className="md:hidden bg-white/98 backdrop-blur-md border-t border-emerald-100 shadow-lg max-h-[calc(100vh-4rem)] overflow-y-auto">
-          <div className="px-4 py-4 space-y-1">
-            <Link to="/" className="block py-3 text-slate-700 hover:text-emerald-700 font-medium" onClick={() => setIsOpen(false)}>Home</Link>
-            <Link to="/events" className="block py-3 text-slate-700 hover:text-emerald-700 font-medium" onClick={() => setIsOpen(false)}>Explore Events</Link>
-            <Link to="/events/map" className="block py-3 text-slate-700 hover:text-emerald-700 font-medium" onClick={() => setIsOpen(false)}>🗺 Event Map</Link>
-            <Link to="/stories" className="block py-3 text-slate-700 hover:text-emerald-700 font-medium" onClick={() => setIsOpen(false)}>Impact Stories</Link>
-            <Link to="/about" className="block py-3 text-slate-700 hover:text-emerald-700 font-medium" onClick={() => setIsOpen(false)}>About</Link>
+        <div className="max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-emerald-100 bg-white/98 shadow-lg backdrop-blur-md md:hidden">
+          <div className="space-y-1 px-4 py-4">
+            <Link to="/" className="block rounded-xl px-4 py-3 font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-700" onClick={() => setIsOpen(false)}>Home</Link>
+            <Link to="/events" className="block rounded-xl px-4 py-3 font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-700" onClick={() => setIsOpen(false)}>Explore Events</Link>
+            <Link to="/events/map" className="block rounded-xl px-4 py-3 font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-700" onClick={() => setIsOpen(false)}>Event Map</Link>
+            <Link to="/stories" className="block rounded-xl px-4 py-3 font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-700" onClick={() => setIsOpen(false)}>Impact Stories</Link>
+            <Link to="/about" className="block rounded-xl px-4 py-3 font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-700" onClick={() => setIsOpen(false)}>About</Link>
 
             {token && (
               <>
-                <Link to={dashboardPath} className="block py-3 text-slate-700 hover:text-emerald-700 font-medium" onClick={() => setIsOpen(false)}>
+                <Link to={dashboardPath} className="block rounded-xl px-4 py-3 font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-700" onClick={() => setIsOpen(false)}>
                   Dashboard
                 </Link>
                 {role === 'ngo' && (
-                  <Link to="/create-event" className="block py-3 px-4 bg-emerald-700 text-white rounded-lg font-semibold text-center" onClick={() => setIsOpen(false)}>
-                    Create Event
+                  <Link to="/create-event" className="block rounded-xl bg-gradient-to-r from-emerald-800 to-teal-600 px-4 py-3 text-center font-semibold text-white shadow-sm" onClick={() => setIsOpen(false)}>
+                    Host Event
                   </Link>
                 )}
-                <div className="py-3 border-t border-gray-100">
+                <div className="border-t border-gray-100 py-3">
                   <NotificationDropdown mobile />
                 </div>
-                <div className="text-sm font-semibold text-gray-700 py-2">{user?.name}</div>
+                <div className="px-4 py-2 text-sm font-semibold text-gray-700">{user?.name}</div>
                 <button
                   onClick={() => {
                     logout();
                     setIsOpen(false);
                   }}
-                  className="flex items-center gap-2 w-full py-3 text-red-600 hover:bg-red-50 rounded-lg px-4"
+                  className="flex w-full items-center gap-2 rounded-xl px-4 py-3 text-red-600 hover:bg-red-50"
                 >
                   <LogOut size={18} /> Logout
                 </button>
@@ -200,11 +191,11 @@ export default function Navbar() {
             )}
 
             {!token && (
-              <div className="pt-4 border-t space-y-2">
-                <Link to="/login" className="block py-3 text-center border border-gray-300 rounded-lg font-medium" onClick={() => setIsOpen(false)}>
+              <div className="space-y-2 border-t pt-4">
+                <Link to="/login" className="block rounded-xl border border-gray-300 py-3 text-center font-medium" onClick={() => setIsOpen(false)}>
                   Sign In
                 </Link>
-                <Link to="/register" className="block py-3 text-center bg-gradient-to-r from-emerald-700 to-teal-600 text-white rounded-lg font-semibold" onClick={() => setIsOpen(false)}>
+                <Link to="/register" className="block rounded-xl bg-gradient-to-r from-emerald-800 to-teal-600 py-3 text-center font-semibold text-white shadow-sm" onClick={() => setIsOpen(false)}>
                   Get Started
                 </Link>
               </div>

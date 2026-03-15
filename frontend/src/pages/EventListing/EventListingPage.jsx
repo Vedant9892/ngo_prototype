@@ -4,26 +4,82 @@ import { Search, MapPin, Calendar, Users, TrendingUp, ChevronDown } from 'lucide
 import { getEvents } from '../../services/eventService';
 import Loader from '../../components/ui/Loader';
 
-function EventCard({ event }) {
+const CATEGORY_FILTERS = [
+  { id: 'all', label: 'All Events' },
+  { id: 'upcoming', label: 'Upcoming' },
+  { id: 'trending', label: 'Trending' },
+  { id: 'past', label: 'Past Events' },
+];
+
+function getStartOfToday() {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return today;
+}
+
+function getEventMeta(event) {
+  const eventDate = event?.date ? new Date(event.date) : null;
+  const startOfToday = getStartOfToday();
+  const isPastEvent = event?.isPastEvent ?? (eventDate ? eventDate < startOfToday : false);
+  const isUpcomingEvent = event?.isUpcomingEvent ?? (eventDate ? eventDate >= startOfToday : false);
+
+  return {
+    isPastEvent,
+    isUpcomingEvent,
+    registrationCount: event?.registrationCount ?? event?.volunteersRegistered ?? 0,
+  };
+}
+
+function EventCard({ event, activeCategory }) {
   const volunteersRequired = event.volunteersRequired ?? 0;
   const volunteersRegistered = event.volunteersRegistered ?? 0;
   const spotsLeft = Math.max(0, volunteersRequired - volunteersRegistered);
   const isAlmostFull = spotsLeft <= 10 && spotsLeft > 0;
   const skills = event.skills ?? [];
-  const trending = event.trending ?? false;
+  const { isPastEvent, isUpcomingEvent, registrationCount } = getEventMeta(event);
+
+  const badges = [];
+  if (activeCategory === 'trending') {
+    badges.push({
+      key: 'trending',
+      label: 'Trending',
+      className: 'bg-orange-500 text-white',
+      icon: <TrendingUp className="h-4 w-4" />,
+    });
+  }
+  if (activeCategory === 'past' || isPastEvent) {
+    badges.push({
+      key: 'past',
+      label: 'Past Event',
+      className: 'bg-slate-800/90 text-white',
+    });
+  } else if (activeCategory === 'upcoming' || isUpcomingEvent) {
+    badges.push({
+      key: 'upcoming',
+      label: 'Upcoming',
+      className: 'bg-emerald-600 text-white',
+    });
+  }
 
   return (
-    <div className="bg-white rounded-xl shadow-md hover:shadow-xl transition-all transform hover:-translate-y-1 overflow-hidden">
+    <div className="h-full bg-white rounded-xl shadow-md hover:shadow-xl transition-all transform hover:-translate-y-1 overflow-hidden flex flex-col">
       <div className="relative h-48 overflow-hidden">
         <img
           src={event.bannerImage || 'https://placehold.co/600x400?text=Event'}
           alt={event.title}
           className="w-full h-full object-cover"
         />
-        {trending && (
-          <div className="absolute top-3 right-3 bg-orange-500 text-white px-3 py-1 rounded-full text-sm font-semibold flex items-center">
-            <TrendingUp className="h-4 w-4 mr-1" />
-            Trending
+        {badges.length > 0 && (
+          <div className="absolute top-3 right-3 flex flex-wrap justify-end gap-2 max-w-[75%]">
+            {badges.map((badge) => (
+              <div
+                key={badge.key}
+                className={`${badge.className} px-3 py-1 rounded-full text-sm font-semibold flex items-center gap-1`}
+              >
+                {badge.icon ?? null}
+                <span>{badge.label}</span>
+              </div>
+            ))}
           </div>
         )}
         <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-sm font-semibold">
@@ -31,7 +87,7 @@ function EventCard({ event }) {
         </div>
       </div>
 
-      <div className="p-4 sm:p-6">
+      <div className="p-4 sm:p-6 flex flex-1 flex-col">
         <div className="text-sm text-emerald-700 font-semibold mb-2">{event.ngoName || 'NGO'}</div>
         <h3 className="text-xl font-bold text-gray-900 mb-2 line-clamp-2">{event.title}</h3>
         <p className="text-gray-600 text-sm mb-4 line-clamp-2">{event.description || ''}</p>
@@ -49,8 +105,10 @@ function EventCard({ event }) {
           </div>
           <div className="flex items-center text-sm text-gray-600">
             <Users className="h-4 w-4 mr-2 text-gray-400" />
-            {spotsLeft} {spotsLeft === 1 ? 'spot' : 'spots'} left
-            {isAlmostFull && <span className="ml-2 text-orange-600 font-semibold">Almost Full!</span>}
+            {isPastEvent
+              ? `${registrationCount} volunteer${registrationCount === 1 ? '' : 's'} joined`
+              : `${spotsLeft} ${spotsLeft === 1 ? 'spot' : 'spots'} left`}
+            {!isPastEvent && isAlmostFull && <span className="ml-2 text-orange-600 font-semibold">Almost Full!</span>}
           </div>
         </div>
 
@@ -74,7 +132,7 @@ function EventCard({ event }) {
 
         <Link
           to={`/events/${event.id ?? event._id}`}
-          className="block w-full text-center px-4 py-2 bg-gradient-to-r from-emerald-700 to-emerald-500 text-white font-semibold rounded-lg hover:shadow-lg transition-all"
+          className="block w-full text-center px-4 py-2 bg-gradient-to-r from-emerald-700 to-emerald-500 text-white font-semibold rounded-lg hover:shadow-lg transition-all mt-auto"
         >
           View Details
         </Link>
@@ -87,6 +145,7 @@ export default function EventListingPage() {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [activeCategory, setActiveCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [locationFilter, setLocationFilter] = useState('all');
   const [modeFilter, setModeFilter] = useState('all');
@@ -96,7 +155,9 @@ export default function EventListingPage() {
     let cancelled = false;
     setLoading(true);
     setError(null);
-    getEvents()
+    const params = activeCategory === 'all' ? {} : { filter: activeCategory };
+
+    getEvents(params)
       .then((data) => {
         if (!cancelled) {
           const list = Array.isArray(data) ? data : (data?.events ?? []);
@@ -113,14 +174,16 @@ export default function EventListingPage() {
         if (!cancelled) setLoading(false);
       });
     return () => { cancelled = true; };
-  }, []);
+  }, [activeCategory]);
 
   const filteredEvents = events.filter((event) => {
     const matchesSearch =
       !searchQuery ||
       (event.title && event.title.toLowerCase().includes(searchQuery.toLowerCase())) ||
       (event.description && event.description.toLowerCase().includes(searchQuery.toLowerCase()));
-    const matchesLocation = locationFilter === 'all' || (event.location && event.location.includes(locationFilter));
+    const matchesLocation =
+      locationFilter === 'all' ||
+      (event.location && event.location.toLowerCase().includes(locationFilter.toLowerCase()));
     const matchesMode = modeFilter === 'all' || event.mode === modeFilter;
     const matchesSkill =
       skillFilter === 'all' ||
@@ -128,8 +191,6 @@ export default function EventListingPage() {
 
     return matchesSearch && matchesLocation && matchesMode && matchesSkill;
   });
-
-  const trendingEvents = events.filter((event) => event.trending);
 
   if (loading) {
     return (
@@ -164,6 +225,26 @@ export default function EventListingPage() {
         </div>
 
         <div className="bg-white rounded-xl shadow-sm p-4 sm:p-6 mb-6 sm:mb-8">
+          <div className="flex flex-wrap gap-3 mb-4 sm:mb-6">
+            {CATEGORY_FILTERS.map((filter) => {
+              const isActive = activeCategory === filter.id;
+              return (
+                <button
+                  key={filter.id}
+                  type="button"
+                  onClick={() => setActiveCategory(filter.id)}
+                  className={`px-4 py-2 rounded-full text-sm font-semibold transition-all ${
+                    isActive
+                      ? 'bg-emerald-700 text-white shadow-md'
+                      : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                  }`}
+                >
+                  {filter.label}
+                </button>
+              );
+            })}
+          </div>
+
           <div className="flex flex-col lg:flex-row gap-4">
             <div className="flex-1 relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
@@ -224,22 +305,10 @@ export default function EventListingPage() {
           </div>
         </div>
 
-        {trendingEvents.length > 0 && (
-          <div className="mb-12">
-            <div className="flex items-center mb-6">
-              <TrendingUp className="h-6 w-6 text-orange-500 mr-2" />
-              <h2 className="text-2xl font-bold text-gray-900">Trending Opportunities</h2>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {trendingEvents.map((event) => (
-                <EventCard key={event.id ?? event._id} event={event} />
-              ))}
-            </div>
-          </div>
-        )}
-
         <div className="mb-6">
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">All Events</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">
+            {CATEGORY_FILTERS.find((filter) => filter.id === activeCategory)?.label || 'All Events'}
+          </h2>
           <p className="text-gray-600">
             {filteredEvents.length} {filteredEvents.length === 1 ? 'opportunity' : 'opportunities'} found
           </p>
@@ -248,7 +317,7 @@ export default function EventListingPage() {
         {filteredEvents.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredEvents.map((event) => (
-            <EventCard key={event.id ?? event._id} event={event} />
+            <EventCard key={event.id ?? event._id} event={event} activeCategory={activeCategory} />
             ))}
           </div>
         ) : (
