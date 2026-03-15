@@ -471,6 +471,23 @@ function getStartOfToday() {
   return today;
 }
 
+function getEventDateStatus(dateValue, startOfToday = getStartOfToday()) {
+  const eventDate = toDateSafe(dateValue);
+  if (!eventDate) {
+    return {
+      eventDate: null,
+      isPastEvent: false,
+      isUpcomingEvent: false,
+    };
+  }
+
+  return {
+    eventDate,
+    isPastEvent: eventDate < startOfToday,
+    isUpcomingEvent: eventDate >= startOfToday,
+  };
+}
+
 function buildEventFilters(query) {
   const filter = {};
   const mode = query?.mode;
@@ -516,26 +533,44 @@ export const getEvents = asyncHandler(async (req, res) => {
       status: { $in: ['pending', 'approved', 'role_offered', 'confirmed', 'attended'] },
     });
     const formatted = formatEvent({ ...ev, volunteersRegistered: count });
-    const eventDate = formatted?.date ? new Date(formatted.date) : null;
-    const isPastEvent = eventDate ? eventDate < startOfToday : false;
     result.push({
       ...formatted,
       volunteersRegistered: count,
       registrationCount: count,
-      isPastEvent,
-      isUpcomingEvent: eventDate ? eventDate >= startOfToday : false,
+      ...getEventDateStatus(formatted?.date, startOfToday),
     });
   }
 
-  const finalResult = categoryFilter === 'trending'
-    ? [...result].sort((a, b) => {
+  const trendingIds = new Set(
+    [...result]
+      .filter((event) => !event.isPastEvent && (event.registrationCount ?? 0) > 0)
+      .sort((a, b) => {
         const countDiff = (b.registrationCount ?? 0) - (a.registrationCount ?? 0);
         if (countDiff !== 0) return countDiff;
         const aDate = a.date ? new Date(a.date).getTime() : Number.MAX_SAFE_INTEGER;
         const bDate = b.date ? new Date(b.date).getTime() : Number.MAX_SAFE_INTEGER;
         return aDate - bDate;
       })
-    : result;
+      .slice(0, 3)
+      .map((event) => String(event.id ?? event._id))
+  );
+
+  const categorizedEvents = result.map((event) => ({
+    ...event,
+    trending: trendingIds.has(String(event.id ?? event._id)) || Boolean(event.trending),
+  }));
+
+  const finalResult = categoryFilter === 'trending'
+    ? [...categorizedEvents]
+        .filter((event) => !event.isPastEvent)
+        .sort((a, b) => {
+        const countDiff = (b.registrationCount ?? 0) - (a.registrationCount ?? 0);
+        if (countDiff !== 0) return countDiff;
+        const aDate = a.date ? new Date(a.date).getTime() : Number.MAX_SAFE_INTEGER;
+        const bDate = b.date ? new Date(b.date).getTime() : Number.MAX_SAFE_INTEGER;
+        return aDate - bDate;
+      })
+    : categorizedEvents;
 
   res.json({
     success: true,
@@ -605,7 +640,12 @@ export const getEventById = asyncHandler(async (req, res) => {
   }
 
   const formatted = formatEvent(event, registrations);
-  const data = { ...formatted, volunteersRegistered: registrations };
+  const data = {
+    ...formatted,
+    volunteersRegistered: registrations,
+    registrationCount: registrations,
+    ...getEventDateStatus(formatted?.date),
+  };
   if (myRegistrationStatus) data.myRegistrationStatus = myRegistrationStatus;
   if (myAttendance) data.myAttendance = myAttendance;
   if (myFeedback) data.myFeedback = myFeedback;

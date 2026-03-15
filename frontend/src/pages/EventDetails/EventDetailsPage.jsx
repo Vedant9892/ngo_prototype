@@ -218,6 +218,12 @@ export default function EventDetailsPage() {
   const timeline = event.timeline ?? [];
   const perks = event.perks ?? [];
   const detailImages = Array.isArray(event.detailImages) ? event.detailImages : [];
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
+  const eventDate = event?.date ? new Date(event.date) : null;
+  const isPastEvent =
+    event?.isPastEvent ??
+    Boolean(eventDate && !Number.isNaN(eventDate.getTime()) && eventDate < startOfToday);
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-slate-950">
