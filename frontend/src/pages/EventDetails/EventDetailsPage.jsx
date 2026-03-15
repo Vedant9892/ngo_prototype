@@ -199,10 +199,10 @@ export default function EventDetailsPage() {
 
   if (error || !event) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gray-50 dark:bg-slate-950 flex items-center justify-center">
         <div className="text-center">
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">Event Not Found</h2>
-          <Link to="/events" className="text-emerald-700 hover:underline">
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Event Not Found</h2>
+          <Link to="/events" className="text-emerald-700 dark:text-emerald-400 hover:underline">
             Back to Events
           </Link>
         </div>
@@ -220,7 +220,7 @@ export default function EventDetailsPage() {
   const detailImages = Array.isArray(event.detailImages) ? event.detailImages : [];
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-slate-950">
       <div className="relative h-96 overflow-hidden">
         <img
           src={event.bannerImage || 'https://placehold.co/1200x600?text=Event'}
@@ -250,15 +250,15 @@ export default function EventDetailsPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2">
             {event.detailedDescription && (
-              <div className="bg-white rounded-xl shadow-md p-4 sm:p-8 mb-6">
-                <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4">About the Event</h2>
-                <p className="text-gray-700 leading-relaxed">{event.detailedDescription}</p>
+              <div className="bg-white dark:bg-slate-900 rounded-xl shadow-md border border-transparent dark:border-slate-800 p-4 sm:p-8 mb-6">
+                <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-4">About the Event</h2>
+                <p className="text-gray-700 dark:text-slate-300 leading-relaxed">{event.detailedDescription}</p>
               </div>
             )}
 
             {detailImages.length > 0 && (
-              <div className="bg-white rounded-xl shadow-md p-4 sm:p-8 mb-6">
-                <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4">Event Gallery</h2>
+              <div className="bg-white dark:bg-slate-900 rounded-xl shadow-md border border-transparent dark:border-slate-800 p-4 sm:p-8 mb-6">
+                <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-4">Event Gallery</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {detailImages.map((img, idx) => (
                     <img
@@ -273,13 +273,13 @@ export default function EventDetailsPage() {
             )}
 
             {roles.length > 0 && (
-              <div className="bg-white rounded-xl shadow-md p-4 sm:p-8 mb-6">
-                <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4">Roles & Responsibilities</h2>
+              <div className="bg-white dark:bg-slate-900 rounded-xl shadow-md border border-transparent dark:border-slate-800 p-4 sm:p-8 mb-6">
+                <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-4">Roles & Responsibilities</h2>
                 <ul className="space-y-3">
                   {roles.map((role, index) => (
                     <li key={index} className="flex items-start">
-                      <CheckCircle className="h-5 w-5 text-emerald-600 mr-3 mt-0.5 flex-shrink-0" />
-                      <span className="text-gray-700">{role}</span>
+                      <CheckCircle className="h-5 w-5 text-emerald-600 dark:text-emerald-500 mr-3 mt-0.5 flex-shrink-0" />
+                      <span className="text-gray-700 dark:text-slate-300">{role}</span>
                     </li>
                   ))}
                 </ul>
@@ -287,13 +287,13 @@ export default function EventDetailsPage() {
             )}
 
             {eligibility.length > 0 && (
-              <div className="bg-white rounded-xl shadow-md p-4 sm:p-8 mb-6">
-                <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4">Eligibility</h2>
+              <div className="bg-white dark:bg-slate-900 rounded-xl shadow-md border border-transparent dark:border-slate-800 p-4 sm:p-8 mb-6">
+                <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-4">Eligibility</h2>
                 <ul className="space-y-3">
                   {eligibility.map((criterion, index) => (
                     <li key={index} className="flex items-start">
-                      <CheckCircle className="h-5 w-5 text-emerald-600 mr-3 mt-0.5 flex-shrink-0" />
-                      <span className="text-gray-700">{criterion}</span>
+                      <CheckCircle className="h-5 w-5 text-emerald-600 dark:text-emerald-500 mr-3 mt-0.5 flex-shrink-0" />
+                      <span className="text-gray-700 dark:text-slate-300">{criterion}</span>
                     </li>
                   ))}
                 </ul>
@@ -301,13 +301,13 @@ export default function EventDetailsPage() {
             )}
 
             {skills.length > 0 && (
-              <div className="bg-white rounded-xl shadow-md p-4 sm:p-8 mb-6">
-                <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4">Skills Required</h2>
+              <div className="bg-white dark:bg-slate-900 rounded-xl shadow-md border border-transparent dark:border-slate-800 p-4 sm:p-8 mb-6">
+                <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-4">Skills Required</h2>
                 <div className="flex flex-wrap gap-3">
                   {skills.map((skill, index) => (
                     <span
                       key={index}
-                      className="px-4 py-2 bg-emerald-50 text-emerald-700 font-medium rounded-lg"
+                      className="px-4 py-2 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 font-medium rounded-lg border border-emerald-100 dark:border-emerald-800/50"
                     >
                       {skill}
                     </span>
@@ -317,16 +317,16 @@ export default function EventDetailsPage() {
             )}
 
             {timeline.length > 0 && (
-              <div className="bg-white rounded-xl shadow-md p-4 sm:p-8 mb-6">
-                <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4">Event Timeline</h2>
+              <div className="bg-white dark:bg-slate-900 rounded-xl shadow-md border border-transparent dark:border-slate-800 p-4 sm:p-8 mb-6">
+                <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-4">Event Timeline</h2>
                 <div className="space-y-4">
                   {timeline.map((item, index) => (
                     <div key={index} className="flex items-start">
                       <div className="flex-shrink-0 w-24">
-                        <span className="text-emerald-700 font-semibold">{item.time}</span>
+                        <span className="text-emerald-700 dark:text-emerald-400 font-semibold">{item.time}</span>
                       </div>
-                      <div className="flex-1 border-l-2 border-emerald-200 pl-4 pb-4">
-                        <p className="text-gray-700">{item.activity}</p>
+                      <div className="flex-1 border-l-2 border-emerald-200 dark:border-emerald-900/50 pl-4 pb-4">
+                        <p className="text-gray-700 dark:text-slate-300">{item.activity}</p>
                       </div>
                     </div>
                   ))}
@@ -335,16 +335,16 @@ export default function EventDetailsPage() {
             )}
 
             {perks.length > 0 && (
-              <div className="bg-gradient-to-br from-emerald-50 to-emerald-50 rounded-xl shadow-md p-4 sm:p-8">
-                <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4 flex items-center">
-                  <Award className="h-6 w-6 mr-2 text-emerald-700" />
+              <div className="bg-gradient-to-br from-emerald-50 to-emerald-50 dark:from-emerald-900/20 dark:to-emerald-900/20 rounded-xl shadow-md border border-emerald-100 dark:border-emerald-800/30 p-4 sm:p-8">
+                <h2 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white mb-4 flex items-center">
+                  <Award className="h-6 w-6 mr-2 text-emerald-700 dark:text-emerald-400" />
                   Perks & Benefits
                 </h2>
                 <ul className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {perks.map((perk, index) => (
                     <li key={index} className="flex items-start">
-                      <CheckCircle className="h-5 w-5 text-emerald-700 mr-3 mt-0.5 flex-shrink-0" />
-                      <span className="text-gray-700">{perk}</span>
+                      <CheckCircle className="h-5 w-5 text-emerald-700 dark:text-emerald-500 mr-3 mt-0.5 flex-shrink-0" />
+                      <span className="text-gray-700 dark:text-slate-300">{perk}</span>
                     </li>
                   ))}
                 </ul>
@@ -353,17 +353,17 @@ export default function EventDetailsPage() {
           </div>
 
           <div className="lg:col-span-1">
-            <div className="bg-white rounded-xl shadow-md p-4 sm:p-6 lg:sticky lg:top-24">
+            <div className="bg-white dark:bg-slate-900 rounded-xl shadow-md border border-transparent dark:border-slate-800 p-4 sm:p-6 lg:sticky lg:top-24">
               <div className="space-y-4 mb-6">
-                <div className="flex items-center text-gray-700">
-                  <MapPin className="h-5 w-5 mr-3 text-gray-400" />
+                <div className="flex items-center text-gray-700 dark:text-slate-300">
+                  <MapPin className="h-5 w-5 mr-3 text-gray-400 dark:text-slate-500" />
                   <span>{event.location || 'TBD'}</span>
                 </div>
                 {event.location && event.location !== 'TBD' && (
                   <EventLocationMap location={event.location} className="mb-4" height="180px" />
                 )}
-                <div className="flex items-center text-gray-700">
-                  <Calendar className="h-5 w-5 mr-3 text-gray-400" />
+                <div className="flex items-center text-gray-700 dark:text-slate-300">
+                  <Calendar className="h-5 w-5 mr-3 text-gray-400 dark:text-slate-500" />
                   <span>
                     {event.date
                       ? new Date(event.date).toLocaleDateString('en-US', {
@@ -376,8 +376,8 @@ export default function EventDetailsPage() {
                   </span>
                 </div>
                 {event.registrationDeadline && (
-                  <div className="flex items-center text-gray-700">
-                    <Clock className="h-5 w-5 mr-3 text-gray-400" />
+                  <div className="flex items-center text-gray-700 dark:text-slate-300">
+                    <Clock className="h-5 w-5 mr-3 text-gray-400 dark:text-slate-500" />
                     <span>
                       Register by{' '}
                       {new Date(event.registrationDeadline).toLocaleDateString('en-US', {
@@ -575,11 +575,11 @@ export default function EventDetailsPage() {
               </div>
 
               {event.contactEmail && (
-                <div className="border-t pt-6">
-                  <h3 className="font-semibold text-gray-900 mb-3">Contact NGO</h3>
+                <div className="border-t border-gray-100 dark:border-slate-800 pt-6">
+                  <h3 className="font-semibold text-gray-900 dark:text-white mb-3">Contact NGO</h3>
                   <a
                     href={`mailto:${event.contactEmail}`}
-                    className="flex items-center text-emerald-700 hover:text-emerald-700"
+                    className="flex items-center text-emerald-700 dark:text-emerald-400 hover:text-emerald-700"
                   >
                     <Mail className="h-4 w-4 mr-2" />
                     {event.contactEmail}

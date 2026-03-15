@@ -121,7 +121,7 @@ export default function DonatePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-emerald-50/30">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-emerald-50/30 dark:from-slate-950 dark:via-slate-900 dark:to-emerald-950/30 transition-colors duration-300">
       {/* Hero */}
       <div className="relative overflow-hidden">
         <div className="absolute -top-40 -right-40 w-96 h-96 bg-emerald-200/20 rounded-full blur-3xl" />
@@ -142,6 +142,28 @@ export default function DonatePage() {
                 ? 'Submit what your organization needs and browse available volunteer donations.'
                 : 'Connect volunteers and NGOs through item donations and community giving.'}
             </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Stats */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 md:mt-16">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8">
+          <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md rounded-2xl p-6 text-center border border-white/40 dark:border-slate-800 shadow-sm">
+            <div className="text-3xl sm:text-4xl font-extrabold text-emerald-600 dark:text-emerald-400 mb-2">2K+</div>
+            <div className="text-sm font-semibold text-slate-600 dark:text-slate-400">Items Donated</div>
+          </div>
+          <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md rounded-2xl p-6 text-center border border-white/40 dark:border-slate-800 shadow-sm">
+            <div className="text-3xl sm:text-4xl font-extrabold text-emerald-600 dark:text-emerald-400 mb-2">150+</div>
+            <div className="text-sm font-semibold text-slate-600 dark:text-slate-400">Partner NGOs</div>
+          </div>
+          <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md rounded-2xl p-6 text-center border border-white/40 dark:border-slate-800 shadow-sm">
+            <div className="text-3xl sm:text-4xl font-extrabold text-emerald-600 dark:text-emerald-400 mb-2">5K+</div>
+            <div className="text-sm font-semibold text-slate-600 dark:text-slate-400">Lives Impacted</div>
+          </div>
+          <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md rounded-2xl p-6 text-center border border-white/40 dark:border-slate-800 shadow-sm">
+            <div className="text-3xl sm:text-4xl font-extrabold text-emerald-600 dark:text-emerald-400 mb-2">24h</div>
+            <div className="text-sm font-semibold text-slate-600 dark:text-slate-400">Avg Response</div>
           </div>
         </div>
       </div>

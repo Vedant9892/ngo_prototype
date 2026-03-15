@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Calendar,
   MapPin,
@@ -41,6 +41,7 @@ function getEventId(event) {
 
 export default function CoordinatorDashboard() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { user } = useAuth();
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -95,6 +96,16 @@ export default function CoordinatorDashboard() {
     }
   }, [activeTab, events]);
 
+  useEffect(() => {
+    const requestedTab = searchParams.get('tab');
+    const allowedTabs = ['overview', 'events', 'registrations', 'recommendations', 'attendance', 'reports', 'map'];
+    const nextTab = allowedTabs.includes(requestedTab) ? requestedTab : 'overview';
+    if (requestedTab !== nextTab) {
+      setSearchParams({ tab: nextTab }, { replace: true });
+    }
+    setActiveTab(nextTab);
+  }, [searchParams, setSearchParams]);
+
   const toggleExpand = (eventId, view = 'volunteers') => {
     if (expandedEventId === eventId && expandedView === view) {
       setExpandedEventId(null);
@@ -110,110 +121,58 @@ export default function CoordinatorDashboard() {
   const totalVolunteers = events.reduce((s, e) => s + (e.volunteersRegistered ?? 0), 0);
   const pastEvents = events.filter((e) => e.date && new Date(e.date) < new Date()).length;
 
-  const tabs = [
-    { id: 'overview', label: 'Overview', icon: <BarChart3 className="h-4 w-4" /> },
-    { id: 'events', label: 'Assigned Events', icon: <ClipboardList className="h-4 w-4" /> },
-    { id: 'registrations', label: 'Volunteer Registrations', icon: <Users className="h-4 w-4" /> },
-    { id: 'recommendations', label: 'Best Volunteers (ML)', icon: <TrendingUp className="h-4 w-4" /> },
-    { id: 'attendance', label: 'Attendance', icon: <UserCheck className="h-4 w-4" /> },
-    { id: 'reports', label: 'Event Reports', icon: <FileText className="h-4 w-4" /> },
-    { id: 'map', label: 'Event Map', icon: <Map className="h-4 w-4" /> },
-  ];
-
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-emerald-50/30 flex items-center justify-center">
-        <Loader size="lg" />
-      </div>
+      <>
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <Loader size="lg" />
+        </div>
+      </>
     );
   }
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-emerald-50/30 flex items-center justify-center">
-        <div className="text-center">
-          <AlertCircle className="h-12 w-12 mx-auto mb-4 text-red-400" />
-          <p className="text-red-600 text-lg mb-4">{error}</p>
-          <button onClick={() => window.location.reload()} className="px-6 py-2 bg-emerald-700 text-white rounded-lg hover:bg-emerald-800">
-            Retry
-          </button>
+      <>
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <div className="text-center">
+            <AlertCircle className="h-12 w-12 mx-auto mb-4 text-red-400" />
+            <p className="text-red-600 text-lg mb-4">{error}</p>
+            <button onClick={() => window.location.reload()} className="px-6 py-2 bg-emerald-700 text-white rounded-lg hover:bg-emerald-800">
+              Retry
+            </button>
+          </div>
         </div>
-      </div>
+      </>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-emerald-50/30">
-      {/* ═══════════ Premium Hero ═══════════ */}
-      <div className="relative overflow-hidden">
-        <div className="absolute -top-40 -right-40 w-96 h-96 bg-emerald-200/20 rounded-full blur-3xl" />
-        <div className="absolute -bottom-20 -left-20 w-72 h-72 bg-teal-200/20 rounded-full blur-3xl" />
-
-        <div className="relative bg-gradient-to-br from-slate-900 via-emerald-950 to-teal-900 text-white">
-          <div
-            className="absolute inset-0 opacity-5"
-            style={{
-              backgroundImage: 'radial-gradient(circle at 1px 1px, white 1px, transparent 0)',
-              backgroundSize: '32px 32px',
-            }}
-          />
-
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
-            <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-8">
-              <div>
-                <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-emerald-500/20 backdrop-blur-sm rounded-full text-sm font-medium text-emerald-200 mb-4">
-                  <Sparkles className="h-4 w-4" />
-                  Coordinator Dashboard
-                </div>
-                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight mb-2">
-                  Welcome back,{' '}
-                  <span className="bg-gradient-to-r from-emerald-300 to-teal-200 bg-clip-text text-transparent">
-                    {user?.name?.split(' ')[0] || 'Coordinator'}
-                  </span>
-                </h1>
-                <p className="text-emerald-100/70 text-lg max-w-lg">
-                  You are assigned as coordinator. Manage events, track volunteers, and generate reports.
-                </p>
-              </div>
-
-              {events.length > 0 && (
-                <SendNotificationPanel events={events} />
-              )}
-            </div>
-
-            {/* Hero Stats Cards */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-              <HeroStatCard icon={<ClipboardList className="h-5 w-5" />} label="Assigned Events" value={totalEvents} accent="from-emerald-400 to-emerald-500" />
-              <HeroStatCard icon={<Calendar className="h-5 w-5" />} label="Upcoming" value={upcomingEvents} accent="from-blue-400 to-blue-500" />
-              <HeroStatCard icon={<Users className="h-5 w-5" />} label="Total Volunteers" value={totalVolunteers} accent="from-purple-400 to-purple-500" />
-              <HeroStatCard icon={<CheckCircle className="h-5 w-5" />} label="Completed" value={pastEvents} accent="from-amber-400 to-amber-500" />
-            </div>
+    <>
+      {/* Welcome banner */}
+      <div className="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-100 rounded-2xl p-6 mb-8 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div>
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-100 text-emerald-800 rounded-full text-xs font-bold mb-3">
+            <Sparkles className="h-3 w-3" />
+            Coordinator Dashboard
           </div>
+          <h2 className="text-2xl font-bold text-slate-800 mb-1 flex items-center gap-2">
+            Welcome back, {user?.name?.split(' ')[0] || 'Coordinator'}
+          </h2>
+          <p className="text-slate-500">Manage events, track volunteers, and generate reports.</p>
         </div>
+        {events.length > 0 && <SendNotificationPanel events={events} />}
       </div>
 
-      {/* ═══════════ Content ═══════════ */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Tabs */}
-        <div className="bg-white rounded-xl shadow-sm mb-8 overflow-hidden border border-gray-100">
-          <div className="flex overflow-x-auto -mb-px" style={{ scrollbarWidth: 'none' }}>
-            {tabs.map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex-shrink-0 flex items-center gap-2 px-4 sm:px-6 py-4 text-sm font-semibold transition-all whitespace-nowrap border-b-2 ${
-                  activeTab === tab.id
-                    ? 'text-emerald-700 border-emerald-600 bg-emerald-50/40'
-                    : 'text-gray-500 border-transparent hover:text-gray-800 hover:bg-gray-50'
-                }`}
-              >
-                {tab.icon}
-                {tab.label}
-              </button>
-            ))}
-          </div>
-        </div>
+      {/* Hero Stats Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-8">
+        <HeroStatCard icon={<ClipboardList className="h-5 w-5" />} label="Assigned Events" value={totalEvents} accent="from-emerald-400 to-emerald-500" />
+        <HeroStatCard icon={<Calendar className="h-5 w-5" />} label="Upcoming" value={upcomingEvents} accent="from-blue-400 to-blue-500" />
+        <HeroStatCard icon={<Users className="h-5 w-5" />} label="Total Volunteers" value={totalVolunteers} accent="from-purple-400 to-purple-500" />
+        <HeroStatCard icon={<CheckCircle className="h-5 w-5" />} label="Completed" value={pastEvents} accent="from-amber-400 to-amber-500" />
+      </div>
 
+      <div className="max-w-7xl mx-auto">
         {/* ─── Overview Tab ─── */}
         {activeTab === 'overview' && (
           <OverviewTab events={events} totalVolunteers={totalVolunteers} upcomingEvents={upcomingEvents} pastEvents={pastEvents} />
@@ -248,7 +207,7 @@ export default function CoordinatorDashboard() {
           <CoordinatorMapView events={events} navigate={navigate} />
         )}
       </div>
-    </div>
+    </>
   );
 }
 

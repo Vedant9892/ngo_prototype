@@ -10,8 +10,8 @@ export const knowledgeChunks = [
     id: 'general-001',
     role: 'all',
     category: 'general',
-    title: 'What is NGO_dmce?',
-    content: `NGO_dmce is a web platform that connects volunteers with NGO-organized community events. 
+    title: 'What is Seva Setu?',
+    content: `Seva Setu is a web platform that connects volunteers with NGO-organized community events. 
 Volunteers can browse events, register, and track their participation history. 
 Organizers can create and manage events. Admins oversee the entire platform and generate reports.`,
   },
@@ -44,7 +44,7 @@ Role is selected during registration and determines what pages and features are 
     role: 'all',
     category: 'auth',
     title: 'How to register an account',
-    content: `To create an account on NGO_dmce:
+    content: `To create an account on Seva Setu:
 1. Click the "Register" button on the top navigation bar or the homepage.
 2. Fill in the registration form:
    - Full Name
@@ -60,7 +60,7 @@ Role is selected during registration and determines what pages and features are 
     role: 'all',
     category: 'auth',
     title: 'How to log in',
-    content: `To log in to NGO_dmce:
+    content: `To log in to Seva Setu:
 1. Click the "Login" button on the navigation bar.
 2. Enter your registered Email and Password.
 3. Click "Login".

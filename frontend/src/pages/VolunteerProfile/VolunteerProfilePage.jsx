@@ -19,6 +19,7 @@ import {
   approveDonationRequest,
   declineDonationRequest,
 } from '../../services/donationService';
+import DashboardLayout from '../../components/layout/DashboardLayout';
 import Loader from '../../components/ui/Loader';
 
 const STATUS_LABELS = {
@@ -149,42 +150,47 @@ export default function VolunteerProfilePage() {
 
   if (loading) {
     return (
-      <div className="min-h-[60vh] flex items-center justify-center">
-        <Loader size="lg" />
-      </div>
+      <DashboardLayout title={isOwnProfile ? "My Profile" : "Volunteer Profile"}>
+        <div className="min-h-[60vh] flex items-center justify-center bg-white dark:bg-slate-950">
+          <Loader size="lg" />
+        </div>
+      </DashboardLayout>
     );
   }
 
   if (error || !profile) {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-12">
-        <div className="bg-red-50 border border-red-200 rounded-xl p-8 text-center">
-          <p className="text-red-700 text-lg mb-4">{error || 'Profile not found'}</p>
-          <button
-            onClick={() => navigate(-1)}
-            className="inline-flex items-center gap-2 px-6 py-2 bg-red-100 text-red-700 font-semibold rounded-lg hover:bg-red-200"
-          >
-            <ArrowLeft className="h-5 w-5" />
-            Go Back
-          </button>
+      <DashboardLayout title={isOwnProfile ? "My Profile" : "Volunteer Profile"}>
+        <div className="max-w-4xl mx-auto py-12 bg-white dark:bg-slate-950">
+          <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/50 rounded-xl p-8 text-center">
+            <p className="text-red-700 dark:text-red-400 text-lg mb-4">{error || 'Profile not found'}</p>
+            <button
+              onClick={() => navigate(-1)}
+              className="inline-flex items-center gap-2 px-6 py-2 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 font-semibold rounded-lg hover:bg-red-200 dark:hover:bg-red-900/50"
+            >
+              <ArrowLeft className="h-5 w-5" />
+              Go Back
+            </button>
+          </div>
         </div>
-      </div>
+      </DashboardLayout>
     );
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8">
-      <div className="mb-6">
-        <button
-          onClick={() => navigate(-1)}
-          className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 font-medium"
-        >
-          <ArrowLeft className="h-5 w-5" />
-          Back
-        </button>
-      </div>
+    <>
+      <div className="max-w-5xl mx-auto py-8">
+        <div className="mb-6">
+          <button
+            onClick={() => navigate(-1)}
+            className="inline-flex items-center gap-2 text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white font-medium"
+          >
+            <ArrowLeft className="h-5 w-5" />
+            Back
+          </button>
+        </div>
 
-      <div className="bg-white rounded-xl shadow-md overflow-hidden">
+      <div className="bg-white dark:bg-slate-900 rounded-xl shadow-md overflow-hidden border border-transparent dark:border-slate-800">
         <div className="bg-gradient-to-r from-emerald-700 to-emerald-500 p-8 text-white">
           <div className="flex items-center gap-4">
             <div className="w-20 h-20 rounded-full bg-white/20 flex items-center justify-center overflow-hidden ring-2 ring-white/30">
@@ -222,36 +228,36 @@ export default function VolunteerProfilePage() {
 
         <div className="p-8 space-y-8">
           <section>
-            <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-              <Award className="h-5 w-5 text-emerald-600" />
+            <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+              <Award className="h-5 w-5 text-emerald-600 dark:text-emerald-500" />
               Overview
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="bg-gray-50 rounded-lg p-4">
-                <div className="text-2xl font-bold text-emerald-700">
+              <div className="bg-gray-50 dark:bg-slate-800/50 rounded-lg p-4 transition-colors">
+                <div className="text-2xl font-bold text-emerald-700 dark:text-emerald-400">
                   {profile.stats?.totalEventsJoined ?? 0}
                 </div>
-                <div className="text-sm text-gray-600">Events Joined</div>
+                <div className="text-sm text-gray-600 dark:text-slate-400">Events Joined</div>
               </div>
-              <div className="bg-gray-50 rounded-lg p-4">
-                <div className="text-2xl font-bold text-emerald-700">
+              <div className="bg-gray-50 dark:bg-slate-800/50 rounded-lg p-4 transition-colors">
+                <div className="text-2xl font-bold text-emerald-700 dark:text-emerald-400">
                   {profile.stats?.totalEventsAttended ?? 0}
                 </div>
-                <div className="text-sm text-gray-600">Events Attended</div>
+                <div className="text-sm text-gray-600 dark:text-slate-400">Events Attended</div>
               </div>
-              <div className="bg-gray-50 rounded-lg p-4">
-                <div className="text-2xl font-bold text-emerald-700">
+              <div className="bg-gray-50 dark:bg-slate-800/50 rounded-lg p-4 transition-colors">
+                <div className="text-2xl font-bold text-emerald-700 dark:text-emerald-400">
                   {profile.stats?.totalHoursVolunteered ?? 0}
                 </div>
-                <div className="text-sm text-gray-600">Hours Volunteered</div>
+                <div className="text-sm text-gray-600 dark:text-slate-400">Hours Volunteered</div>
               </div>
             </div>
 
             {isOwnProfile && (
-              <div className="mt-5 rounded-xl border border-gray-200 p-4 bg-gray-50">
-                <h3 className="text-sm font-semibold text-gray-800 mb-3">Demographics</h3>
+              <div className="mt-5 rounded-xl border border-gray-200 dark:border-slate-700 p-4 bg-gray-50 dark:bg-slate-800/50">
+                <h3 className="text-sm font-semibold text-gray-800 dark:text-slate-200 mb-3">Demographics</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <label className="block text-sm text-gray-700">
+                  <label className="block text-sm text-gray-700 dark:text-slate-300">
                     <span className="block mb-1">Age</span>
                     <input
                       type="number"
@@ -259,16 +265,16 @@ export default function VolunteerProfilePage() {
                       max={100}
                       value={demographics.age}
                       onChange={(e) => setDemographics((prev) => ({ ...prev, age: e.target.value }))}
-                      className="w-full rounded-lg border border-gray-300 px-3 py-2"
+                      className="w-full rounded-lg border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
                       placeholder="Enter age"
                     />
                   </label>
-                  <label className="block text-sm text-gray-700">
+                  <label className="block text-sm text-gray-700 dark:text-slate-300">
                     <span className="block mb-1">Gender</span>
                     <select
                       value={demographics.gender}
                       onChange={(e) => setDemographics((prev) => ({ ...prev, gender: e.target.value }))}
-                      className="w-full rounded-lg border border-gray-300 px-3 py-2"
+                      className="w-full rounded-lg border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
                     >
                       <option value="male">Male</option>
                       <option value="female">Female</option>
@@ -294,12 +300,12 @@ export default function VolunteerProfilePage() {
 
           {Array.isArray(profile.skills) && profile.skills.length > 0 && (
             <section>
-              <h2 className="text-lg font-semibold text-gray-900 mb-3">Skills</h2>
+              <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-3">Skills</h2>
               <div className="flex flex-wrap gap-2">
                 {profile.skills.map((s) => (
                   <span
                     key={s}
-                    className="px-3 py-1 bg-emerald-100 text-emerald-800 rounded-full text-sm"
+                    className="px-3 py-1 bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300 rounded-full text-sm border border-emerald-200 dark:border-emerald-800/50"
                   >
                     {s}
                   </span>
@@ -309,42 +315,42 @@ export default function VolunteerProfilePage() {
           )}
 
           <section>
-            <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-              <Calendar className="h-5 w-5 text-emerald-600" />
+            <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+              <Calendar className="h-5 w-5 text-emerald-600 dark:text-emerald-500" />
               Participation History
             </h2>
             {profile.participationHistory?.length > 0 ? (
-              <div className="border border-gray-200 rounded-lg overflow-hidden">
-                <table className="min-w-full divide-y divide-gray-200">
-                  <thead className="bg-gray-50">
+              <div className="border border-gray-200 dark:border-slate-800 rounded-lg overflow-hidden">
+                <table className="min-w-full divide-y divide-gray-200 dark:divide-slate-800">
+                  <thead className="bg-gray-50 dark:bg-slate-800/50">
                     <tr>
-                      <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">
+                      <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 dark:text-slate-400 uppercase">
                         Event
                       </th>
-                      <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">
+                      <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 dark:text-slate-400 uppercase">
                         NGO
                       </th>
-                      <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">
+                      <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 dark:text-slate-400 uppercase">
                         Date
                       </th>
-                      <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">
+                      <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 dark:text-slate-400 uppercase">
                         Status
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-200">
+                  <tbody className="divide-y divide-gray-200 dark:divide-slate-800">
                     {profile.participationHistory.map((p) => (
-                      <tr key={p.id} className="hover:bg-gray-50">
+                      <tr key={p.id} className="hover:bg-gray-50 dark:hover:bg-slate-800/30 transition-colors">
                         <td className="px-4 py-3">
                           <Link
                             to={`/events/${p.eventId}`}
-                            className="font-medium text-emerald-700 hover:underline"
+                            className="font-medium text-emerald-700 dark:text-emerald-400 hover:underline"
                           >
                             {p.eventTitle || 'Event'}
                           </Link>
                         </td>
-                        <td className="px-4 py-3 text-sm text-gray-600">{p.ngoName}</td>
-                        <td className="px-4 py-3 text-sm text-gray-600">
+                        <td className="px-4 py-3 text-sm text-gray-600 dark:text-slate-400">{p.ngoName}</td>
+                        <td className="px-4 py-3 text-sm text-gray-600 dark:text-slate-400">
                           {p.date
                             ? new Date(p.date).toLocaleDateString('en-US', {
                                 month: 'short',
@@ -357,10 +363,10 @@ export default function VolunteerProfilePage() {
                           <span
                             className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold ${
                               p.status === 'attended'
-                                ? 'bg-emerald-100 text-emerald-800'
+                                ? 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300'
                                 : ['approved', 'confirmed'].includes(p.status)
-                                ? 'bg-emerald-50 text-emerald-700'
-                                : 'bg-amber-100 text-amber-800'
+                                ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400'
+                                : 'bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300'
                             }`}
                           >
                             {p.status === 'attended' && <CheckCircle2 className="h-3.5 w-3.5" />}
@@ -373,8 +379,8 @@ export default function VolunteerProfilePage() {
                 </table>
               </div>
             ) : (
-              <div className="text-center py-12 bg-gray-50 rounded-lg text-gray-500">
-                <Calendar className="h-12 w-12 mx-auto mb-3 text-gray-400" />
+              <div className="text-center py-12 bg-gray-50 dark:bg-slate-800/50 rounded-lg text-gray-500 dark:text-slate-400 mt-4 border border-transparent dark:border-slate-800/50">
+                <Calendar className="h-12 w-12 mx-auto mb-3 text-gray-400 dark:text-slate-600" />
                 <p>No participation history yet.</p>
               </div>
             )}
@@ -383,15 +389,15 @@ export default function VolunteerProfilePage() {
           {/* ── Donations section — own profile only ── */}
           {isOwnProfile && (
             <section>
-              <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                <Gift className="h-5 w-5 text-emerald-600" />
+              <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                <Gift className="h-5 w-5 text-emerald-600 dark:text-emerald-500" />
                 My Donation Activity
               </h2>
 
               {/* Posted offers */}
               <div className="mb-6">
-                <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
-                  <PackageCheck className="h-4 w-4 text-emerald-500" />
+                <h3 className="text-sm font-semibold text-gray-700 dark:text-slate-200 mb-3 flex items-center gap-2">
+                  <PackageCheck className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
                   Donation Offers Posted
                 </h3>
                 {donationHub.offers.length > 0 ? (
@@ -399,24 +405,24 @@ export default function VolunteerProfilePage() {
                     {donationHub.offers.map((offer) => (
                       <div
                         key={offer.id ?? offer._id}
-                        className="rounded-xl border border-gray-200 p-4 bg-gray-50"
+                        className="rounded-xl border border-gray-200 dark:border-slate-700 p-4 bg-gray-50 dark:bg-slate-800/50"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <div className="font-medium text-gray-900">{offer.title}</div>
-                            <div className="text-xs text-gray-500 mt-0.5">{offer.category}</div>
+                            <div className="font-medium text-gray-900 dark:text-white">{offer.title}</div>
+                            <div className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">{offer.category}</div>
                           </div>
                           <span className={`shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold ${
                             offer.status === 'approved' || offer.status === 'matched'
-                              ? 'bg-emerald-100 text-emerald-800'
+                              ? 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300'
                               : offer.status === 'open'
-                              ? 'bg-sky-100 text-sky-800'
-                              : 'bg-amber-100 text-amber-800'
+                              ? 'bg-sky-100 dark:bg-sky-900/50 text-sky-800 dark:text-sky-300'
+                              : 'bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300'
                           }`}>
                             {offer.status}
                           </span>
                         </div>
-                        <div className="mt-2 text-xs text-gray-600">
+                        <div className="mt-2 text-xs text-gray-600 dark:text-slate-400">
                           {offer.quantity} {offer.unit}
                           {offer.location && <span className="ml-2">· {offer.location}</span>}
                         </div>
@@ -424,9 +430,9 @@ export default function VolunteerProfilePage() {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-sm text-gray-500 bg-gray-50 rounded-lg py-4 px-4">
+                  <p className="text-sm text-gray-500 dark:text-slate-400 bg-gray-50 dark:bg-slate-800/50 border border-transparent dark:border-slate-800/50 rounded-lg py-4 px-4">
                     You haven't posted any donation offers yet.{' '}
-                    <Link to="/donate" className="text-emerald-700 font-semibold hover:underline">
+                    <Link to="/donate" className="text-emerald-700 dark:text-emerald-400 font-semibold hover:underline">
                       Post a donation
                     </Link>
                     .
@@ -436,7 +442,7 @@ export default function VolunteerProfilePage() {
 
               {/* Incoming NGO requests */}
               <div>
-                <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+                <h3 className="text-sm font-semibold text-gray-700 dark:text-slate-200 mb-3 flex items-center gap-2">
                   <Gift className="h-4 w-4 text-amber-500" />
                   NGO Requests for Your Offers
                 </h3>
@@ -460,7 +466,7 @@ export default function VolunteerProfilePage() {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-sm text-gray-500 bg-gray-50 rounded-lg py-4 px-4">
+                  <p className="text-sm text-gray-500 dark:text-slate-400 bg-gray-50 dark:bg-slate-800/50 border border-transparent dark:border-slate-800/50 rounded-lg py-4 px-4">
                     No NGOs have requested your donations yet.
                   </p>
                 )}
@@ -472,7 +478,7 @@ export default function VolunteerProfilePage() {
             <div className="pt-4">
               <Link
                 to="/dashboard/volunteer"
-                className="inline-flex items-center gap-2 text-emerald-700 font-semibold hover:underline"
+                className="inline-flex items-center gap-2 text-emerald-700 dark:text-emerald-400 font-semibold hover:underline"
               >
                 <ArrowLeft className="h-5 w-5" />
                 Back to Dashboard
@@ -480,28 +486,29 @@ export default function VolunteerProfilePage() {
             </div>
           )}
         </div>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 
 function DonationRequestRow({ request, onApprove, onDecline }) {
   return (
-    <div className="rounded-xl border border-gray-200 p-4 bg-white flex flex-col sm:flex-row sm:items-start gap-4">
+    <div className="rounded-xl border border-gray-200 dark:border-slate-700 p-4 bg-white dark:bg-slate-800/50 flex flex-col sm:flex-row sm:items-start gap-4">
       <div className="flex-1">
-        <div className="font-medium text-gray-900">{request.offer?.title || 'Donation offer'}</div>
-        <div className="text-sm text-gray-600 mt-0.5">
+        <div className="font-medium text-gray-900 dark:text-white">{request.offer?.title || 'Donation offer'}</div>
+        <div className="text-sm text-gray-600 dark:text-slate-400 mt-0.5">
           {request.ngo?.organization || request.ngo?.name || 'NGO'}
         </div>
         {request.message && (
-          <p className="text-sm text-gray-500 mt-1 italic">"{request.message}"</p>
+          <p className="text-sm text-gray-500 dark:text-slate-500 mt-1 italic">"{request.message}"</p>
         )}
         <span className={`inline-block mt-2 px-2 py-0.5 rounded-full text-xs font-semibold ${
           request.status === 'approved'
-            ? 'bg-emerald-100 text-emerald-800'
+            ? 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300'
             : request.status === 'declined'
-            ? 'bg-red-100 text-red-700'
-            : 'bg-amber-100 text-amber-800'
+            ? 'bg-red-100 dark:bg-red-900/50 text-red-700 dark:text-red-300'
+            : 'bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300'
         }`}>
           {request.status}
         </span>

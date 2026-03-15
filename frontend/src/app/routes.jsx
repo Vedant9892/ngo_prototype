@@ -20,6 +20,11 @@ import AboutPage from '../pages/About/AboutPage';
 import ImpactStoriesPage from '../pages/ImpactStories/ImpactStoriesPage';
 import DonatePage from '../pages/Donate/DonatePage';
 
+import SettingsPage from '../pages/Settings/SettingsPage';
+import NotificationsPage from '../pages/Notifications/NotificationsPage';
+import PlatformStatsPage from '../pages/AdminDashboard/PlatformStatsPage';
+import ManageUsersPage from '../pages/AdminDashboard/ManageUsersPage';
+import CoordinatorFeedbackPage from '../pages/CoordinatorDashboard/CoordinatorFeedbackPage';
 function VolunteerProfileRoute({ children }) {
   const { user, token, loading } = useAuth();
   if (loading) {
@@ -57,6 +62,24 @@ function RoleProtectedRoute({ children, allowedRole }) {
 
   if (userRole !== allowedRole) {
     return <Navigate to={getDashboardPath(userRole)} replace />;
+  }
+
+  return children;
+}
+
+function AuthProtectedRoute({ children }) {
+  const { user, token, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center">
+        <Loader size="lg" />
+      </div>
+    );
+  }
+
+  if (!token || !user) {
+    return <Navigate to="/login" replace />;
   }
 
   return children;
@@ -104,6 +127,14 @@ export default function AppRoutes() {
           </RoleProtectedRoute>
         }
       />
+      <Route
+        path="/coordinator/volunteers"
+        element={
+          <RoleProtectedRoute allowedRole="coordinator">
+            <CoordinatorFeedbackPage />
+          </RoleProtectedRoute>
+        }
+      />
 
       <Route
         path="/dashboard/ngo"
@@ -120,6 +151,39 @@ export default function AppRoutes() {
           <RoleProtectedRoute allowedRole="admin">
             <AdminDashboard />
           </RoleProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/stats"
+        element={
+          <RoleProtectedRoute allowedRole="admin">
+            <PlatformStatsPage />
+          </RoleProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/users"
+        element={
+          <RoleProtectedRoute allowedRole="admin">
+            <ManageUsersPage />
+          </RoleProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/settings"
+        element={
+          <AuthProtectedRoute>
+            <SettingsPage />
+          </AuthProtectedRoute>
+        }
+      />
+      <Route
+        path="/notifications"
+        element={
+          <AuthProtectedRoute>
+            <NotificationsPage />
+          </AuthProtectedRoute>
         }
       />
 

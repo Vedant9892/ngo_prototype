@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, Clock3, FolderKanban, ShieldCheck, Users, XCircle } from 'lucide-react';
+import { useSearchParams, useNavigate } from 'react-router-dom';
+import { CheckCircle2, Clock3, FolderKanban, ShieldCheck, Users, XCircle, Map as MapIcon } from 'lucide-react';
 import Loader from '../../components/ui/Loader';
 import {
   approveNGOApplication,
@@ -10,10 +11,10 @@ import {
   getNGOApplications,
   rejectNGOApplication,
 } from '../../services/adminService';
-
-const tabs = ['overview', 'applications', 'users', 'events', 'donations'];
+import EventsMapView from '../../components/map/EventsMapView';
 
 export default function AdminDashboard() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState('overview');
   const [overview, setOverview] = useState(null);
   const [applications, setApplications] = useState([]);
@@ -51,6 +52,16 @@ export default function AdminDashboard() {
     loadDashboard();
   }, []);
 
+  useEffect(() => {
+    const requestedTab = searchParams.get('tab');
+    const allowedTabs = ['overview', 'applications', 'users', 'events', 'donations', 'map'];
+    const nextTab = allowedTabs.includes(requestedTab) ? requestedTab : 'overview';
+    if (requestedTab !== nextTab) {
+      setSearchParams({ tab: nextTab }, { replace: true });
+    }
+    setActiveTab(nextTab);
+  }, [searchParams, setSearchParams]);
+
   const handleDecision = async (id, action) => {
     try {
       if (action === 'approve') {
@@ -66,80 +77,46 @@ export default function AdminDashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <Loader size="lg" />
-      </div>
+      <>
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <Loader size="lg" />
+        </div>
+      </>
     );
   }
 
   if (error) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4">
-        <div className="bg-white rounded-2xl p-8 shadow-md text-center max-w-lg w-full">
-          <div className="text-red-600 font-semibold mb-3">{error}</div>
-          <button
-            onClick={loadDashboard}
-            className="px-5 py-2.5 rounded-xl bg-slate-900 text-white font-semibold"
-          >
-            Retry
-          </button>
+      <>
+        <div className="flex items-center justify-center min-h-[60vh] px-4">
+          <div className="bg-white rounded-2xl p-8 shadow-md text-center max-w-lg w-full">
+            <div className="text-red-600 font-semibold mb-3">{error}</div>
+            <button
+              onClick={loadDashboard}
+              className="px-5 py-2.5 rounded-xl bg-slate-900 text-white font-semibold"
+            >
+              Retry
+            </button>
+          </div>
         </div>
-      </div>
+      </>
     );
   }
 
   const pendingApplications = applications.filter((item) => item.verificationStatus === 'pending');
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      {/* ════════════ Hero Section ════════════ */}
-      <div className="relative overflow-hidden mb-8">
-        {/* Decorative blobs */}
-        <div className="absolute -top-40 -right-40 w-96 h-96 bg-emerald-200/20 rounded-full blur-3xl" />
-        <div className="absolute -bottom-20 -left-20 w-72 h-72 bg-teal-200/20 rounded-full blur-3xl" />
-
-        <div className="relative bg-gradient-to-r from-emerald-700 to-emerald-500 text-white">
-          {/* Pattern overlay */}
-          <div
-            className="absolute inset-0 opacity-5"
-            style={{
-              backgroundImage:
-                'radial-gradient(circle at 1px 1px, white 1px, transparent 0)',
-              backgroundSize: '32px 32px',
-            }}
-          />
-
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-12 md:pt-36 md:pb-16 lg:pt-40 lg:pb-20">
-            <div className="flex items-center gap-3 mb-4 sm:mb-6">
-              <ShieldCheck className="h-10 w-10 text-emerald-300" />
-              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold">Platform Admin Dashboard</h1>
-            </div>
-            <p className="text-lg text-emerald-100/70 max-w-3xl leading-relaxed">
-              Approve NGO identities, review platform users, monitor donations, and oversee events.
-            </p>
-          </div>
+    <>
+      {/* Welcome banner */}
+      <div className="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-100 rounded-2xl p-6 mb-8 flex items-center gap-4">
+        <ShieldCheck className="h-10 w-10 text-emerald-600" />
+        <div>
+          <h2 className="text-2xl font-bold text-slate-800 mb-1">Platform Admin Dashboard</h2>
+          <p className="text-slate-500">Approve NGO identities, review platform users, monitor donations, and oversee events.</p>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden mb-8">
-          <div className="flex overflow-x-auto">
-            {tabs.map((tab) => (
-              <button
-                key={tab}
-                onClick={() => setActiveTab(tab)}
-                className={`px-5 py-4 font-semibold capitalize whitespace-nowrap ${
-                  activeTab === tab
-                    ? 'text-slate-900 border-b-2 border-emerald-600'
-                    : 'text-slate-500 hover:text-slate-800'
-                }`}
-              >
-                {tab}
-              </button>
-            ))}
-          </div>
-        </div>
-
+      <div className="max-w-7xl mx-auto">
         {activeTab === 'overview' && (
           <div className="space-y-8">
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -265,11 +242,40 @@ export default function AdminDashboard() {
             />
           </div>
         )}
+        {activeTab === 'map' && (
+          <AdminMapTab events={events} />
+        )}
       </div>
-    </div>
+    </>
   );
 }
 
+function AdminMapTab({ events }) {
+  const navigate = useNavigate();
+  return (
+    <div>
+      <div className="mb-6">
+        <h2 className="text-xl font-bold text-slate-900 dark:text-white">All Events Map</h2>
+        <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
+          Platform-wide view of all {events.length} event{events.length !== 1 ? 's' : ''}. Map auto-zooms to the event distribution.
+        </p>
+      </div>
+      {events.length === 0 ? (
+        <div className="text-center py-16 bg-white dark:bg-slate-900 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400">
+          <MapIcon className="h-12 w-12 mx-auto mb-3 opacity-40" />
+          <p className="text-lg font-medium">No events with location data yet.</p>
+        </div>
+      ) : (
+        <EventsMapView
+          events={events}
+          height="560px"
+          role="admin"
+          onViewEvent={(id) => navigate(`/events/${id}`)}
+        />
+      )}
+    </div>
+  );
+}
 function ApplicationCard({ application, note, onNoteChange, onApprove, onReject }) {
   const isPending = application.verificationStatus === 'pending';
   return (

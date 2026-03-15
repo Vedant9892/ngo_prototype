@@ -47,11 +47,27 @@ function getEventStatus(event) {
 }
 
 /** Re-centres the map whenever `center` changes */
+/** Re-centres the map whenever `center` changes */
 function MapRecentrer({ center, zoom }) {
   const map = useMap();
   useEffect(() => {
     if (center) map.setView(center, zoom ?? 13);
   }, [center, zoom, map]);
+  return null;
+}
+
+/** Automatically fit the map viewport to all markers (density-aware zoom) */
+function FitBoundsToMarkers({ markers }) {
+  const map = useMap();
+  useEffect(() => {
+    if (!markers || markers.length === 0) return;
+    if (markers.length === 1) {
+      map.setView([markers[0].lat, markers[0].lng], 13);
+      return;
+    }
+    const bounds = L.latLngBounds(markers.map((m) => [m.lat, m.lng]));
+    map.fitBounds(bounds, { padding: [48, 48], maxZoom: 14 });
+  }, [markers, map]);
   return null;
 }
 
@@ -147,6 +163,7 @@ export default function EventsMapView({
       ? [markers[0].lat, markers[0].lng]
       : defaultCenter;
 
+  // Initial zoom — FitBoundsToMarkers overrides this once markers resolve
   const mapZoom = markers.length > 0 ? 11 : defaultZoom;
 
   const handleSaveCoords = useCallback(async () => {
@@ -194,7 +211,7 @@ export default function EventsMapView({
           attribution='&copy; <a href="https://openstreetmap.org">OpenStreetMap</a> contributors'
           maxZoom={19}
         />
-        <MapRecentrer center={mapCenter} zoom={mapZoom} />
+        <FitBoundsToMarkers markers={markers} />
 
         {markers.map(({ eventId, lat, lng, event, geocoded }) => {
           const status = getEventStatus(event);

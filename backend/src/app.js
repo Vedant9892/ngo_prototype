@@ -1,6 +1,5 @@
 import express from 'express';
 import cors from 'cors';
-import { connectDB } from './config/db.js';
 
 import authRoutes from './routes/auth.routes.js';
 import userRoutes from './routes/user.routes.js';
@@ -19,8 +18,6 @@ import { errorHandler } from './middlewares/error.middleware.js';
 
 const app = express();
 
-//  CONNECT DATABASE
-await connectDB();
 
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json({ limit: '10mb' }));

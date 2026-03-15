@@ -106,7 +106,7 @@ function buildSystemPrompt(role, retrievedChunks) {
     .map((c, i) => `[${i + 1}] ${c.title}\n${c.content}`)
     .join('\n\n');
 
-  return `You are an AI assistant for the NGO_dmce volunteer management platform.
+  return `You are an AI assistant for the Seva Setu volunteer management platform.
 
 You are given:
 1) The role of the user: ${role}

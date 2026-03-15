@@ -1,4 +1,8 @@
 {
   "version": 2,
-  "rewrites": [{ "source": "/api/(.*)", "destination": "/api" }]
+  "functions": {
+    "api/[[...path]].js": {
+      "maxDuration": 30
+    }
+  }
 }

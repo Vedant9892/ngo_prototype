@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Users, Calendar, TrendingUp, Clock, Plus, Edit, Trash2, Eye, UserCheck, Download, FileText, Map, ChevronDown, ChevronUp, User, Target, Activity, AlertCircle, Lightbulb, MessageSquare, BarChart3 } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Users, Calendar, TrendingUp, Clock, Plus, Edit, Trash2, Eye, UserCheck, Download, FileText, Map, ChevronDown, ChevronUp, User, Target, Activity, AlertCircle, Lightbulb, MessageSquare, BarChart3, Building2, Gift, Heart } from 'lucide-react';
 import {
   getNGOStats,
   getNGOEvents,
@@ -11,6 +11,7 @@ import {
   getAdminReports,
   generateNgoImprovementReport,
 } from '../../services/eventService';
+import { getDonationFeed, getNGODonationHub, createDonationNeed, requestDonationOffer } from '../../services/donationService';
 import Loader from '../../components/ui/Loader';
 import ManageCoordinatorsTab from './ManageCoordinatorsTab';
 import EditEventModal from './EditEventModal';
@@ -21,6 +22,7 @@ function getEventId(event) {
 }
 
 export default function NGODashboard() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState('overview');
   const [stats, setStats] = useState(null);
   const [events, setEvents] = useState([]);
@@ -66,9 +68,19 @@ export default function NGODashboard() {
     return () => { cancelled = true; };
   }, []);
 
+  useEffect(() => {
+    const requestedTab = searchParams.get('tab');
+    const allowedTabs = ['overview', 'events', 'map', 'registrations', 'coordinators', 'attendance', 'reports', 'donations'];
+    const nextTab = allowedTabs.includes(requestedTab) ? requestedTab : 'overview';
+    if (requestedTab !== nextTab) {
+      setSearchParams({ tab: nextTab }, { replace: true });
+    }
+    setActiveTab(nextTab);
+  }, [searchParams, setSearchParams]);
+
   if (loading) {
     return (
-      <div className="theme-shell flex items-center justify-center">
+      <div className="bg-white dark:bg-slate-950 flex items-center justify-center min-h-[60vh]">
         <Loader size="lg" />
       </div>
     );
@@ -76,12 +88,12 @@ export default function NGODashboard() {
 
   if (error) {
     return (
-      <div className="theme-shell flex items-center justify-center">
+      <div className="bg-white dark:bg-slate-950 flex items-center justify-center min-h-[60vh]">
         <div className="text-center">
-          <p className="text-red-600 text-lg mb-4">{error}</p>
+          <p className="text-red-600 dark:text-red-400 text-lg mb-4">{error}</p>
           <button
             onClick={() => window.location.reload()}
-            className="px-6 py-2 bg-emerald-700 text-white rounded-lg hover:bg-emerald-800"
+            className="px-6 py-2 bg-emerald-700 dark:bg-emerald-600 text-white rounded-lg hover:bg-emerald-800 dark:hover:bg-emerald-700 transition-colors"
           >
             Retry
           </button>
@@ -98,70 +110,34 @@ export default function NGODashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* ════════════ Hero Section ════════════ */}
-      <div className="relative overflow-hidden mb-8">
-        {/* Decorative blobs */}
-        <div className="absolute -top-40 -right-40 w-96 h-96 bg-emerald-200/20 rounded-full blur-3xl" />
-        <div className="absolute -bottom-20 -left-20 w-72 h-72 bg-teal-200/20 rounded-full blur-3xl" />
-
-        <div className="relative bg-gradient-to-r from-emerald-700 to-emerald-500 text-white">
-          {/* Pattern overlay */}
-          <div
-            className="absolute inset-0 opacity-5"
-            style={{
-              backgroundImage:
-                'radial-gradient(circle at 1px 1px, white 1px, transparent 0)',
-              backgroundSize: '32px 32px',
-            }}
-          />
-
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-12 md:pt-36 md:pb-16 lg:pt-40 lg:pb-20">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
-              <div className="max-w-2xl">
-                <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 sm:mb-6">NGO Dashboard</h1>
-                <p className="text-lg text-emerald-100/70 max-w-3xl leading-relaxed">
-                  Manage your events and track volunteer engagement
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-3">
-                <Link
-                  to="/ngo/profile"
-                  className="inline-flex items-center px-5 py-3 border border-white/60 text-white font-semibold rounded-xl hover:bg-white/10 transition-all"
-                >
-                  NGO Profile
-                </Link>
-                <Link
-                  to="/create-event"
-                  className="inline-flex items-center px-6 py-3 bg-white text-emerald-800 font-bold rounded-xl hover:shadow-xl hover:shadow-white/10 transition-all hover:scale-105 active:scale-100"
-                >
-                  <Plus className="h-5 w-5 mr-2" />
-                  Host Event
-                </Link>
-              </div>
-            </div>
+    <>
+      {/* Welcome banner */}
+      <div className="bg-gradient-to-r from-emerald-50 to-teal-50 dark:from-slate-900 dark:to-slate-800 border border-emerald-100 dark:border-slate-700 rounded-2xl p-6 mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-colors">
+        <div className="flex items-center gap-4">
+          <Building2 className="h-10 w-10 text-emerald-600 dark:text-emerald-400" />
+          <div>
+            <h2 className="text-2xl font-bold text-slate-800 dark:text-white mb-1">NGO Dashboard</h2>
+            <p className="text-slate-500 dark:text-slate-400">Manage your events and track volunteer engagement</p>
           </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            to="/profile/ngo"
+            className="inline-flex items-center px-4 py-2 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 font-semibold rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-all"
+          >
+            NGO Profile
+          </Link>
+          <Link
+            to="/create-event"
+            className="inline-flex items-center px-5 py-2 bg-emerald-700 dark:bg-emerald-600 text-white font-bold rounded-lg hover:shadow-lg dark:hover:shadow-emerald-900/40 transition-all"
+          >
+            <Plus className="h-4 w-4 mr-2" />
+            Host Event
+          </Link>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-white rounded-lg shadow-sm mb-8 overflow-hidden">
-          <div className="flex overflow-x-auto border-b -mb-px" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-            {['overview', 'events', 'map', 'registrations', 'coordinators', 'attendance', 'reports'].map((tab) => (
-              <button
-                key={tab}
-                onClick={() => setActiveTab(tab)}
-                className={`flex-shrink-0 px-4 sm:px-6 py-4 font-semibold transition-colors capitalize whitespace-nowrap ${activeTab === tab
-                  ? 'text-emerald-700 border-b-2 border-emerald-700'
-                  : 'text-gray-600 hover:text-gray-900'
-                  }`}
-              >
-                {tab === 'events' ? 'Events' : tab === 'coordinators' ? 'Coordinators' : tab === 'map' ? 'Event Map' : tab}
-              </button>
-            ))}
-          </div>
-        </div>
-
+      <div className="max-w-7xl mx-auto">
         {activeTab === 'overview' && <OverviewTab stats={statValues} events={events} />}
         {activeTab === 'events' && (
           <ManageEventsTab
@@ -179,8 +155,9 @@ export default function NGODashboard() {
         )}
         {activeTab === 'attendance' && <AttendanceTab events={events} />}
         {activeTab === 'reports' && <ReportsTab events={events} registrations={registrations} />}
+        {activeTab === 'donations' && <NGODonationsTab />}
       </div>
-    </div>
+    </>
   );
 }
 
@@ -1154,6 +1131,221 @@ function NGOMapTab({ events, onRefresh }) {
           onUpdateCoords={handleUpdateCoords}
           onViewEvent={(id) => navigate(`/events/${id}`)}
         />
+      )}
+    </div>
+  );
+}
+
+const emptyNeedForm = {
+  title: '', category: '', quantity: 1, unit: 'items',
+  description: '', urgency: 'medium', location: '', neededBy: '',
+};
+
+function NGODonationsTab() {
+  const [feed, setFeed] = useState({ offers: [], needs: [] });
+  const [myHub, setMyHub] = useState({ needs: [], requests: [] });
+  const [form, setNeedForm] = useState(emptyNeedForm);
+  const [requestDrafts, setRequestDrafts] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [requesting, setRequesting] = useState('');
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+
+  const loadData = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const [feedData, hubData] = await Promise.all([getDonationFeed(), getNGODonationHub()]);
+      setFeed(feedData || { offers: [], needs: [] });
+      setMyHub(hubData || { needs: [], requests: [] });
+    } catch (err) {
+      setError(err.response?.data?.message || err.message || 'Failed to load donations');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { loadData(); }, []);
+
+  const handleSubmitNeed = async (e) => {
+    e.preventDefault();
+    setSubmitting(true); setError(''); setSuccess('');
+    try {
+      await createDonationNeed({ ...form, quantity: Number(form.quantity) });
+      setNeedForm(emptyNeedForm);
+      setSuccess('Need posted successfully!');
+      await loadData();
+    } catch (err) {
+      setError(err.response?.data?.message || err.message || 'Failed to post need');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleRequest = async (offerId) => {
+    setRequesting(offerId);
+    setError('');
+    try {
+      await requestDonationOffer(offerId, requestDrafts[offerId] || {});
+      setRequestDrafts((prev) => ({ ...prev, [offerId]: { message: '' } }));
+      setSuccess('Donation requested successfully!');
+      await loadData();
+    } catch (err) {
+      setError(err.response?.data?.message || err.message || 'Failed to request donation');
+    } finally {
+      setRequesting('');
+    }
+  };
+
+  const field = (label, key, type = 'text', placeholder = '') => (
+    <div>
+      <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">{label}</label>
+      <input
+        type={type}
+        value={form[key]}
+        onChange={(e) => setNeedForm((p) => ({ ...p, [key]: e.target.value }))}
+        placeholder={placeholder}
+        className="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+      />
+    </div>
+  );
+
+  if (loading) return <div className="flex justify-center py-16"><Loader size="lg" /></div>;
+
+  return (
+    <div className="space-y-6">
+      {error && <div className="rounded-xl bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 px-5 py-4 border border-red-100 dark:border-red-800">{error}</div>}
+      {success && <div className="rounded-xl bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 px-5 py-4 border border-emerald-100 dark:border-emerald-800">{success}</div>}
+
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        {/* Post a need */}
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+          <div className="px-6 py-5 border-b border-slate-200 dark:border-slate-700 flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-teal-100 dark:bg-teal-900/40 flex items-center justify-center">
+              <Building2 className="h-5 w-5 text-teal-700 dark:text-teal-400" />
+            </div>
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">Post a Need</h2>
+          </div>
+          <div className="p-6">
+            <form onSubmit={handleSubmitNeed} className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                {field('Item needed *', 'title', 'text', 'Blankets, food packets…')}
+                {field('Category *', 'category', 'text', 'Clothing, Food, Books…')}
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                {field('Quantity', 'quantity', 'number')}
+                {field('Unit', 'unit', 'text', 'bags, boxes, pcs')}
+              </div>
+              {field('Location', 'location', 'text', 'City or collection area')}
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Urgency</label>
+                  <select
+                    value={form.urgency}
+                    onChange={(e) => setNeedForm((p) => ({ ...p, urgency: e.target.value }))}
+                    className="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  >
+                    <option value="low">Low</option>
+                    <option value="medium">Medium</option>
+                    <option value="high">High</option>
+                  </select>
+                </div>
+                {field('Needed by', 'neededBy', 'date')}
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Description</label>
+                <textarea
+                  rows={3}
+                  value={form.description}
+                  onChange={(e) => setNeedForm((p) => ({ ...p, description: e.target.value }))}
+                  placeholder="Additional details about the need"
+                  className="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={submitting || !form.title || !form.category}
+                className="w-full py-2.5 bg-teal-700 hover:bg-teal-800 text-white font-semibold rounded-xl transition-colors disabled:opacity-50"
+              >
+                {submitting ? 'Posting…' : 'Post Need'}
+              </button>
+            </form>
+          </div>
+        </div>
+
+        {/* Volunteer offers available */}
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+          <div className="px-6 py-5 border-b border-slate-200 dark:border-slate-700 flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 flex items-center justify-center">
+              <Gift className="h-5 w-5 text-emerald-700 dark:text-emerald-400" />
+            </div>
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">Volunteer Offers Available</h2>
+          </div>
+          <div className="p-6 space-y-3 max-h-[480px] overflow-y-auto">
+            {feed.offers.length === 0 ? (
+              <p className="text-slate-500 dark:text-slate-400 text-sm text-center py-8">No volunteer offers available right now.</p>
+            ) : feed.offers.map((offer) => (
+              <div key={offer._id} className="bg-slate-50 dark:bg-slate-800 rounded-xl p-4 border border-slate-100 dark:border-slate-700 space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="font-semibold text-slate-900 dark:text-white">{offer.title}</div>
+                    <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      {offer.quantity} {offer.unit} · {offer.condition} · {offer.location || 'Location TBD'}
+                    </div>
+                  </div>
+                  <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-400 shrink-0">
+                    {offer.status}
+                  </span>
+                </div>
+                {offer.status === 'available' && (
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={requestDrafts[offer._id]?.message || ''}
+                      onChange={(e) => setRequestDrafts((p) => ({ ...p, [offer._id]: { message: e.target.value } }))}
+                      placeholder="Optional message to donor"
+                      className="flex-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-900 dark:text-white"
+                    />
+                    <button
+                      onClick={() => handleRequest(offer._id)}
+                      disabled={requesting === offer._id}
+                      className="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold rounded-lg transition-colors disabled:opacity-50 shrink-0"
+                    >
+                      {requesting === offer._id ? '…' : 'Request'}
+                    </button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* My posted needs */}
+      {myHub.needs?.length > 0 && (
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+          <div className="px-6 py-5 border-b border-slate-200 dark:border-slate-700">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">My Posted Needs</h2>
+          </div>
+          <div className="divide-y divide-slate-100 dark:divide-slate-800">
+            {myHub.needs.map((need) => (
+              <div key={need._id} className="px-6 py-4 flex items-center justify-between gap-4">
+                <div>
+                  <div className="font-semibold text-slate-900 dark:text-white">{need.title}</div>
+                  <div className="text-sm text-slate-500 dark:text-slate-400">{need.quantity} {need.unit} · {need.category}</div>
+                </div>
+                <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                  need.status === 'open' ? 'bg-teal-100 text-teal-700' :
+                  need.status === 'fulfilled' ? 'bg-blue-100 text-blue-700' :
+                  'bg-slate-100 text-slate-600'
+                }`}>
+                  {need.status}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
       )}
     </div>
   );

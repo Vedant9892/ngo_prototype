@@ -69,49 +69,70 @@ export default function EventsMapPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-gradient-to-r from-emerald-700 to-emerald-500 text-white py-8 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-              <h1 className="text-3xl font-bold mb-1 flex items-center gap-2">
-                <Map className="h-8 w-8" />
-                Events Map
-              </h1>
-              <p className="text-emerald-100">Explore all events near you on the map and sign up directly.</p>
-            </div>
-            <Link
-              to="/events"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-emerald-700 font-semibold rounded-lg hover:shadow-lg transition-all"
-            >
-              <List className="h-4 w-4" />
-              List View
-            </Link>
-          </div>
+    <div className="min-h-screen bg-gray-50 dark:bg-slate-950 transition-colors duration-300">
+      {/* ════════════ Hero Section ════════════ */}
+      <div className="relative overflow-hidden mb-6">
+        {/* Decorative blobs */}
+        <div className="absolute -top-40 -right-40 w-96 h-96 bg-emerald-200/20 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-20 -left-20 w-72 h-72 bg-teal-200/20 rounded-full blur-3xl pointer-events-none" />
 
-          {/* Search & Filter bar */}
-          <div className="mt-6 flex flex-col sm:flex-row gap-3">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-emerald-300" />
-              <input
-                type="text"
-                placeholder="Search by event name or location…"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-9 pr-4 py-2.5 rounded-lg bg-white/15 text-white placeholder-emerald-200 border border-white/30 focus:outline-none focus:ring-2 focus:ring-white/50"
-              />
+        <div className="relative bg-gradient-to-r from-emerald-700 to-emerald-500 text-white pt-28 pb-12 px-4 sm:px-6 lg:px-8">
+          <div
+            className="absolute inset-0 opacity-5 pointer-events-none"
+            style={{
+              backgroundImage: 'radial-gradient(circle at 1px 1px, white 1px, transparent 0)',
+              backgroundSize: '32px 32px',
+            }}
+          />
+          <div className="relative max-w-7xl mx-auto">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div>
+                <h1 className="text-3xl sm:text-4xl font-bold mb-2 flex items-center gap-2">
+                  <Map className="h-8 w-8 text-emerald-200" />
+                  Events Map
+                </h1>
+                <p className="text-emerald-100 max-w-xl text-lg">Explore all events near you on the map and sign up directly. Find opportunities to make a difference in your community.</p>
+              </div>
+              <Link
+                to="/events"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-white text-emerald-800 font-bold rounded-xl hover:shadow-xl hover:shadow-white/10 transition-all hover:-translate-y-0.5"
+              >
+                <List className="h-5 w-5" />
+                List View
+              </Link>
             </div>
-            <select
-              value={modeFilter}
-              onChange={(e) => setModeFilter(e.target.value)}
-              className="px-4 py-2.5 rounded-lg bg-white/15 text-white border border-white/30 focus:outline-none focus:ring-2 focus:ring-white/50"
-            >
-              <option value="">All Modes</option>
-              <option value="Offline">Offline</option>
-              <option value="Online">Online</option>
-              <option value="Hybrid">Hybrid</option>
-            </select>
+
+            {/* Search & Filter bar */}
+            <div className="mt-8 flex flex-col sm:flex-row gap-3">
+              <div className="relative w-full max-w-lg group">
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400 group-focus-within:text-emerald-500 transition-colors" />
+                <input
+                  type="text"
+                  placeholder="Search events or locations..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="w-full pl-12 pr-4 py-3.5 bg-white dark:bg-slate-900 border-2 border-transparent focus:border-emerald-200 dark:focus:border-emerald-800 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/10 shadow-lg shadow-emerald-900/5 dark:shadow-none transition-all font-medium"
+                />
+              </div>
+
+              {/* Mode Filter */}
+              <select
+                value={modeFilter}
+                onChange={(e) => setModeFilter(e.target.value)}
+                className="w-full sm:w-48 px-4 py-3.5 bg-white dark:bg-slate-900 border-2 border-transparent focus:border-emerald-200 dark:focus:border-emerald-800 rounded-xl text-gray-700 dark:text-gray-300 font-semibold focus:outline-none focus:ring-4 focus:ring-emerald-500/10 shadow-lg shadow-emerald-900/5 dark:shadow-none appearance-none transition-all cursor-pointer"
+                style={{
+                  backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M5 8l5 5 5-5'/%3e%3c/svg%3e")`,
+                  backgroundPosition: 'right 1rem center',
+                  backgroundRepeat: 'no-repeat',
+                  backgroundSize: '1.25em 1.25em',
+                  paddingRight: '2.5rem'
+                }}
+              >
+                <option value="">All Modes</option>
+                <option value="Offline">Offline Only</option>
+                <option value="Hybrid">Hybrid Included</option>
+              </select>
+            </div>
           </div>
         </div>
       </div>
@@ -158,7 +179,7 @@ export default function EventsMapPage() {
               Retry
             </button>
           </div>
-        ) : filtered.length === 0 ? (
+        ) : (
           <div className="text-center py-20 text-gray-500">
             <Map className="h-14 w-14 mx-auto mb-3 text-gray-300" />
             <p className="text-lg">No events match your search.</p>
@@ -171,15 +192,25 @@ export default function EventsMapPage() {
               </button>
             ) : null}
           </div>
-        ) : (
-          <EventsMapView
-            events={filtered}
-            height="600px"
-            role={user?.role === 'volunteer' ? 'volunteer' : 'public'}
+        )}
+
+        {/* Map Area */}
+        <div className="mt-6 bg-white dark:bg-slate-900 p-2 sm:p-4 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-800 relative z-0 relative isolate">
+          {filtered.length === 0 && !loading && !error && (
+            <div className="absolute inset-x-0 top-8 z-10 flex justify-center pointer-events-none">
+              <div className="bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-400 px-4 py-2 rounded-lg font-semibold shadow-lg text-sm border border-amber-200 dark:border-amber-800 backdrop-blur-md flex items-center gap-2">
+                <Filter className="w-4 h-4" /> No events match your search. Map shows all active venues.
+              </div>
+            </div>
+          )}
+          
+          <EventsMapView 
+            events={filtered.length > 0 ? filtered : events} 
+            role={user?.role || 'volunteer'}
             onRegister={handleRegister}
             onViewEvent={(id) => navigate(`/events/${id}`)}
           />
-        )}
+        </div>
 
         {/* Summary */}
         {!loading && !error && filtered.length > 0 && (

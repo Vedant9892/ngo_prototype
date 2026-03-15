@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { Calendar, Clock, Award, TrendingUp, MapPin, Download, Camera, User } from 'lucide-react';
+import { Link, useSearchParams, useNavigate } from 'react-router-dom';
+import { Calendar, Clock, Award, TrendingUp, MapPin, Download, Camera, User, Gift, Building2, Map } from 'lucide-react';
 import {
   getVolunteerStats,
   getVolunteerEvents,
@@ -8,7 +8,10 @@ import {
   downloadVolunteerCertificate,
   acceptOffer,
   declineOffer,
+  getEvents,
 } from '../../services/eventService';
+import { getDonationFeed, getVolunteerDonationHub, createDonationOffer } from '../../services/donationService';
+import EventsMapView from '../../components/map/EventsMapView';
 import Loader from '../../components/ui/Loader';
 
 function getEventId(event) {
@@ -16,6 +19,7 @@ function getEventId(event) {
 }
 
 export default function VolunteerDashboard() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState('dashboard');
   const [stats, setStats] = useState(null);
   const [registeredEvents, setRegisteredEvents] = useState([]);
@@ -57,9 +61,19 @@ export default function VolunteerDashboard() {
     return () => { cancelled = true; };
   }, []);
 
+  useEffect(() => {
+    const requestedTab = searchParams.get('tab');
+    const allowedTabs = ['dashboard', 'events', 'map', 'certificates', 'profile', 'donations'];
+    const nextTab = allowedTabs.includes(requestedTab) ? requestedTab : 'dashboard';
+    if (requestedTab !== nextTab) {
+      setSearchParams({ tab: nextTab }, { replace: true });
+    }
+    setActiveTab(nextTab);
+  }, [searchParams, setSearchParams]);
+
   if (loading) {
     return (
-      <div className="theme-shell flex items-center justify-center">
+      <div className="bg-white dark:bg-slate-950 flex items-center justify-center min-h-[60vh]">
         <Loader size="lg" />
       </div>
     );
@@ -67,12 +81,12 @@ export default function VolunteerDashboard() {
 
   if (error) {
     return (
-      <div className="theme-shell flex items-center justify-center">
+      <div className="bg-white dark:bg-slate-950 flex items-center justify-center min-h-[60vh]">
         <div className="text-center">
-          <p className="text-red-600 text-lg mb-4">{error}</p>
+          <p className="text-red-600 dark:text-red-400 text-lg mb-4">{error}</p>
           <button
             onClick={() => window.location.reload()}
-            className="px-6 py-2 bg-emerald-700 text-white rounded-lg hover:bg-emerald-800"
+            className="px-6 py-2 bg-emerald-700 dark:bg-emerald-600 text-white rounded-lg hover:bg-emerald-800 dark:hover:bg-emerald-700 transition-all font-semibold"
           >
             Retry
           </button>
@@ -89,51 +103,12 @@ export default function VolunteerDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* ════════════ Hero Section ════════════ */}
-      <div className="relative overflow-hidden mb-8">
-        {/* Decorative blobs */}
-        <div className="absolute -top-40 -right-40 w-96 h-96 bg-emerald-200/20 rounded-full blur-3xl" />
-        <div className="absolute -bottom-20 -left-20 w-72 h-72 bg-teal-200/20 rounded-full blur-3xl" />
-
-        <div className="relative bg-gradient-to-r from-emerald-700 to-emerald-500 text-white">
-          {/* Pattern overlay */}
-          <div
-            className="absolute inset-0 opacity-5"
-            style={{
-              backgroundImage:
-                'radial-gradient(circle at 1px 1px, white 1px, transparent 0)',
-              backgroundSize: '32px 32px',
-            }}
-          />
-          
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-12 md:pt-36 md:pb-16 lg:pt-40 lg:pb-20">
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 sm:mb-6">Volunteer Dashboard</h1>
-            <p className="text-lg text-emerald-100/70 max-w-3xl leading-relaxed">
-              Track your impact and manage your volunteering journey
-            </p>
-          </div>
-        </div>
+    <>
+      {/* Welcome banner */}
+      <div className="bg-gradient-to-r from-emerald-50 to-teal-50 dark:from-slate-900 dark:to-slate-800 border border-emerald-100 dark:border-slate-700 rounded-2xl p-6 mb-8 transition-colors">
+        <h2 className="text-2xl font-bold text-slate-800 dark:text-white mb-1">Welcome back! 👋</h2>
+        <p className="text-slate-500 dark:text-slate-400">Track your impact and manage your volunteering journey.</p>
       </div>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-white rounded-lg shadow-sm mb-8 overflow-hidden">
-          <div className="flex overflow-x-auto border-b scrollbar-thin -mb-px" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-            {['dashboard', 'events', 'certificates', 'profile'].map((tab) => (
-              <button
-                key={tab}
-                onClick={() => setActiveTab(tab)}
-                className={`theme-tab ${
-                  activeTab === tab
-                    ? 'theme-tab-active'
-                    : ''
-                }`}
-              >
-                {tab === 'events' ? 'My Events' : tab}
-              </button>
-            ))}
-          </div>
-        </div>
 
         {activeTab === 'dashboard' && (
           <DashboardTab
@@ -155,10 +130,11 @@ export default function VolunteerDashboard() {
             }
           />
         )}
+        {activeTab === 'map' && <VolunteerMapTab />}
         {activeTab === 'certificates' && <CertificatesTab certificates={certificates} />}
         {activeTab === 'profile' && <ProfileTab />}
-      </div>
-    </div>
+        {activeTab === 'donations' && <VolunteerDonationsTab />}
+    </>
   );
 }
 
@@ -713,6 +689,234 @@ function ProfileTab() {
           </button>
         </div>
       </div>
+    </div>
+  );
+}
+
+function VolunteerMapTab() {
+  const navigate = useNavigate();
+  const [events, setEvents] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    getEvents()
+      .then((data) => { if (!cancelled) setEvents(Array.isArray(data) ? data : []); })
+      .catch((err) => { if (!cancelled) setError(err.message || 'Failed to load events'); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, []);
+
+  if (loading) return <div className="flex justify-center py-16"><Loader size="lg" /></div>;
+
+  return (
+    <div>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+        <div>
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">Events Near You</h2>
+          <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
+            Explore all upcoming events on the map. Click a pin to view details and register.
+          </p>
+        </div>
+      </div>
+      {error && (
+        <div className="rounded-xl bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 px-5 py-4 mb-4 border border-red-100 dark:border-red-800">
+          {error}
+        </div>
+      )}
+      {events.length === 0 && !error ? (
+        <div className="text-center py-16 bg-white dark:bg-slate-900 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400">
+          <Map className="h-12 w-12 mx-auto mb-3 opacity-40" />
+          <p className="text-lg font-medium">No events with location data yet.</p>
+          <p className="text-sm mt-1">Check back soon for events near you.</p>
+        </div>
+      ) : (
+        <EventsMapView
+          events={events}
+          height="540px"
+          role="volunteer"
+          onViewEvent={(id) => navigate(`/events/${id}`)}
+        />
+      )}
+    </div>
+  );
+}
+
+const emptyOfferForm = {
+  title: '', category: '', quantity: 1, unit: 'items',
+  description: '', condition: 'Good', location: '',
+};
+
+function VolunteerDonationsTab() {
+  const [feed, setFeed] = useState({ offers: [], needs: [] });
+  const [myHub, setMyHub] = useState({ offers: [], requests: [] });
+  const [form, setForm] = useState(emptyOfferForm);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+
+  const loadData = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const [feedData, hubData] = await Promise.all([getDonationFeed(), getVolunteerDonationHub()]);
+      setFeed(feedData || { offers: [], needs: [] });
+      setMyHub(hubData || { offers: [], requests: [] });
+    } catch (err) {
+      setError(err.response?.data?.message || err.message || 'Failed to load donations');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { loadData(); }, []);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setSubmitting(true); setError(''); setSuccess('');
+    try {
+      await createDonationOffer({ ...form, quantity: Number(form.quantity) });
+      setForm(emptyOfferForm);
+      setSuccess('Donation offer posted successfully!');
+      await loadData();
+    } catch (err) {
+      setError(err.response?.data?.message || err.message || 'Failed to post offer');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const field = (label, key, type = 'text', placeholder = '') => (
+    <div>
+      <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">{label}</label>
+      <input
+        type={type}
+        value={form[key]}
+        onChange={(e) => setForm((p) => ({ ...p, [key]: e.target.value }))}
+        placeholder={placeholder}
+        className="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+      />
+    </div>
+  );
+
+  if (loading) return <div className="flex justify-center py-16"><Loader size="lg" /></div>;
+
+  return (
+    <div className="space-y-6">
+      {error && <div className="rounded-xl bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 px-5 py-4 border border-red-100 dark:border-red-800">{error}</div>}
+      {success && <div className="rounded-xl bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 px-5 py-4 border border-emerald-100 dark:border-emerald-800">{success}</div>}
+
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        {/* Post a donation offer */}
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+          <div className="px-6 py-5 border-b border-slate-200 dark:border-slate-700 flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 flex items-center justify-center">
+              <Gift className="h-5 w-5 text-emerald-700 dark:text-emerald-400" />
+            </div>
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">Post a Donation Offer</h2>
+          </div>
+          <div className="p-6">
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                {field('Donation item *', 'title', 'text', 'Clothes, books, blankets…')}
+                {field('Category *', 'category', 'text', 'Clothing, Food, Books…')}
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                {field('Quantity', 'quantity', 'number')}
+                {field('Unit', 'unit', 'text', 'bags, boxes, pcs')}
+              </div>
+              {field('Location / Pickup area', 'location', 'text', 'City or area')}
+              <div>
+                <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Condition</label>
+                <select
+                  value={form.condition}
+                  onChange={(e) => setForm((p) => ({ ...p, condition: e.target.value }))}
+                  className="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                >
+                  {['New', 'Like New', 'Good', 'Fair', 'Poor'].map((c) => (
+                    <option key={c} value={c}>{c}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Description</label>
+                <textarea
+                  rows={3}
+                  value={form.description}
+                  onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))}
+                  placeholder="Brief description of what you're donating"
+                  className="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={submitting || !form.title || !form.category}
+                className="w-full py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold rounded-xl transition-colors disabled:opacity-50"
+              >
+                {submitting ? 'Posting…' : 'Post Donation Offer'}
+              </button>
+            </form>
+          </div>
+        </div>
+
+        {/* What NGOs Need */}
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+          <div className="px-6 py-5 border-b border-slate-200 dark:border-slate-700 flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-teal-100 dark:bg-teal-900/40 flex items-center justify-center">
+              <Building2 className="h-5 w-5 text-teal-700 dark:text-teal-400" />
+            </div>
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">What NGOs Need</h2>
+          </div>
+          <div className="p-6 space-y-3 max-h-[420px] overflow-y-auto">
+            {feed.needs.length === 0 ? (
+              <p className="text-slate-500 dark:text-slate-400 text-sm text-center py-8">No NGO needs posted yet.</p>
+            ) : feed.needs.map((need) => (
+              <div key={need._id} className="bg-slate-50 dark:bg-slate-800 rounded-xl p-4 border border-slate-100 dark:border-slate-700">
+                <div className="font-semibold text-slate-900 dark:text-white">{need.title}</div>
+                <div className="text-sm text-slate-600 dark:text-slate-400 mt-0.5">
+                  {need.ngoId?.organization || need.ngoId?.name || 'NGO'}
+                </div>
+                <div className="flex items-center gap-3 mt-2 text-xs text-slate-500 dark:text-slate-500">
+                  <span>{need.quantity} {need.unit}</span>
+                  <span className={`px-2 py-0.5 rounded-full font-semibold ${need.urgency === 'high' ? 'bg-red-100 text-red-700' : need.urgency === 'low' ? 'bg-slate-100 text-slate-600' : 'bg-amber-100 text-amber-700'}`}>
+                    {need.urgency || 'medium'} urgency
+                  </span>
+                  {need.location && <span>{need.location}</span>}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* My active offers */}
+      {myHub.offers?.length > 0 && (
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+          <div className="px-6 py-5 border-b border-slate-200 dark:border-slate-700">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">My Donation Offers</h2>
+          </div>
+          <div className="divide-y divide-slate-100 dark:divide-slate-800">
+            {myHub.offers.map((offer) => (
+              <div key={offer._id} className="px-6 py-4 flex items-center justify-between gap-4">
+                <div>
+                  <div className="font-semibold text-slate-900 dark:text-white">{offer.title}</div>
+                  <div className="text-sm text-slate-500 dark:text-slate-400">{offer.quantity} {offer.unit} · {offer.category}</div>
+                </div>
+                <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                  offer.status === 'available' ? 'bg-emerald-100 text-emerald-700' :
+                  offer.status === 'fulfilled' ? 'bg-blue-100 text-blue-700' :
+                  'bg-amber-100 text-amber-700'
+                }`}>
+                  {offer.status}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
