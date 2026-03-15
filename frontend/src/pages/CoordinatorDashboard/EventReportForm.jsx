@@ -305,6 +305,7 @@ export default function EventReportForm({ event }) {
               className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:border-transparent resize-none disabled:opacity-60 disabled:bg-gray-100"
             />
           </FormField>
+
         </div>
 
         {/* Action Buttons */}

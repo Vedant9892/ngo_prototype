@@ -128,6 +128,15 @@ export const getCoordinatorEventVolunteers = async (eventId) => {
   }
 };
 
+export const getCoordinatorVolunteerRecommendations = async (eventId) => {
+  try {
+    const { data } = await api.get(`/coordinator/events/${eventId}/recommendations`);
+    return data?.data ?? { recommendations: [] };
+  } catch {
+    return { recommendations: [] };
+  }
+};
+
 export const getVolunteerProfileByCoordinator = async (volunteerId) => {
   const { data } = await api.get(`/coordinator/volunteer/${volunteerId}`);
   return data?.data ?? data;
@@ -272,6 +281,11 @@ export const getAdminReportByEvent = async (eventId) => {
   } catch {
     return null;
   }
+};
+
+export const generateNgoImprovementReport = async () => {
+  const { data } = await api.post('/ngo/reports/improvement-analysis');
+  return data?.data ?? null;
 };
 
 

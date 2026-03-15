@@ -31,6 +31,7 @@ function parseArrayField(val) {
 }
 
 const VALID_EXPERIENCE_LEVELS = ['Beginner', 'Intermediate', 'Advanced'];
+const VALID_GENDERS = ['male', 'female', 'other', 'prefer_not_to_say'];
 
 export const getProfile = asyncHandler(async (req, res) => {
   const user = await User.findById(req.user._id)
@@ -58,7 +59,7 @@ export const updateProfile = asyncHandler(async (req, res) => {
     });
   }
 
-  const { skills, experienceLevel, preferredRoles } = req.body;
+  const { skills, experienceLevel, preferredRoles, age, gender } = req.body;
 
   const updates = {};
   if (skills !== undefined) {
@@ -74,6 +75,29 @@ export const updateProfile = asyncHandler(async (req, res) => {
   }
   if (preferredRoles !== undefined) {
     updates.preferredRoles = parseArrayField(preferredRoles);
+  }
+  if (age !== undefined) {
+    const parsedAge = Number(age);
+    if (Number.isNaN(parsedAge) || parsedAge < 13 || parsedAge > 100) {
+      return res.status(400).json({
+        success: false,
+        message: 'Age must be a number between 13 and 100',
+      });
+    }
+    updates.age = parsedAge;
+  }
+  if (gender !== undefined) {
+    const normalized = typeof gender === 'string' ? gender.trim().toLowerCase() : '';
+    if (!normalized) {
+      updates.gender = null;
+    } else if (VALID_GENDERS.includes(normalized)) {
+      updates.gender = normalized;
+    } else {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid gender value',
+      });
+    }
   }
   if (req.body.profileImage !== undefined) {
     const val = typeof req.body.profileImage === 'string' ? req.body.profileImage.trim() : '';

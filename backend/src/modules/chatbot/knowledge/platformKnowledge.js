@@ -313,4 +313,61 @@ Click the "Stats" link in the Admin Dashboard navigation to access this page.`,
 - Page looks broken: Try clearing browser cache or using a different browser.
 For persistent issues, contact the platform admin.`,
   },
+  {
+    id: 'vol-006',
+    role: 'volunteer',
+    category: 'profile',
+    title: 'How to update age and gender in Volunteer Profile',
+    content: `Volunteers can update age and gender from their profile page:
+1. Open My Profile.
+2. In the Overview section, find Demographics.
+3. Select age and gender.
+4. Click Save Age & Gender.
+Allowed gender values are Male, Female, Other, and Prefer not to say.`,
+  },
+  {
+    id: 'org-007',
+    role: 'organizer',
+    category: 'ml',
+    title: 'Best Volunteer (ML) recommendations tab',
+    content: `Coordinators can use the Best Volunteers (ML) tab in the Coordinator Dashboard.
+It ranks volunteers for a selected event based on attendance rate, certifications, feedback ratings, event-type fit, and participation history.
+The current implementation is dummy-augmented for testing, so ranking is available even with partial live data.`,
+  },
+  {
+    id: 'org-008',
+    role: 'organizer',
+    category: 'reports',
+    title: 'Coordinator report submission is AI-refined but not expanded',
+    content: `When coordinators save/send an event report, the system refines language and structure using Gemini.
+Important constraints:
+- no new data is added
+- no extra suggestions are inserted
+- original facts and intent are preserved
+This keeps final reports polished and structured without AI hallucinated content.`,
+  },
+  {
+    id: 'org-009',
+    role: 'organizer',
+    category: 'reports',
+    title: 'NGO improvement report generation',
+    content: `In NGO Dashboard → Reports, NGOs can generate an Improvement Report.
+Gemini analyzes previously submitted coordinator reports and provides:
+- executive summary
+- overall health score
+- top recurring issues
+- prioritized recommendations (owner + timeline)
+- KPI summary
+The dashboard also visualizes trend graphs such as attendance trend and category distribution.`,
+  },
+  {
+    id: 'general-007',
+    role: 'all',
+    category: 'donations',
+    title: 'Donation hub role-specific behavior',
+    content: `Donation Hub is role-aware:
+- Volunteers can post donation offers and view NGO needs.
+- NGOs can submit needs and request volunteer offers.
+- Management history is tracked in profile pages (Volunteer/NGO) rather than crowding the donation page.`,
+  },
 ];

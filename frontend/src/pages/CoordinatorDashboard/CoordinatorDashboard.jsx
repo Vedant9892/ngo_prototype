@@ -25,6 +25,7 @@ import {
 import {
   getCoordinatorEvents,
   getCoordinatorEventVolunteers,
+  getCoordinatorVolunteerRecommendations,
   updateEventCoordinates,
 } from '../../services/eventService';
 import Loader from '../../components/ui/Loader';
@@ -113,6 +114,7 @@ export default function CoordinatorDashboard() {
     { id: 'overview', label: 'Overview', icon: <BarChart3 className="h-4 w-4" /> },
     { id: 'events', label: 'Assigned Events', icon: <ClipboardList className="h-4 w-4" /> },
     { id: 'registrations', label: 'Volunteer Registrations', icon: <Users className="h-4 w-4" /> },
+    { id: 'recommendations', label: 'Best Volunteers (ML)', icon: <TrendingUp className="h-4 w-4" /> },
     { id: 'attendance', label: 'Attendance', icon: <UserCheck className="h-4 w-4" /> },
     { id: 'reports', label: 'Event Reports', icon: <FileText className="h-4 w-4" /> },
     { id: 'map', label: 'Event Map', icon: <Map className="h-4 w-4" /> },
@@ -227,6 +229,10 @@ export default function CoordinatorDashboard() {
           <RegistrationsTab events={events} allVolunteers={allVolunteers} loading={volunteersLoading} />
         )}
 
+        {activeTab === 'recommendations' && (
+          <RecommendationsTab events={events} />
+        )}
+
         {/* ─── Attendance Tab ─── */}
         {activeTab === 'attendance' && (
           <AttendanceTab events={events} expandedEventId={expandedEventId} toggleExpand={toggleExpand} />
@@ -240,6 +246,102 @@ export default function CoordinatorDashboard() {
         {/* ─── Map Tab ─── */}
         {activeTab === 'map' && (
           <CoordinatorMapView events={events} navigate={navigate} />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function RecommendationsTab({ events }) {
+  const [selectedEventId, setSelectedEventId] = useState(events?.[0]?.id ?? events?.[0]?._id ?? null);
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState({ recommendations: [] });
+
+  useEffect(() => {
+    if (!selectedEventId) return;
+    let cancelled = false;
+    setLoading(true);
+    getCoordinatorVolunteerRecommendations(selectedEventId)
+      .then((data) => {
+        if (!cancelled) setResult(data || { recommendations: [] });
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, [selectedEventId]);
+
+  if (!events.length) {
+    return <EmptyState message="No assigned events yet. ML recommendations will appear here when volunteers register." />;
+  }
+
+  return (
+    <div className="space-y-5">
+      <div>
+        <h2 className="text-2xl font-extrabold text-gray-900">Best Volunteer Recommendations</h2>
+        <p className="text-sm text-gray-500 mt-1">Scores are generated from attendance, certifications, feedback, event-type fit, and participation history (dummy-augmented for testing).</p>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        {events.map((ev) => {
+          const evId = ev.id ?? ev._id;
+          const active = evId === selectedEventId;
+          return (
+            <button
+              key={evId}
+              type="button"
+              onClick={() => setSelectedEventId(evId)}
+              className={`px-4 py-2 text-sm font-semibold rounded-lg transition-colors ${
+                active
+                  ? 'bg-emerald-700 text-white'
+                  : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'
+              }`}
+            >
+              {ev.title}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+        <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+          <span className="text-sm font-semibold text-gray-700">Ranked Volunteers</span>
+          {loading ? <span className="text-xs text-gray-400">Loading...</span> : <span className="text-xs text-gray-400">{result?.recommendations?.length || 0} volunteers scored</span>}
+        </div>
+
+        {loading ? (
+          <div className="p-8 text-center"><Loader size="md" /></div>
+        ) : (result?.recommendations?.length || 0) > 0 ? (
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-gray-200">
+              <thead className="bg-gray-50">
+                <tr>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Rank</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Volunteer</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">ML Score</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Attendance</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Certifications</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Feedback</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Reason</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {result.recommendations.map((v, idx) => (
+                  <tr key={v.volunteerId ?? v.email ?? idx} className="hover:bg-gray-50">
+                    <td className="px-4 py-3 text-sm font-bold text-emerald-700">#{idx + 1}</td>
+                    <td className="px-4 py-3 text-sm text-gray-800">{v.name}</td>
+                    <td className="px-4 py-3 text-sm font-semibold text-gray-900">{v.mlScore}</td>
+                    <td className="px-4 py-3 text-sm text-gray-700">{v.metrics?.attendanceRate ?? 0}%</td>
+                    <td className="px-4 py-3 text-sm text-gray-700">{v.metrics?.certifications ?? 0}</td>
+                    <td className="px-4 py-3 text-sm text-gray-700">{v.metrics?.avgRating ?? 0}/10</td>
+                    <td className="px-4 py-3 text-xs text-gray-600 max-w-sm">{v.reason}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="p-10 text-center text-gray-500">No recommendation data available yet for this event.</div>
         )}
       </div>
     </div>

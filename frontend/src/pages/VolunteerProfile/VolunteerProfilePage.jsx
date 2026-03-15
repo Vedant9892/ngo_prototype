@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { getVolunteerProfileByCoordinator } from '../../services/eventService';
-import { getProfile } from '../../services/userService';
+import { getProfile, updateProfile } from '../../services/userService';
 import { getVolunteerStats, getVolunteerEvents } from '../../services/eventService';
 import {
   getVolunteerDonationHub,
@@ -39,6 +39,9 @@ export default function VolunteerProfilePage() {
   const [donationHub, setDonationHub] = useState({ offers: [], requests: [] });
   const [donationLoading, setDonationLoading] = useState(false);
   const [donationError, setDonationError] = useState('');
+  const [demographics, setDemographics] = useState({ age: '', gender: 'prefer_not_to_say' });
+  const [savingDemographics, setSavingDemographics] = useState(false);
+  const [demographicsSuccess, setDemographicsSuccess] = useState('');
 
   const isOwnProfile =
     user?.role === 'volunteer' && (id === 'me' || String(id) === String(user?._id ?? user?.id));
@@ -71,6 +74,8 @@ export default function VolunteerProfilePage() {
             name: profileData?.name ?? user?.name,
             email: profileData?.email ?? user?.email,
             profileImage: profileData?.profileImage ?? null,
+            age: profileData?.age ?? null,
+            gender: profileData?.gender ?? 'prefer_not_to_say',
             skills: profileData?.skills ?? [],
             experienceLevel: profileData?.experienceLevel ?? null,
             preferredRoles: profileData?.preferredRoles ?? [],
@@ -80,6 +85,10 @@ export default function VolunteerProfilePage() {
               totalHoursVolunteered: statsData?.totalHoursVolunteered ?? completed.length * 4,
             },
             participationHistory,
+          });
+          setDemographics({
+            age: profileData?.age ? String(profileData.age) : '',
+            gender: profileData?.gender || 'prefer_not_to_say',
           });
         })
         .catch((err) => {
@@ -112,6 +121,31 @@ export default function VolunteerProfilePage() {
 
     return () => { cancelled = true; };
   }, [id, isOwnProfile, user]);
+
+  const handleSaveDemographics = async () => {
+    if (!isOwnProfile || savingDemographics) return;
+    setSavingDemographics(true);
+    setDemographicsSuccess('');
+    setDonationError('');
+    try {
+      const payload = {
+        gender: demographics.gender,
+      };
+      if (demographics.age) payload.age = Number(demographics.age);
+      const updated = await updateProfile(payload);
+      setProfile((prev) => ({
+        ...prev,
+        age: updated?.age ?? prev?.age ?? null,
+        gender: updated?.gender ?? prev?.gender ?? 'prefer_not_to_say',
+      }));
+      setDemographicsSuccess('Age and gender updated.');
+      setTimeout(() => setDemographicsSuccess(''), 2500);
+    } catch (err) {
+      setDonationError(err?.response?.data?.message || 'Failed to update age/gender');
+    } finally {
+      setSavingDemographics(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -170,6 +204,13 @@ export default function VolunteerProfilePage() {
                 <Mail className="h-4 w-4" />
                 {profile.email}
               </p>
+              {(profile.age || profile.gender) && (
+                <p className="text-emerald-100 text-sm mt-1">
+                  {profile.age ? `Age: ${profile.age}` : 'Age: N/A'}
+                  {' · '}
+                  {profile.gender ? `Gender: ${profile.gender.replaceAll('_', ' ')}` : 'Gender: N/A'}
+                </p>
+              )}
               {profile.experienceLevel && (
                 <span className="inline-block mt-2 px-3 py-1 bg-white/20 rounded-full text-sm">
                   {profile.experienceLevel}
@@ -205,6 +246,50 @@ export default function VolunteerProfilePage() {
                 <div className="text-sm text-gray-600">Hours Volunteered</div>
               </div>
             </div>
+
+            {isOwnProfile && (
+              <div className="mt-5 rounded-xl border border-gray-200 p-4 bg-gray-50">
+                <h3 className="text-sm font-semibold text-gray-800 mb-3">Demographics</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <label className="block text-sm text-gray-700">
+                    <span className="block mb-1">Age</span>
+                    <input
+                      type="number"
+                      min={13}
+                      max={100}
+                      value={demographics.age}
+                      onChange={(e) => setDemographics((prev) => ({ ...prev, age: e.target.value }))}
+                      className="w-full rounded-lg border border-gray-300 px-3 py-2"
+                      placeholder="Enter age"
+                    />
+                  </label>
+                  <label className="block text-sm text-gray-700">
+                    <span className="block mb-1">Gender</span>
+                    <select
+                      value={demographics.gender}
+                      onChange={(e) => setDemographics((prev) => ({ ...prev, gender: e.target.value }))}
+                      className="w-full rounded-lg border border-gray-300 px-3 py-2"
+                    >
+                      <option value="male">Male</option>
+                      <option value="female">Female</option>
+                      <option value="other">Other</option>
+                      <option value="prefer_not_to_say">Prefer not to say</option>
+                    </select>
+                  </label>
+                </div>
+                <div className="mt-3 flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={handleSaveDemographics}
+                    disabled={savingDemographics}
+                    className="px-4 py-2 bg-emerald-700 text-white text-sm font-semibold rounded-lg hover:bg-emerald-800 disabled:opacity-60"
+                  >
+                    {savingDemographics ? 'Saving...' : 'Save Age & Gender'}
+                  </button>
+                  {demographicsSuccess && <span className="text-xs text-emerald-700">{demographicsSuccess}</span>}
+                </div>
+              </div>
+            )}
           </section>
 
           {Array.isArray(profile.skills) && profile.skills.length > 0 && (

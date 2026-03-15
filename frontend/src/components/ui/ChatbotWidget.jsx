@@ -25,9 +25,9 @@ function MessageText({ text }) {
 
 const SUGGESTED_QUESTIONS = [
   'How do I register for an event?',
-  'How do I create an event?',
-  'What can an admin do?',
-  'How do notifications work?',
+  'How do I update age and gender in profile?',
+  'How does Best Volunteers (ML) ranking work?',
+  'What is auto-appended in event reports?',
 ];
 
 export default function ChatbotWidget() {

@@ -4,6 +4,7 @@ import {
   getEventVolunteers,
   getAttendanceCode,
   getVolunteerProfile,
+  getVolunteerRecommendations,
 } from '../controllers/coordinator.controller.js';
 import {
   submitReport,
@@ -20,6 +21,7 @@ router.use(protect, allowRoles('coordinator'));
 
 router.get('/volunteer/:volunteerId', getVolunteerProfile);
 router.get('/events/:eventId/volunteers', getEventVolunteers);
+router.get('/events/:eventId/recommendations', getVolunteerRecommendations);
 router.get('/events/:eventId/attendance-code', getAttendanceCode);
 router.get('/events/:eventId/stats', getEventStats);
 router.get('/events/:eventId/report', getReportByEvent);

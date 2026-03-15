@@ -9,6 +9,7 @@ import {
   updateEvent,
   updateEventCoordinates,
   getAdminReports,
+  generateNgoImprovementReport,
 } from '../../services/eventService';
 import Loader from '../../components/ui/Loader';
 import ManageCoordinatorsTab from './ManageCoordinatorsTab';
@@ -646,6 +647,9 @@ function ReportsTab({ events = [], registrations = [] }) {
   const [adminReports, setAdminReports] = useState([]);
   const [loadingReports, setLoadingReports] = useState(true);
   const [expandedReportId, setExpandedReportId] = useState(null);
+  const [improvementLoading, setImprovementLoading] = useState(false);
+  const [improvementError, setImprovementError] = useState('');
+  const [improvementReport, setImprovementReport] = useState(null);
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -657,6 +661,19 @@ function ReportsTab({ events = [], registrations = [] }) {
       .catch(() => setAdminReports([]))
       .finally(() => setLoadingReports(false));
   }, []);
+
+  const handleGenerateImprovementReport = async () => {
+    setImprovementLoading(true);
+    setImprovementError('');
+    try {
+      const data = await generateNgoImprovementReport();
+      setImprovementReport(data);
+    } catch (err) {
+      setImprovementError(err?.response?.data?.message || 'Failed to generate improvement report');
+    } finally {
+      setImprovementLoading(false);
+    }
+  };
 
   const completedEvents = events.filter((e) => {
     const d = e.date ? new Date(e.date) : null;
@@ -737,6 +754,82 @@ function ReportsTab({ events = [], registrations = [] }) {
   return (
     <div className="space-y-8">
       <h2 className="text-2xl font-bold text-gray-900">Reports & Analytics</h2>
+
+      <div className="bg-white rounded-xl shadow-md p-4 sm:p-6 border border-indigo-100">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div>
+            <h3 className="text-lg font-bold text-gray-900">NGO Improvement Report</h3>
+            <p className="text-sm text-gray-600">Analyze historical coordinator reports and generate prioritized improvements.</p>
+          </div>
+          <button
+            type="button"
+            onClick={handleGenerateImprovementReport}
+            disabled={improvementLoading}
+            className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 disabled:opacity-60"
+          >
+            <BarChart3 className="h-4 w-4" />
+            {improvementLoading ? 'Generating...' : 'Generate Improvement Report'}
+          </button>
+        </div>
+
+        {improvementError && (
+          <div className="mb-4 rounded-lg bg-red-50 text-red-700 px-4 py-3 text-sm">{improvementError}</div>
+        )}
+
+        {improvementReport?.analysis && (
+          <div className="space-y-5">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <MetricCard label="Health Score" value={`${improvementReport.analysis.overallHealthScore}/100`} tone="indigo" />
+              <MetricCard label="Avg Attendance" value={`${improvementReport.analysis.kpis?.avgAttendanceRate || 0}%`} tone="emerald" />
+              <MetricCard label="Events Analyzed" value={improvementReport.analysis.kpis?.totalEventsAnalyzed || 0} tone="blue" />
+              <MetricCard label="Volunteers Reached" value={improvementReport.analysis.kpis?.totalVolunteersReached || 0} tone="purple" />
+            </div>
+
+            <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
+              <h4 className="font-semibold text-gray-900 mb-2">Executive Summary</h4>
+              <p className="text-sm text-gray-700 leading-relaxed">{improvementReport.analysis.executiveSummary}</p>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <SimpleBarChart
+                title="Attendance Trend by Event"
+                items={(improvementReport.chartData?.attendanceTrend || []).map((x) => ({ label: x.eventTitle, value: x.attendancePercent }))}
+                unit="%"
+                color="bg-emerald-500"
+              />
+              <SimpleBarChart
+                title="Event Category Distribution"
+                items={improvementReport.chartData?.categoryDistribution || []}
+                unit=""
+                color="bg-indigo-500"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div className="bg-white rounded-lg border border-gray-200 p-4">
+                <h4 className="font-semibold text-gray-900 mb-2">Top Issues</h4>
+                <ul className="space-y-1">
+                  {(improvementReport.analysis.topIssues || []).map((issue, idx) => (
+                    <li key={idx} className="text-sm text-gray-700">• {issue}</li>
+                  ))}
+                </ul>
+              </div>
+              <div className="bg-white rounded-lg border border-gray-200 p-4">
+                <h4 className="font-semibold text-gray-900 mb-2">Recommended Actions</h4>
+                <div className="space-y-2">
+                  {(improvementReport.analysis.recommendations || []).map((r, idx) => (
+                    <div key={idx} className="rounded-md border border-gray-200 p-3 text-sm">
+                      <p className="font-semibold text-gray-900">[{(r.priority || 'medium').toUpperCase()}] {r.issue}</p>
+                      <p className="text-gray-700 mt-1">{r.recommendation}</p>
+                      <p className="text-xs text-gray-500 mt-1">Owner: {r.owner} · Timeline: {r.timeline}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
 
       {/* ─── Coordinator-Submitted Reports ─── */}
       <div className="bg-white rounded-xl shadow-md overflow-hidden">
@@ -959,6 +1052,51 @@ function ReportDetailSection({ icon, title, content }) {
         <h5 className="text-sm font-bold text-gray-800">{title}</h5>
       </div>
       <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-line">{content}</p>
+    </div>
+  );
+}
+
+function MetricCard({ label, value, tone = 'indigo' }) {
+  const tones = {
+    indigo: 'border-indigo-200 bg-indigo-50 text-indigo-800',
+    emerald: 'border-emerald-200 bg-emerald-50 text-emerald-800',
+    blue: 'border-blue-200 bg-blue-50 text-blue-800',
+    purple: 'border-purple-200 bg-purple-50 text-purple-800',
+  };
+  return (
+    <div className={`rounded-lg border p-3 ${tones[tone] || tones.indigo}`}>
+      <p className="text-xs opacity-80">{label}</p>
+      <p className="text-xl font-bold mt-1">{value}</p>
+    </div>
+  );
+}
+
+function SimpleBarChart({ title, items = [], unit = '', color = 'bg-emerald-500' }) {
+  const max = Math.max(1, ...items.map((i) => Number(i.value) || 0));
+  return (
+    <div className="bg-white rounded-lg border border-gray-200 p-4">
+      <h4 className="font-semibold text-gray-900 mb-3">{title}</h4>
+      {items.length === 0 ? (
+        <p className="text-sm text-gray-500">No data</p>
+      ) : (
+        <div className="space-y-2">
+          {items.map((item, idx) => {
+            const value = Number(item.value) || 0;
+            const pct = Math.max(0, Math.min(100, Math.round((value / max) * 100)));
+            return (
+              <div key={`${item.label}-${idx}`}>
+                <div className="flex justify-between text-xs text-gray-600 mb-1 gap-2">
+                  <span className="truncate">{item.label}</span>
+                  <span>{value}{unit}</span>
+                </div>
+                <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+                  <div className={`h-2 ${color}`} style={{ width: `${pct}%` }} />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

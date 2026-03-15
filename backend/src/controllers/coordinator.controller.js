@@ -4,6 +4,7 @@ import { Registration } from '../models/Registration.model.js';
 import { Feedback } from '../models/Feedback.model.js';
 import { User } from '../models/User.model.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
+import { getVolunteerRecommendationsForEvent } from '../modules/ml/volunteerRanking.service.js';
 
 function generateAttendanceCode() {
   return crypto.randomBytes(8).toString('hex').toUpperCase();
@@ -131,7 +132,7 @@ export const getAttendanceCode = asyncHandler(async (req, res) => {
 
 export const getVolunteerProfile = asyncHandler(async (req, res) => {
   const { volunteerId } = req.params;
-  const volunteer = await User.findById(volunteerId).select('name email role skills experienceLevel preferredRoles profileImage').lean();
+  const volunteer = await User.findById(volunteerId).select('name email role skills experienceLevel preferredRoles profileImage age gender').lean();
   if (!volunteer || volunteer.role !== 'volunteer') {
     return res.status(404).json({ success: false, message: 'Volunteer not found' });
   }
@@ -171,6 +172,8 @@ export const getVolunteerProfile = asyncHandler(async (req, res) => {
       name: volunteer.name,
       email: volunteer.email,
       profileImage: volunteer.profileImage || null,
+      age: volunteer.age ?? null,
+      gender: volunteer.gender ?? null,
       skills: volunteer.skills || [],
       experienceLevel: volunteer.experienceLevel || null,
       preferredRoles: volunteer.preferredRoles || [],
@@ -180,6 +183,32 @@ export const getVolunteerProfile = asyncHandler(async (req, res) => {
         totalHoursVolunteered: totalHours,
       },
       participationHistory,
+    },
+  });
+});
+
+export const getVolunteerRecommendations = asyncHandler(async (req, res) => {
+  const event = await Event.findOne({
+    _id: req.params.eventId,
+    coordinatorId: req.user._id,
+  }).lean();
+
+  if (!event) {
+    return res.status(404).json({
+      success: false,
+      message: 'Event not found or not assigned to you',
+    });
+  }
+
+  const ranked = await getVolunteerRecommendationsForEvent({ event });
+
+  return res.json({
+    success: true,
+    data: {
+      eventId: event._id,
+      eventTitle: event.title,
+      category: event.category || 'community',
+      recommendations: ranked,
     },
   });
 });

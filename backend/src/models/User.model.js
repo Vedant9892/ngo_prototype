@@ -39,6 +39,15 @@ const userSchema = new mongoose.Schema(
       enum: ['Beginner', 'Intermediate', 'Advanced'],
     },
     preferredRoles: [String],
+    age: {
+      type: Number,
+      min: 13,
+      max: 100,
+    },
+    gender: {
+      type: String,
+      enum: ['male', 'female', 'other', 'prefer_not_to_say'],
+    },
     profileImage: {
       type: String,
       trim: true,
