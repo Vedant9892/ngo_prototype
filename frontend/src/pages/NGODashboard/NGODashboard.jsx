@@ -19,6 +19,7 @@ import { getDonationFeed, getNGODonationHub, createDonationNeed, requestDonation
 import Loader from '../../components/ui/Loader';
 import ManageCoordinatorsTab from './ManageCoordinatorsTab';
 import EditEventModal from './EditEventModal';
+import { formatEventDateRange } from '../../utils/constants';
 import EventsMapView from '../../components/map/EventsMapView';
 
 function getEventId(event) {
@@ -368,13 +369,7 @@ function ManageEventsTab({ events, coordinators = [], onRefresh }) {
                     <div>
                       <span className="text-gray-600">Date: </span>
                       <span className="font-semibold text-gray-900">
-                        {event.date
-                          ? new Date(event.date).toLocaleDateString('en-US', {
-                            month: 'short',
-                            day: 'numeric',
-                            year: 'numeric',
-                          })
-                          : 'TBD'}
+                        {formatEventDateRange(event.date, event.endDate)}
                       </span>
                     </div>
                     <div>
@@ -588,12 +583,7 @@ function AttendanceTab({ events }) {
                       <div className="font-medium text-gray-900">{event.title}</div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                      {event.date
-                        ? new Date(event.date).toLocaleDateString('en-US', {
-                          month: 'short',
-                          day: 'numeric',
-                        })
-                        : '-'}
+                      {formatEventDateRange(event.date, event.endDate)}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{registered}</td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{attended}</td>
@@ -1079,14 +1069,7 @@ function ReportsTab({ events = [] }) {
                   <div>
                     <h4 className="font-semibold text-gray-900">{event.title}</h4>
                     <p className="text-sm text-gray-600 mt-1">
-                      {event.date
-                        ? new Date(event.date).toLocaleDateString('en-US', {
-                          weekday: 'short',
-                          month: 'short',
-                          day: 'numeric',
-                          year: 'numeric',
-                        })
-                        : '-'}
+                      {formatEventDateRange(event.date, event.endDate)}
                       {event.location ? ` · ${event.location}` : ''}
                     </p>
                   </div>

@@ -11,6 +11,7 @@ export default function CreateEventPage() {
   const [bannerFile, setBannerFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
   const [coordinators, setCoordinators] = useState([]);
+  const [startDateVal, setStartDateVal] = useState('');
   const [geofenceLat, setGeofenceLat] = useState(NaN);
   const [geofenceLng, setGeofenceLng] = useState(NaN);
   const [geofenceRadiusMeters, setGeofenceRadiusMeters] = useState(100);
@@ -66,14 +67,15 @@ export default function CreateEventPage() {
     setSubmitting(true);
 
     const form = e.target;
-    const eventDate = form.eventDate?.value;
-    const startTime = form.startTime?.value;
-    const endTime = form.endTime?.value;
-    const dateISO = eventDate && startTime ? `${eventDate}T${startTime}:00` : eventDate || '';
-    const endDateISO = eventDate && endTime ? `${eventDate}T${endTime}:00` : '';
+    const startD = form.startDate?.value;
+    const startT = form.startTime?.value;
+    const endD = form.endDate?.value;
+    const endT = form.endTime?.value;
+    const dateISO = startD && startT ? `${startD}T${startT}:00` : startD || '';
+    const endDateISO = endD && endT ? `${endD}T${endT}:00` : endD || '';
 
     if (!dateISO || !endDateISO || new Date(endDateISO) <= new Date(dateISO)) {
-      setError('Please provide a valid start and end time for the event');
+      setError('End date/time must be after the start date/time');
       setSubmitting(false);
       return;
     }
@@ -306,42 +308,60 @@ export default function CreateEventPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label htmlFor="eventDate" className="block text-sm font-semibold text-gray-700 mb-2">
-                  Event Date <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="date"
-                  id="eventDate"
-                  name="eventDate"
-                  required
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
-                />
-              </div>
-              <div>
-                <label htmlFor="startTime" className="block text-sm font-semibold text-gray-700 mb-2">
-                  Start Time <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="time"
-                  id="startTime"
-                  name="startTime"
-                  required
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
-                />
-              </div>
-              <div>
-                <label htmlFor="endTime" className="block text-sm font-semibold text-gray-700 mb-2">
-                  End Time <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="time"
-                  id="endTime"
-                  name="endTime"
-                  required
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
-                />
+            <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
+              <h3 className="text-sm font-semibold text-gray-700 mb-3">Event Duration <span className="text-red-500">*</span></h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="startDate" className="block text-xs font-semibold text-gray-600 mb-1">
+                    Start Date <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="date"
+                    id="startDate"
+                    name="startDate"
+                    required
+                    value={startDateVal}
+                    onChange={(e) => setStartDateVal(e.target.value)}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="startTime" className="block text-xs font-semibold text-gray-600 mb-1">
+                    Start Time <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="time"
+                    id="startTime"
+                    name="startTime"
+                    required
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="endDate" className="block text-xs font-semibold text-gray-600 mb-1">
+                    End Date <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="date"
+                    id="endDate"
+                    name="endDate"
+                    required
+                    min={startDateVal || undefined}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="endTime" className="block text-xs font-semibold text-gray-600 mb-1">
+                    End Time <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="time"
+                    id="endTime"
+                    name="endTime"
+                    required
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                  />
+                </div>
               </div>
             </div>
 

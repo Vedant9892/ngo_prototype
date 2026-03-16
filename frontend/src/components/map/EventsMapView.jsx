@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { formatEventDateRange } from '../../utils/constants';
 
 // Fix default marker icon paths broken by bundlers
 delete L.Icon.Default.prototype._getIconUrl;
@@ -254,9 +255,9 @@ export default function EventsMapView({
                     📍 {event.location || 'Location TBD'}
                     {geocoded && <span style={{ color: '#f59e0b', marginLeft: '4px' }} title="Geocoded from address">(approx)</span>}
                   </div>
-                  {event.date && (
+                  {(event.date || event.endDate) && (
                     <div style={{ fontSize: '12px', color: '#64748b', marginBottom: '2px' }}>
-                      📅 {new Date(event.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      📅 {formatEventDateRange(event.date, event.endDate)}
                     </div>
                   )}
                   <div style={{ fontSize: '12px', color: '#64748b', marginBottom: '8px' }}>

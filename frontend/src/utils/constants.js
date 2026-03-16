@@ -37,3 +37,27 @@ export const getDashboardPath = (role) => {
   };
   return map[role] || "/dashboard/volunteer";
 };
+
+/**
+ * Formats an event date range. Shows a range when start and end fall on different days.
+ * @param {string|Date} startDate - Event start datetime
+ * @param {string|Date} [endDate] - Event end datetime (optional)
+ * @param {'short'|'long'} [length='short'] - 'short' = abbreviated month, 'long' = full month name
+ */
+export function formatEventDateRange(startDate, endDate, length = 'short') {
+  if (!startDate) return 'TBD';
+  const start = new Date(startDate);
+  if (Number.isNaN(start.getTime())) return 'TBD';
+  const end = endDate ? new Date(endDate) : null;
+  const hasValidEnd = end && !Number.isNaN(end.getTime());
+  const month = length === 'long' ? 'long' : 'short';
+  const fullOpts = { month, day: 'numeric', year: 'numeric' };
+  const noYearOpts = { month, day: 'numeric' };
+  if (!hasValidEnd || start.toDateString() === end.toDateString()) {
+    return start.toLocaleDateString('en-US', fullOpts);
+  }
+  if (start.getFullYear() === end.getFullYear()) {
+    return `${start.toLocaleDateString('en-US', noYearOpts)} – ${end.toLocaleDateString('en-US', fullOpts)}`;
+  }
+  return `${start.toLocaleDateString('en-US', fullOpts)} – ${end.toLocaleDateString('en-US', fullOpts)}`;
+}

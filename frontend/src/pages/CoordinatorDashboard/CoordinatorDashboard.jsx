@@ -34,6 +34,7 @@ import EventReportForm from './EventReportForm';
 import SendNotificationPanel from './SendNotificationPanel';
 import EventsMapView from '../../components/map/EventsMapView';
 import LiveEventMapTab from './LiveEventMapTab';
+import { formatEventDateRange } from '../../utils/constants';
 import CoordinatorTasksTab from './CoordinatorTasksTab';
 import { useAuth } from '../../hooks/useAuth';
 
@@ -371,7 +372,7 @@ function OverviewTab({ events, totalVolunteers, upcomingEvents, pastEvents }) {
               <div className="flex-1 min-w-0">
                 <h4 className="font-bold text-gray-900 text-sm truncate">{event.title}</h4>
                 <p className="text-xs text-gray-500 mt-0.5">
-                  {event.date ? new Date(event.date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : 'TBD'}
+                  {formatEventDateRange(event.date, event.endDate)}
                   {event.location ? ` · ${event.location}` : ''}
                 </p>
               </div>
@@ -491,7 +492,7 @@ function AssignedEventsTab({ events, expandedEventId, expandedView, toggleExpand
                     <div className="flex flex-wrap gap-4 text-sm mb-4">
                       <div className="flex items-center gap-2 text-gray-600">
                         <Calendar className="h-4 w-4 text-gray-400" />
-                        {event.date ? new Date(event.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'TBD'}
+                        {formatEventDateRange(event.date, event.endDate)}
                       </div>
                       <div className="flex items-center gap-2 text-gray-600">
                         <Users className="h-4 w-4 text-gray-400" />
@@ -697,7 +698,7 @@ function AttendanceTab({ events, expandedEventId, toggleExpand }) {
                 <div className="flex-1 min-w-0">
                   <h3 className="font-bold text-gray-900 text-sm truncate">{event.title}</h3>
                   <p className="text-xs text-gray-500">
-                    {event.date ? new Date(event.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'TBD'}
+                    {formatEventDateRange(event.date, event.endDate)}
                     {' · '}{event.volunteersRegistered ?? 0} registered
                   </p>
                 </div>
@@ -759,7 +760,7 @@ function ReportsTab({ events }) {
               >
                 <h4 className="font-bold text-gray-900 text-sm mb-1 truncate">{event.title}</h4>
                 <p className="text-xs text-gray-500">
-                  {event.date ? new Date(event.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'No date'}
+                  {formatEventDateRange(event.date, event.endDate)}
                    · {event.volunteersRegistered ?? 0} volunteers
                 </p>
               </button>
