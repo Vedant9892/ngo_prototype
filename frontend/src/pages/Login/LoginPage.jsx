@@ -90,8 +90,8 @@ export default function LoginPage() {
               Sign In
             </div>
             <Link
-              to="/register"
-              className="flex-1 py-2.5 text-center text-sm font-semibold text-slate-500 hover:text-slate-700 rounded-lg"
+              to="/signup"
+              className="py-2.5 px-4 rounded-xl border-2 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-center hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
             >
               Create Account
             </Link>
@@ -161,7 +161,7 @@ export default function LoginPage() {
           <div className="mt-8 text-center">
             <p className="text-slate-500 text-sm">
               Don&apos;t have an account?{' '}
-              <Link to="/register" className="text-emerald-600 font-bold hover:text-emerald-700 hover:underline transition-colors">
+              <Link to="/signup" className="text-emerald-600 font-bold hover:text-emerald-700 hover:underline transition-colors">
                 Create one now
               </Link>
             </p>

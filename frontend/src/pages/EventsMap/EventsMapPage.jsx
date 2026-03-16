@@ -156,7 +156,7 @@ export default function EventsMapPage() {
         {!token && (
           <div className="mb-4 p-4 bg-blue-50 border border-blue-200 rounded-lg text-blue-700 text-sm">
             <Link to="/login" className="font-semibold underline">Sign in</Link> or{' '}
-            <Link to="/register" className="font-semibold underline">register</Link> as a volunteer to join events directly from the map.
+            <Link to="/signup" className="font-semibold underline">register</Link> as a volunteer to join events directly from the map.
           </div>
         )}
         {token && user?.role !== 'volunteer' && (
