@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { UserPlus, Trash2, Users } from 'lucide-react';
 import { createNGOCoordinator, deleteNGOCoordinator } from '../../services/eventService';
 import Loader from '../../components/ui/Loader';
@@ -86,7 +86,8 @@ export default function ManageCoordinatorsTab({ coordinators, onRefresh }) {
             <Loader size="md" />
           </div>
         ) : coordinators.length > 0 ? (
-          <table className="min-w-full divide-y divide-gray-200">
+          <div className="overflow-x-auto">
+            <table className="min-w-[600px] divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
                 <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
@@ -136,6 +137,7 @@ export default function ManageCoordinatorsTab({ coordinators, onRefresh }) {
               ))}
             </tbody>
           </table>
+          </div>
         ) : (
           <div className="p-12 text-center text-gray-500">
             <Users className="h-12 w-12 mx-auto mb-4 text-gray-300" />

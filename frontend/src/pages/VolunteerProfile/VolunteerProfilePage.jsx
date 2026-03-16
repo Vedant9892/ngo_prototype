@@ -320,8 +320,8 @@ export default function VolunteerProfilePage() {
               Participation History
             </h2>
             {profile.participationHistory?.length > 0 ? (
-              <div className="border border-gray-200 dark:border-slate-800 rounded-lg overflow-hidden">
-                <table className="min-w-full divide-y divide-gray-200 dark:divide-slate-800">
+              <div className="border border-gray-200 dark:border-slate-800 rounded-lg overflow-x-auto">
+                <table className="min-w-[600px] divide-y divide-gray-200 dark:divide-slate-800">
                   <thead className="bg-gray-50 dark:bg-slate-800/50">
                     <tr>
                       <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 dark:text-slate-400 uppercase">

@@ -108,11 +108,11 @@ export default function AdminDashboard() {
   return (
     <>
       {/* Welcome banner */}
-      <div className="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-100 rounded-2xl p-6 mb-8 flex items-center gap-4">
-        <ShieldCheck className="h-10 w-10 text-emerald-600" />
+      <div className="bg-gradient-to-r from-emerald-800 to-teal-900 border border-emerald-700 shadow-xl shadow-emerald-900/20 text-white rounded-[24px] p-8 mb-8 flex items-center gap-5 transition-all w-full">
+        <ShieldCheck className="h-10 w-10 text-emerald-300" />
         <div>
-          <h2 className="text-2xl font-bold text-slate-800 mb-1">Platform Admin Dashboard</h2>
-          <p className="text-slate-500">Approve NGO identities, review platform users, monitor donations, and oversee events.</p>
+          <h2 className="text-2xl sm:text-3xl font-bold text-white mb-2">Platform Admin Dashboard</h2>
+          <p className="text-emerald-100 text-sm sm:text-base">Approve NGO identities, review platform users, monitor donations, and oversee events.</p>
         </div>
       </div>
 
@@ -128,12 +128,14 @@ export default function AdminDashboard() {
               ].map((item) => {
                 const Icon = item.icon;
                 return (
-                  <div key={item.label} className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                  <div key={item.label} className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:-translate-y-1 hover:shadow-lg hover:border-emerald-200 transition-all duration-300">
                     <div className="flex items-center justify-between mb-3">
-                      <div className="text-sm text-slate-500">{item.label}</div>
-                      <Icon className="h-5 w-5 text-slate-700" />
+                      <div className="text-sm font-medium text-slate-500">{item.label}</div>
+                      <div className="p-2 bg-emerald-50 rounded-lg">
+                        <Icon className="h-5 w-5 text-emerald-600" />
+                      </div>
                     </div>
-                    <div className="text-3xl font-bold text-slate-900">{item.value}</div>
+                    <div className="text-3xl font-extrabold text-slate-800">{item.value}</div>
                   </div>
                 );
               })}
@@ -255,13 +257,13 @@ function AdminMapTab({ events }) {
   return (
     <div>
       <div className="mb-6">
-        <h2 className="text-xl font-bold text-slate-900 dark:text-white">All Events Map</h2>
-        <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
+        <h2 className="text-xl font-bold text-slate-900">All Events Map</h2>
+        <p className="text-slate-500 text-sm mt-1">
           Platform-wide view of all {events.length} event{events.length !== 1 ? 's' : ''}. Map auto-zooms to the event distribution.
         </p>
       </div>
       {events.length === 0 ? (
-        <div className="text-center py-16 bg-white dark:bg-slate-900 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400">
+        <div className="text-center py-16 bg-white rounded-2xl border-2 border-dashed border-slate-200 text-slate-500">
           <MapIcon className="h-12 w-12 mx-auto mb-3 opacity-40" />
           <p className="text-lg font-medium">No events with location data yet.</p>
         </div>
@@ -279,7 +281,7 @@ function AdminMapTab({ events }) {
 function ApplicationCard({ application, note, onNoteChange, onApprove, onReject }) {
   const isPending = application.verificationStatus === 'pending';
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+    <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 hover:shadow-md transition-shadow">
       <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
         <div className="flex-1">
           <div className="flex items-center gap-3 mb-2">

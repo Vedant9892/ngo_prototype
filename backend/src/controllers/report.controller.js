@@ -2,8 +2,16 @@ import { Event } from '../models/Event.model.js';
 import { Registration } from '../models/Registration.model.js';
 import { EventReport } from '../models/EventReport.model.js';
 import { Feedback } from '../models/Feedback.model.js';
+import { NgoImprovementReport } from '../models/NgoImprovementReport.model.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { analyzeNgoImprovement, refineCoordinatorReportDraft } from '../modules/ai/eventReportAnalysis.service.js';
+import {
+  buildVolunteerCsv,
+  formatDate,
+  generateNgoEventReportPdf,
+  generateNgoImprovementReportPdf,
+  slugify,
+} from '../utils/generateReportExports.js';
 
 async function buildAutoInsights(event) {
   const regs = await Registration.find({
@@ -44,6 +52,16 @@ async function buildAutoInsights(event) {
       rejected,
       attendancePercent,
     },
+    volunteerRegistrations: regs.map((reg) => ({
+      id: reg._id,
+      volunteerName: reg.volunteerId?.name || 'Volunteer',
+      volunteerEmail: reg.volunteerId?.email || '',
+      appliedRole: reg.appliedRole || '',
+      offeredRole: reg.offeredRole || '',
+      status: reg.status || 'pending',
+      registeredAt: reg.createdAt,
+      attendedAt: reg.attendedAt || reg.markedAt || null,
+    })),
     feedbackSummary: {
       totalFeedbacks: feedbackList.length,
       averageRating: avgRating,
@@ -60,6 +78,137 @@ async function buildAutoInsights(event) {
       submittedAt: f.submittedAt,
       images: f.images || [],
     })),
+  };
+}
+
+async function buildNgoEventReportBundle({ ngoId, eventId, requireSubmittedReport = false }) {
+  const event = await Event.findOne({ _id: eventId, ngoId })
+    .populate('coordinatorId', 'name email')
+    .lean();
+
+  if (!event) {
+    return { event: null, report: null, autoInsights: null };
+  }
+
+  const reportQuery = {
+    eventId: event._id,
+    ...(requireSubmittedReport ? { sentToAdmin: true } : {}),
+  };
+
+  const report = await EventReport.findOne(reportQuery)
+    .populate('coordinatorId', 'name email')
+    .lean();
+
+  const autoInsights = await buildAutoInsights(event);
+
+  return { event, report, autoInsights };
+}
+
+function composeNgoEventReportPayload({ event, report, autoInsights }) {
+  const coordinator = report?.coordinatorId || event?.coordinatorId || null;
+  return {
+    ...(report ? formatReport(report) : {}),
+    eventId: event?._id,
+    eventTitle: event?.title || 'Event',
+    eventDate: event?.date || null,
+    eventLocation: event?.location || '',
+    eventMode: event?.mode || '',
+    eventDescription: event?.description || event?.detailedDescription || '',
+    eventVolunteersRequired: event?.volunteersRequired || 0,
+    coordinatorName: coordinator?.name || 'Coordinator',
+    coordinatorEmail: coordinator?.email || '',
+    analytics: {
+      totalRegistered: autoInsights?.registrationStats?.totalRegistered || 0,
+      attended: autoInsights?.registrationStats?.attended || 0,
+      absent: Math.max(
+        0,
+        (autoInsights?.registrationStats?.totalRegistered || 0) - (autoInsights?.registrationStats?.attended || 0)
+      ),
+      pending: autoInsights?.registrationStats?.pending || 0,
+      rejected: autoInsights?.registrationStats?.rejected || 0,
+      attendancePercent: autoInsights?.registrationStats?.attendancePercent || 0,
+    },
+    feedbackSummary: autoInsights?.feedbackSummary || { totalFeedbacks: 0, averageRating: null },
+    volunteerRegistrations: autoInsights?.volunteerRegistrations || [],
+    volunteerFeedbacks: autoInsights?.volunteerFeedbacks || [],
+    eventData: autoInsights?.eventData || {
+      title: event?.title,
+      date: event?.date,
+      location: event?.location,
+      mode: event?.mode,
+      volunteersRequired: event?.volunteersRequired || 0,
+    },
+  };
+}
+
+function formatSavedImprovementReport(savedReport) {
+  if (!savedReport) return null;
+  const raw = savedReport.toObject ? savedReport.toObject() : savedReport;
+  return {
+    id: raw._id,
+    eventId: raw.eventId?._id || raw.eventId,
+    sourceReportId: raw.sourceReportId?._id || raw.sourceReportId,
+    provider: raw.provider,
+    generatedAt: raw.generatedAt,
+    updatedAt: raw.updatedAt,
+    totalReports: raw.totalReports || 0,
+    eventSnapshot: raw.eventSnapshot || {},
+    analysis: raw.analysis || {},
+    chartData: raw.chartData || {},
+  };
+}
+
+function buildVolunteerStatusDistribution(volunteers = []) {
+  const counts = volunteers.reduce((accumulator, volunteer) => {
+    const label = String(volunteer.status || 'unknown').replace(/_/g, ' ');
+    accumulator[label] = (accumulator[label] || 0) + 1;
+    return accumulator;
+  }, {});
+
+  return Object.entries(counts).map(([label, value]) => ({
+    label,
+    value,
+  }));
+}
+
+function buildEventImprovementContext({ event, report, autoInsights }) {
+  const attendancePercent = autoInsights?.registrationStats?.attendancePercent || 0;
+  const registered = autoInsights?.registrationStats?.totalRegistered || 0;
+  const volunteersParticipated = report?.totalVolunteersParticipated || 0;
+  const fallbackStats = {
+    avgAttendanceRate: attendancePercent,
+    totalEventsAnalyzed: 1,
+    totalVolunteersReached: registered,
+    avgVolunteerParticipation: volunteersParticipated,
+  };
+
+  return {
+    reportPayload: [
+      {
+        eventTitle: event?.title || 'Event',
+        eventDate: event?.date || null,
+        category: event?.category || event?.mode || 'Uncategorized',
+        summary: report?.summary || '',
+        activitiesConducted: report?.activitiesConducted || '',
+        challengesFaced: report?.challengesFaced || '',
+        impactCreated: report?.impactCreated || '',
+        volunteerPerformanceNotes: report?.volunteerPerformanceNotes || '',
+        suggestionsForFuture: report?.suggestionsForFuture || '',
+        attendancePercent,
+        registered,
+        volunteersParticipated,
+      },
+    ],
+    fallbackStats,
+    chartData: {
+      attendanceBreakdown: [
+        { label: 'Registered', value: registered },
+        { label: 'Attended', value: autoInsights?.registrationStats?.attended || 0 },
+        { label: 'Absent', value: Math.max(0, registered - (autoInsights?.registrationStats?.attended || 0)) },
+        { label: 'Participated', value: volunteersParticipated },
+      ],
+      volunteerStatusDistribution: buildVolunteerStatusDistribution(autoInsights?.volunteerRegistrations || []),
+    },
   };
 }
 
@@ -270,6 +419,23 @@ export const getAdminReports = asyncHandler(async (req, res) => {
   // Find all events owned by this NGO
   const events = await Event.find({ ngoId: req.user._id }).select('_id').lean();
   const eventIds = events.map((e) => e._id);
+  const savedImprovementReports = await NgoImprovementReport.find({
+    ngoId: req.user._id,
+    eventId: { $in: eventIds },
+  })
+    .select('_id eventId generatedAt updatedAt')
+    .lean();
+
+  const savedImprovementByEventId = new Map(
+    savedImprovementReports.map((item) => [
+      String(item.eventId),
+      {
+        id: item._id,
+        generatedAt: item.generatedAt,
+        updatedAt: item.updatedAt,
+      },
+    ])
+  );
 
   // Find all reports for those events that have been sent
   const reports = await EventReport.find({
@@ -287,17 +453,17 @@ export const getAdminReports = asyncHandler(async (req, res) => {
     .sort({ sentAt: -1 })
     .lean();
 
-  const formatted = reports.map((r) => ({
-    ...formatReport(r),
-    eventTitle: r.eventId?.title || 'Event',
-    eventDate: r.eventId?.date || null,
-    eventLocation: r.eventId?.location || null,
-    eventMode: r.eventId?.mode || null,
-    eventBannerImage: r.eventId?.bannerImage || null,
-    eventVolunteersRequired: r.eventId?.volunteersRequired || 0,
-    coordinatorName: r.coordinatorId?.name || 'Coordinator',
-    coordinatorEmail: r.coordinatorId?.email || '',
-  }));
+  const formatted = await Promise.all(
+    reports.map(async (report) => {
+      const autoInsights = report.eventId ? await buildAutoInsights(report.eventId) : null;
+      const improvementMeta = report.eventId ? savedImprovementByEventId.get(String(report.eventId._id || report.eventId)) : null;
+      return {
+        ...composeNgoEventReportPayload({ event: report.eventId, report, autoInsights }),
+        eventBannerImage: report.eventId?.bannerImage || null,
+        improvementReport: improvementMeta || null,
+      };
+    })
+  );
 
   res.json({ success: true, data: formatted });
 });
@@ -307,9 +473,10 @@ export const getAdminReports = asyncHandler(async (req, res) => {
  * Admin/NGO gets a specific report for an event.
  */
 export const getAdminReportByEvent = asyncHandler(async (req, res) => {
-  const event = await Event.findOne({
-    _id: req.params.eventId,
+  const { event, report, autoInsights } = await buildNgoEventReportBundle({
     ngoId: req.user._id,
+    eventId: req.params.eventId,
+    requireSubmittedReport: true,
   });
 
   if (!event) {
@@ -319,133 +486,155 @@ export const getAdminReportByEvent = asyncHandler(async (req, res) => {
     });
   }
 
-  const report = await EventReport.findOne({
-    eventId: event._id,
-    sentToAdmin: true,
-  })
-    .populate('coordinatorId', 'name email')
-    .lean();
-
   if (!report) {
     return res.json({ success: true, data: null });
   }
 
-  // Also get registration stats for analytics
-  const autoInsights = await buildAutoInsights(event);
-
   res.json({
     success: true,
-    data: {
-      ...formatReport(report),
-      coordinatorName: report.coordinatorId?.name || 'Coordinator',
-      coordinatorEmail: report.coordinatorId?.email || '',
-      analytics: {
-        totalRegistered: autoInsights.registrationStats.totalRegistered,
-        attended: autoInsights.registrationStats.attended,
-        absent: autoInsights.registrationStats.totalRegistered - autoInsights.registrationStats.attended,
-        attendancePercent: autoInsights.registrationStats.attendancePercent,
-      },
-    },
+    data: composeNgoEventReportPayload({ event, report, autoInsights }),
   });
 });
 
-export const generateNgoImprovementReport = asyncHandler(async (req, res) => {
+export const getSavedEventImprovementReport = asyncHandler(async (req, res) => {
+  const event = await Event.findOne({ _id: req.params.eventId, ngoId: req.user._id }).select('_id').lean();
+
+  if (!event) {
+    return res.status(404).json({
+      success: false,
+      message: 'Event not found or not owned by you',
+    });
+  }
+
+  const saved = await NgoImprovementReport.findOne({
+    ngoId: req.user._id,
+    eventId: req.params.eventId,
+  }).lean();
+
+  res.json({ success: true, data: formatSavedImprovementReport(saved) });
+});
+
+export const generateEventImprovementReport = asyncHandler(async (req, res) => {
   const ngoId = req.user._id;
-  const events = await Event.find({ ngoId }).select('_id title date category').lean();
-  const eventIds = events.map((e) => e._id);
+  const { event, report, autoInsights } = await buildNgoEventReportBundle({
+    ngoId,
+    eventId: req.params.eventId,
+    requireSubmittedReport: true,
+  });
 
-  const reports = await EventReport.find({
-    eventId: { $in: eventIds },
-    sentToAdmin: true,
-  })
-    .populate({ path: 'eventId', select: 'title date category location mode volunteersRequired' })
-    .sort({ sentAt: -1 })
-    .lean();
+  if (!event) {
+    return res.status(404).json({
+      success: false,
+      message: 'Event not found or not owned by you',
+    });
+  }
 
-  if (reports.length === 0) {
+  if (!report) {
     return res.status(400).json({
       success: false,
-      message: 'No submitted reports found to analyze yet.',
+      message: 'No submitted event report found for this event yet.',
     });
   }
 
-  const reportPayload = [];
-  const attendanceTrend = [];
-  const categoryCounter = {};
-
-  let totalAttendanceRate = 0;
-  let totalRegistered = 0;
-  let totalVolunteersParticipated = 0;
-
-  for (const rep of reports) {
-    const ev = rep.eventId;
-    const insights = ev ? await buildAutoInsights(ev) : null;
-    const attendancePercent = insights?.registrationStats?.attendancePercent || 0;
-    const registered = insights?.registrationStats?.totalRegistered || 0;
-    totalAttendanceRate += attendancePercent;
-    totalRegistered += registered;
-    totalVolunteersParticipated += rep.totalVolunteersParticipated || 0;
-
-    const category = ev?.category || 'Uncategorized';
-    categoryCounter[category] = (categoryCounter[category] || 0) + 1;
-
-    attendanceTrend.push({
-      eventTitle: ev?.title || 'Event',
-      date: ev?.date || rep.createdAt,
-      attendancePercent,
-      volunteersParticipated: rep.totalVolunteersParticipated || 0,
-    });
-
-    reportPayload.push({
-      eventTitle: ev?.title || 'Event',
-      eventDate: ev?.date || null,
-      category,
-      summary: rep.summary,
-      activitiesConducted: rep.activitiesConducted,
-      challengesFaced: rep.challengesFaced,
-      impactCreated: rep.impactCreated,
-      volunteerPerformanceNotes: rep.volunteerPerformanceNotes,
-      suggestionsForFuture: rep.suggestionsForFuture,
-      attendancePercent,
-      registered,
-      volunteersParticipated: rep.totalVolunteersParticipated || 0,
-    });
-  }
-
-  attendanceTrend.sort((a, b) => new Date(a.date) - new Date(b.date));
-
-  const fallbackStats = {
-    avgAttendanceRate: reports.length ? Math.round(totalAttendanceRate / reports.length) : 0,
-    totalEventsAnalyzed: reports.length,
-    totalVolunteersReached: totalRegistered,
-    avgVolunteerParticipation: reports.length ? Math.round(totalVolunteersParticipated / reports.length) : 0,
-  };
+  const { reportPayload, fallbackStats, chartData } = buildEventImprovementContext({ event, report, autoInsights });
 
   const { analysis, provider } = await analyzeNgoImprovement(
     {
       ngoContext: {
         ngoId: String(ngoId),
-        totalReports: reports.length,
+        totalReports: 1,
+        eventId: String(event._id),
+        eventTitle: event.title,
       },
       reports: reportPayload,
     },
     fallbackStats
   );
 
-  const categoryDistribution = Object.entries(categoryCounter).map(([label, value]) => ({ label, value }));
+  const generatedAt = new Date();
+  const saved = await NgoImprovementReport.findOneAndUpdate(
+    { ngoId, eventId: event._id },
+    {
+      ngoId,
+      eventId: event._id,
+      sourceReportId: report._id,
+      eventSnapshot: {
+        title: event.title,
+        date: event.date,
+        location: event.location,
+        mode: event.mode,
+      },
+      provider,
+      analysis,
+      chartData,
+      totalReports: 1,
+      generatedAt,
+    },
+    { upsert: true, new: true, runValidators: true }
+  ).lean();
 
   return res.json({
     success: true,
     data: {
-      provider,
-      analyzedAt: new Date().toISOString(),
-      analysis,
-      chartData: {
-        attendanceTrend,
-        categoryDistribution,
-      },
+      ...formatSavedImprovementReport(saved),
+      cached: false,
     },
   });
+});
+
+export const downloadNgoEventReportPdf = asyncHandler(async (req, res) => {
+  const { event, report, autoInsights } = await buildNgoEventReportBundle({
+    ngoId: req.user._id,
+    eventId: req.params.eventId,
+    requireSubmittedReport: false,
+  });
+
+  if (!event) {
+    return res.status(404).json({ success: false, message: 'Event not found or not owned by you' });
+  }
+
+  const payload = composeNgoEventReportPayload({ event, report, autoInsights });
+  const pdfBuffer = await generateNgoEventReportPdf(payload);
+  const filename = `${slugify(event.title, 'event-report')}-report.pdf`;
+
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+  res.send(pdfBuffer);
+});
+
+export const downloadNgoEventVolunteersCsv = asyncHandler(async (req, res) => {
+  const { event, autoInsights } = await buildNgoEventReportBundle({
+    ngoId: req.user._id,
+    eventId: req.params.eventId,
+    requireSubmittedReport: false,
+  });
+
+  if (!event) {
+    return res.status(404).json({ success: false, message: 'Event not found or not owned by you' });
+  }
+
+  const csv = buildVolunteerCsv(autoInsights?.volunteerRegistrations || []);
+  const filename = `${slugify(event.title, 'volunteers')}-volunteers-${formatDate(new Date()).replace(/\s+/g, '-')}.csv`;
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+  res.send(csv);
+});
+
+export const downloadEventImprovementReportPdf = asyncHandler(async (req, res) => {
+  const saved = await NgoImprovementReport.findOne({
+    ngoId: req.user._id,
+    eventId: req.params.eventId,
+  }).lean();
+
+  if (!saved) {
+    return res.status(404).json({ success: false, message: 'No saved improvement report found for this event. Generate it first.' });
+  }
+
+  const pdfBuffer = await generateNgoImprovementReportPdf(saved);
+  const filename = `${slugify(saved.eventSnapshot?.title || 'event-improvement-report', 'event-improvement-report')}.pdf`;
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+  res.send(pdfBuffer);
 });
 
 function formatReport(report) {

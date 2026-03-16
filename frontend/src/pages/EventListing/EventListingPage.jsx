@@ -84,7 +84,7 @@ function EventCard({ event, index, activeCategory = 'all', trending = false }) {
 
   return (
     <div
-      className="group relative flex flex-col bg-white dark:bg-slate-900 rounded-2xl overflow-hidden border border-gray-100 dark:border-slate-800 shadow-sm hover:shadow-2xl hover:shadow-emerald-100/60 transition-all duration-500 hover:-translate-y-1.5"
+      className="group relative flex flex-col bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-2xl hover:shadow-emerald-100/60 transition-all duration-500 hover:-translate-y-1.5"
       style={{ animationDelay: `${index * 80}ms` }}
     >
       {/* Image Section */}
@@ -148,24 +148,24 @@ function EventCard({ event, index, activeCategory = 'all', trending = false }) {
         </p>
 
         {/* Event Title */}
-        <h3 className="text-lg font-bold text-gray-900 dark:text-white leading-snug line-clamp-2 mb-2 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors duration-300">
+        <h3 className="text-lg font-bold text-gray-900 leading-snug line-clamp-2 mb-2 group-hover:text-emerald-700 transition-colors duration-300">
           {event.title}
         </h3>
 
         {/* Description */}
-        <p className="text-sm text-gray-500 dark:text-gray-400 line-clamp-2 mb-4 leading-relaxed">
+        <p className="text-sm text-gray-500 line-clamp-2 mb-4 leading-relaxed">
           {event.description || 'Join this exciting volunteer opportunity and make a difference in your community.'}
         </p>
 
         {/* Meta info */}
         <div className="space-y-2.5 mb-4">
-          <div className="flex items-center gap-2.5 text-sm text-gray-600 dark:text-gray-400">
+          <div className="flex items-center gap-2.5 text-sm text-gray-600">
             <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600">
               <MapPin className="h-3.5 w-3.5" />
             </div>
             <span className="truncate">{event.location || 'TBD'}</span>
           </div>
-          <div className="flex items-center gap-2.5 text-sm text-gray-600 dark:text-gray-400">
+          <div className="flex items-center gap-2.5 text-sm text-gray-600">
             <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600">
               <Calendar className="h-3.5 w-3.5" />
             </div>
@@ -183,18 +183,18 @@ function EventCard({ event, index, activeCategory = 'all', trending = false }) {
 
         {/* Progress bar */}
         <div className="mb-4">
-          <div className="flex justify-between text-xs font-bold text-emerald-700 dark:text-emerald-400 mb-1.5 uppercase tracking-wide">
+          <div className="flex justify-between text-xs font-bold text-emerald-700 mb-1.5 uppercase tracking-wide">
             <span>Spots Filled</span>
             <span>{progressPercent}%</span>
           </div>
-          <div className="h-2 w-full bg-emerald-50 dark:bg-emerald-900/30 rounded-full overflow-hidden">
+          <div className="h-2 w-full bg-emerald-50 rounded-full overflow-hidden">
             <div
               className={`h-full rounded-full transition-all duration-1000 ${isAlmostFull ? 'bg-amber-500' : 'bg-gradient-to-r from-emerald-500 to-teal-400'
                 }`}
               style={{ width: `${progressPercent}%` }}
             />
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-2 font-medium">
+          <p className="text-xs text-slate-500 mt-2 font-medium">
             {volunteersRegistered} / {volunteersRequired} volunteers secured
           </p>
         </div>
@@ -339,7 +339,7 @@ export default function EventListingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-emerald-50/30 dark:from-slate-950 dark:via-slate-900 dark:to-emerald-950/30">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-emerald-50/30">
       {/* ════════════ Hero Section ════════════ */}
       <div className="relative overflow-hidden">
         {/* Decorative blobs */}
@@ -469,7 +469,7 @@ export default function EventListingPage() {
       </div>
 
       {/* Search & Filter Bar */}
-      <div className="sticky top-16 sm:top-20 z-40 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-b border-gray-100 dark:border-slate-800 shadow-sm transition-colors duration-300">
+      <div className="sticky top-16 sm:top-20 z-40 bg-white/80 backdrop-blur-xl border-b border-gray-100 shadow-sm transition-colors duration-300">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex flex-col md:flex-row gap-4">
             {/* Search Input */}
@@ -480,12 +480,12 @@ export default function EventListingPage() {
                 placeholder="Search events, skills, or locations..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-12 pr-4 py-3.5 bg-gray-50 dark:bg-slate-800 border-2 border-transparent focus:border-emerald-200 dark:focus:border-emerald-800 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/10 transition-all font-medium"
+                className="w-full pl-12 pr-4 py-3.5 bg-gray-50 border-2 border-transparent focus:border-emerald-200 rounded-xl text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/10 transition-all font-medium"
               />
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-gray-200 dark:hover:bg-slate-700 text-gray-500 transition-colors"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-gray-200 text-gray-500 transition-colors"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -537,7 +537,7 @@ export default function EventListingPage() {
               {hasActiveFilters && (
                 <button
                   onClick={clearAllFilters}
-                  className="flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 text-gray-700 dark:text-gray-300 text-sm font-medium rounded-xl transition-colors"
+                  className="flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium rounded-xl transition-colors"
                 >
                   <X className="h-4 w-4" />
                   Clear
@@ -553,10 +553,10 @@ export default function EventListingPage() {
         {/* Stats bar */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
           <div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900">
               {searchQuery || activeFilters > 0 ? 'Search Results' : 'All Events'}
             </h2>
-            <p className="text-gray-500 dark:text-gray-400 mt-1">
+            <p className="text-gray-500 mt-1">
               <span className="text-emerald-600 font-bold">{filteredEvents.length}</span>{' '}
               {filteredEvents.length === 1 ? 'opportunity' : 'opportunities'} found
             </p>
@@ -565,7 +565,7 @@ export default function EventListingPage() {
           {activeFilters > 0 && (
             <button
               onClick={clearFilters}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 text-gray-700 dark:text-gray-300 text-sm font-medium rounded-lg transition-colors self-start sm:self-auto"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium rounded-lg transition-colors self-start sm:self-auto"
             >
               <X className="h-4 w-4" />
               Clear all filters
@@ -581,8 +581,8 @@ export default function EventListingPage() {
                 <TrendingUp className="h-5 w-5 text-white" />
               </div>
               <div>
-                <h2 className="text-xl font-bold text-gray-900 dark:text-white">Trending Now</h2>
-                <p className="text-sm text-gray-500 dark:text-gray-400">Most popular opportunities this week</p>
+                <h2 className="text-xl font-bold text-gray-900">Trending Now</h2>
+                <p className="text-sm text-gray-500">Most popular opportunities this week</p>
               </div>
             </div>
 
@@ -594,11 +594,11 @@ export default function EventListingPage() {
 
             {/* Divider */}
             <div className="mt-12 flex items-center gap-4">
-              <div className="flex-1 h-px bg-gradient-to-r from-transparent via-gray-200 to-transparent dark:via-slate-700" />
-              <span className="text-xs font-medium text-gray-400 dark:text-gray-500 uppercase tracking-widest">
+              <div className="flex-1 h-px bg-gradient-to-r from-transparent via-gray-200 to-transparent" />
+              <span className="text-xs font-medium text-gray-400 uppercase tracking-widest">
                 All Opportunities
               </span>
-              <div className="flex-1 h-px bg-gradient-to-r from-transparent via-gray-200 to-transparent dark:via-slate-700" />
+              <div className="flex-1 h-px bg-gradient-to-r from-transparent via-gray-200 to-transparent" />
             </div>
           </div>
         )}
@@ -607,15 +607,15 @@ export default function EventListingPage() {
         {loading ? (
           <div className="flex flex-col items-center justify-center py-20 px-4">
             <Loader size="lg" />
-            <p className="mt-4 text-gray-500 dark:text-gray-400 font-medium">Discovering opportunities...</p>
+            <p className="mt-4 text-gray-500 font-medium">Discovering opportunities...</p>
           </div>
         ) : error ? (
           <div className="flex flex-col items-center justify-center py-20 px-4 text-center">
-            <div className="w-16 h-16 bg-red-100 dark:bg-red-900/30 text-red-500 rounded-full flex items-center justify-center mb-4">
+            <div className="w-16 h-16 bg-red-100 text-red-500 rounded-full flex items-center justify-center mb-4">
               <AlertTriangle className="h-8 w-8" />
             </div>
-            <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Oops! Something went wrong</h3>
-            <p className="text-gray-500 dark:text-gray-400 mb-6 max-w-md">{error}</p>
+            <h3 className="text-xl font-bold text-gray-900 mb-2">Oops! Something went wrong</h3>
+            <p className="text-gray-500 mb-6 max-w-md">{error}</p>
             <button
               onClick={() => window.location.reload()}
               className="px-6 py-2.5 bg-emerald-600 text-white rounded-xl font-semibold hover:bg-emerald-700 transition"
@@ -624,12 +624,12 @@ export default function EventListingPage() {
             </button>
           </div>
         ) : filteredEvents.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 px-4 text-center bg-white dark:bg-slate-900 rounded-3xl border border-gray-100 dark:border-slate-800 shadow-sm max-w-3xl mx-auto">
-            <div className="w-20 h-20 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-500 rounded-full flex items-center justify-center mb-6">
+          <div className="flex flex-col items-center justify-center py-20 px-4 text-center bg-white rounded-3xl border border-gray-100 shadow-sm max-w-3xl mx-auto">
+            <div className="w-20 h-20 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center mb-6">
               <Search className="h-10 w-10" />
             </div>
-            <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-3">No events match your criteria</h3>
-            <p className="text-gray-500 dark:text-gray-400 mb-8 max-w-md text-lg">
+            <h3 className="text-2xl font-bold text-gray-900 mb-3">No events match your criteria</h3>
+            <p className="text-gray-500 mb-8 max-w-md text-lg">
               We couldn't find any events right now. Try adjusting your filters or search terms to see more opportunities.
             </p>
             <button

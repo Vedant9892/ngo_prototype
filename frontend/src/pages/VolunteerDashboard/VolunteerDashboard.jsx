@@ -73,7 +73,7 @@ export default function VolunteerDashboard() {
 
   if (loading) {
     return (
-      <div className="bg-white dark:bg-slate-950 flex items-center justify-center min-h-[60vh]">
+      <div className="bg-white flex items-center justify-center min-h-[60vh]">
         <Loader size="lg" />
       </div>
     );
@@ -81,12 +81,12 @@ export default function VolunteerDashboard() {
 
   if (error) {
     return (
-      <div className="bg-white dark:bg-slate-950 flex items-center justify-center min-h-[60vh]">
+      <div className="bg-white flex items-center justify-center min-h-[60vh]">
         <div className="text-center">
-          <p className="text-red-600 dark:text-red-400 text-lg mb-4">{error}</p>
+          <p className="text-red-600 text-lg mb-4">{error}</p>
           <button
             onClick={() => window.location.reload()}
-            className="px-6 py-2 bg-emerald-700 dark:bg-emerald-600 text-white rounded-lg hover:bg-emerald-800 dark:hover:bg-emerald-700 transition-all font-semibold"
+            className="px-6 py-2 bg-emerald-700 text-white rounded-lg hover:bg-emerald-800 transition-all font-semibold"
           >
             Retry
           </button>
@@ -105,9 +105,11 @@ export default function VolunteerDashboard() {
   return (
     <>
       {/* Welcome banner */}
-      <div className="bg-gradient-to-r from-emerald-50 to-teal-50 dark:from-slate-900 dark:to-slate-800 border border-emerald-100 dark:border-slate-700 rounded-2xl p-6 mb-8 transition-colors">
-        <h2 className="text-2xl font-bold text-slate-800 dark:text-white mb-1">Welcome back! 👋</h2>
-        <p className="text-slate-500 dark:text-slate-400">Track your impact and manage your volunteering journey.</p>
+      <div className="bg-gradient-to-r from-emerald-800 to-teal-900 border border-emerald-700 shadow-xl shadow-emerald-900/20 rounded-[24px] p-8 mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-all w-full">
+        <div>
+          <h2 className="text-2xl sm:text-3xl font-bold text-white mb-2">Welcome back! 👋</h2>
+          <p className="text-emerald-100 text-sm sm:text-base">Track your impact and manage your volunteering journey.</p>
+        </div>
       </div>
 
         {activeTab === 'dashboard' && (
@@ -715,19 +717,19 @@ function VolunteerMapTab() {
     <div>
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
         <div>
-          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">Events Near You</h2>
-          <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900">Events Near You</h2>
+          <p className="text-slate-500 text-sm mt-1">
             Explore all upcoming events on the map. Click a pin to view details and register.
           </p>
         </div>
       </div>
       {error && (
-        <div className="rounded-xl bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 px-5 py-4 mb-4 border border-red-100 dark:border-red-800">
+        <div className="rounded-xl bg-red-50 text-red-700 px-5 py-4 mb-4 border border-red-100">
           {error}
         </div>
       )}
       {events.length === 0 && !error ? (
-        <div className="text-center py-16 bg-white dark:bg-slate-900 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400">
+        <div className="text-center py-16 bg-white rounded-2xl border-2 border-dashed border-slate-200 text-slate-500">
           <Map className="h-12 w-12 mx-auto mb-3 opacity-40" />
           <p className="text-lg font-medium">No events with location data yet.</p>
           <p className="text-sm mt-1">Check back soon for events near you.</p>
@@ -791,13 +793,13 @@ function VolunteerDonationsTab() {
 
   const field = (label, key, type = 'text', placeholder = '') => (
     <div>
-      <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">{label}</label>
+      <label className="block text-sm font-semibold text-slate-700 mb-1">{label}</label>
       <input
         type={type}
         value={form[key]}
         onChange={(e) => setForm((p) => ({ ...p, [key]: e.target.value }))}
         placeholder={placeholder}
-        className="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-4 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+        className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
       />
     </div>
   );
@@ -820,11 +822,11 @@ function VolunteerDonationsTab() {
           </div>
           <div className="p-6">
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {field('Donation item *', 'title', 'text', 'Clothes, books, blankets…')}
                 {field('Category *', 'category', 'text', 'Clothing, Food, Books…')}
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {field('Quantity', 'quantity', 'number')}
                 {field('Unit', 'unit', 'text', 'bags, boxes, pcs')}
               </div>
@@ -865,7 +867,7 @@ function VolunteerDonationsTab() {
         {/* What NGOs Need */}
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
           <div className="px-6 py-5 border-b border-slate-200 dark:border-slate-700 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-teal-100 dark:bg-teal-900/40 flex items-center justify-center">
+            <div className="w-9 h-9 flex-shrink-0 rounded-xl bg-teal-100 dark:bg-teal-900/40 flex items-center justify-center">
               <Building2 className="h-5 w-5 text-teal-700 dark:text-teal-400" />
             </div>
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">What NGOs Need</h2>

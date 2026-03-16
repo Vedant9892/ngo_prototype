@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { Users, Calendar, TrendingUp, Clock, Plus, Edit, Trash2, Eye, UserCheck, Download, FileText, Map, ChevronDown, ChevronUp, User, Target, Activity, AlertCircle, Lightbulb, MessageSquare, BarChart3, Building2, Gift, Heart } from 'lucide-react';
 import {
   getNGOStats,
@@ -8,8 +8,12 @@ import {
   getNGOCoordinators,
   updateEvent,
   updateEventCoordinates,
+  downloadEventImprovementReportPdf,
+  downloadNgoEventReportPdf,
+  downloadNgoEventVolunteersCsv,
   getAdminReports,
-  generateNgoImprovementReport,
+  generateEventImprovementReport,
+  getSavedEventImprovementReport,
 } from '../../services/eventService';
 import { getDonationFeed, getNGODonationHub, createDonationNeed, requestDonationOffer } from '../../services/donationService';
 import Loader from '../../components/ui/Loader';
@@ -80,7 +84,7 @@ export default function NGODashboard() {
 
   if (loading) {
     return (
-      <div className="bg-white dark:bg-slate-950 flex items-center justify-center min-h-[60vh]">
+      <div className="bg-white flex items-center justify-center min-h-[60vh]">
         <Loader size="lg" />
       </div>
     );
@@ -88,12 +92,12 @@ export default function NGODashboard() {
 
   if (error) {
     return (
-      <div className="bg-white dark:bg-slate-950 flex items-center justify-center min-h-[60vh]">
+      <div className="bg-white flex items-center justify-center min-h-[60vh]">
         <div className="text-center">
-          <p className="text-red-600 dark:text-red-400 text-lg mb-4">{error}</p>
+          <p className="text-red-600 text-lg mb-4">{error}</p>
           <button
             onClick={() => window.location.reload()}
-            className="px-6 py-2 bg-emerald-700 dark:bg-emerald-600 text-white rounded-lg hover:bg-emerald-800 dark:hover:bg-emerald-700 transition-colors"
+            className="px-6 py-2 bg-emerald-700 text-white rounded-lg hover:bg-emerald-800 transition-colors"
           >
             Retry
           </button>
@@ -112,24 +116,24 @@ export default function NGODashboard() {
   return (
     <>
       {/* Welcome banner */}
-      <div className="bg-gradient-to-r from-emerald-50 to-teal-50 dark:from-slate-900 dark:to-slate-800 border border-emerald-100 dark:border-slate-700 rounded-2xl p-6 mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-colors">
+      <div className="bg-gradient-to-r from-emerald-800 to-teal-900 border border-emerald-700 shadow-xl shadow-emerald-900/20 text-white rounded-[24px] p-8 mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 transition-all w-full">
         <div className="flex items-center gap-4">
-          <Building2 className="h-10 w-10 text-emerald-600 dark:text-emerald-400" />
+          <Building2 className="h-10 w-10 text-emerald-300" />
           <div>
-            <h2 className="text-2xl font-bold text-slate-800 dark:text-white mb-1">NGO Dashboard</h2>
-            <p className="text-slate-500 dark:text-slate-400">Manage your events and track volunteer engagement</p>
+            <h2 className="text-2xl sm:text-3xl font-bold text-white mb-2">NGO Dashboard</h2>
+            <p className="text-emerald-100 text-sm sm:text-base">Manage your events and track volunteer engagement</p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <Link
             to="/profile/ngo"
-            className="inline-flex items-center px-4 py-2 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 font-semibold rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-all"
+            className="inline-flex items-center px-4 py-2 border border-emerald-500/50 text-emerald-100 font-semibold rounded-lg hover:bg-emerald-900/40 hover:text-white transition-all"
           >
             NGO Profile
           </Link>
           <Link
             to="/create-event"
-            className="inline-flex items-center px-5 py-2 bg-emerald-700 dark:bg-emerald-600 text-white font-bold rounded-lg hover:shadow-lg dark:hover:shadow-emerald-900/40 transition-all"
+            className="inline-flex items-center px-5 py-2 bg-emerald-600 text-white font-bold rounded-lg hover:bg-emerald-500 hover:shadow-lg transition-all"
           >
             <Plus className="h-4 w-4 mr-2" />
             Host Event
@@ -165,28 +169,28 @@ function OverviewTab({ stats, events }) {
   return (
     <div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-6 sm:mb-8">
-        <div className="theme-stat-card">
+        <div className="theme-stat-card hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
           <div className="flex items-center justify-between mb-2">
             <span className="text-gray-600">Total Volunteers</span>
             <Users className="h-6 w-6 text-emerald-600" />
           </div>
           <div className="text-3xl font-bold text-gray-900">{stats.totalVolunteers}</div>
         </div>
-        <div className="bg-white rounded-xl shadow-md p-4 sm:p-6 border-l-4 border-emerald-500">
+        <div className="bg-white rounded-xl shadow-md p-4 sm:p-6 border-l-4 border-emerald-500 hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
           <div className="flex items-center justify-between mb-2">
             <span className="text-gray-600">Active Events</span>
             <Calendar className="h-6 w-6 text-emerald-600" />
           </div>
           <div className="text-3xl font-bold text-gray-900">{stats.activeEvents}</div>
         </div>
-        <div className="bg-white rounded-xl shadow-md p-4 sm:p-6 border-l-4 border-purple-500">
+        <div className="bg-white rounded-xl shadow-md p-4 sm:p-6 border-l-4 border-purple-500 hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
           <div className="flex items-center justify-between mb-2">
             <span className="text-gray-600">Attendance Rate</span>
             <TrendingUp className="h-6 w-6 text-purple-500" />
           </div>
           <div className="text-3xl font-bold text-gray-900">{stats.attendanceRate}%</div>
         </div>
-        <div className="bg-white rounded-xl shadow-md p-4 sm:p-6 border-l-4 border-orange-500">
+        <div className="bg-white rounded-xl shadow-md p-4 sm:p-6 border-l-4 border-orange-500 hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
           <div className="flex items-center justify-between mb-2">
             <span className="text-gray-600">Volunteer Hours</span>
             <Clock className="h-6 w-6 text-orange-500" />
@@ -620,13 +624,14 @@ function AttendanceTab({ events }) {
   );
 }
 
-function ReportsTab({ events = [], registrations = [] }) {
+function ReportsTab({ events = [] }) {
   const [adminReports, setAdminReports] = useState([]);
   const [loadingReports, setLoadingReports] = useState(true);
   const [expandedReportId, setExpandedReportId] = useState(null);
-  const [improvementLoading, setImprovementLoading] = useState(false);
-  const [improvementError, setImprovementError] = useState('');
-  const [improvementReport, setImprovementReport] = useState(null);
+  const [improvementReports, setImprovementReports] = useState({});
+  const [improvementLoadingByEvent, setImprovementLoadingByEvent] = useState({});
+  const [improvementErrors, setImprovementErrors] = useState({});
+  const [downloadState, setDownloadState] = useState({ type: '', id: '' });
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -634,21 +639,72 @@ function ReportsTab({ events = [], registrations = [] }) {
   useEffect(() => {
     setLoadingReports(true);
     getAdminReports()
-      .then((data) => setAdminReports(Array.isArray(data) ? data : []))
-      .catch(() => setAdminReports([]))
+      .then((reportsData) => {
+        setAdminReports(Array.isArray(reportsData) ? reportsData : []);
+      })
+      .catch(() => {
+        setAdminReports([]);
+      })
       .finally(() => setLoadingReports(false));
   }, []);
 
-  const handleGenerateImprovementReport = async () => {
-    setImprovementLoading(true);
-    setImprovementError('');
+  const loadSavedImprovementReport = async (eventId) => {
+    const eventKey = String(eventId);
+    setImprovementLoadingByEvent((prev) => ({ ...prev, [eventKey]: true }));
+    setImprovementErrors((prev) => ({ ...prev, [eventKey]: '' }));
     try {
-      const data = await generateNgoImprovementReport();
-      setImprovementReport(data);
+      const data = await getSavedEventImprovementReport(eventId);
+      setImprovementReports((prev) => ({ ...prev, [eventKey]: data }));
     } catch (err) {
-      setImprovementError(err?.response?.data?.message || 'Failed to generate improvement report');
+      setImprovementErrors((prev) => ({
+        ...prev,
+        [eventKey]: err?.response?.data?.message || 'Failed to load saved improvement report',
+      }));
     } finally {
-      setImprovementLoading(false);
+      setImprovementLoadingByEvent((prev) => ({ ...prev, [eventKey]: false }));
+    }
+  };
+
+  useEffect(() => {
+    if (!expandedReportId) return;
+
+    const report = adminReports.find((item) => item.id === expandedReportId);
+    const eventId = report?.eventId || report?.eventData?.id;
+    if (!eventId) return;
+
+    const eventKey = String(eventId);
+    if (Object.prototype.hasOwnProperty.call(improvementReports, eventKey)) return;
+    if (improvementLoadingByEvent[eventKey]) return;
+
+    loadSavedImprovementReport(eventId);
+  }, [expandedReportId, adminReports, improvementReports, improvementLoadingByEvent]);
+
+  const handleGenerateImprovementReport = async (eventId) => {
+    const eventKey = String(eventId);
+    setImprovementLoadingByEvent((prev) => ({ ...prev, [eventKey]: true }));
+    setImprovementErrors((prev) => ({ ...prev, [eventKey]: '' }));
+    try {
+      const data = await generateEventImprovementReport(eventId);
+      setImprovementReports((prev) => ({ ...prev, [eventKey]: data }));
+      setAdminReports((prev) => prev.map((report) => {
+        const reportEventId = String(report.eventId || report.eventData?.id || '');
+        if (reportEventId !== eventKey) return report;
+        return {
+          ...report,
+          improvementReport: {
+            id: data?.id,
+            generatedAt: data?.generatedAt,
+            updatedAt: data?.updatedAt,
+          },
+        };
+      }));
+    } catch (err) {
+      setImprovementErrors((prev) => ({
+        ...prev,
+        [eventKey]: err?.response?.data?.message || 'Failed to generate improvement report',
+      }));
+    } finally {
+      setImprovementLoadingByEvent((prev) => ({ ...prev, [eventKey]: false }));
     }
   };
 
@@ -657,167 +713,86 @@ function ReportsTab({ events = [], registrations = [] }) {
     return d && d < today;
   }).sort((a, b) => new Date(b.date) - new Date(a.date));
 
-  const getRegistrationsForEvent = (event) => {
-    const id = (event.id ?? event._id)?.toString?.();
-    const name = event.title;
-    return registrations.filter((r) => {
-      const rid = (r.eventId ?? r.event)?.toString?.();
-      return rid ? rid === id : (r.eventName ?? r.event) === name;
-    });
+  const handlePdfDownload = async (eventId, filename) => {
+    setDownloadState({ type: 'pdf', id: String(eventId) });
+    try {
+      await downloadNgoEventReportPdf(eventId, filename);
+    } catch (err) {
+      setImprovementErrors((prev) => ({
+        ...prev,
+        [String(eventId)]: err?.response?.data?.message || 'Failed to download PDF report',
+      }));
+    } finally {
+      setDownloadState({ type: '', id: '' });
+    }
   };
 
-  const downloadCSV = (filename, rows, headers) => {
-    const escape = (v) => (v == null ? '' : String(v).replace(/"/g, '""'));
-    const headerRow = headers.join(',');
-    const dataRows = rows.map((row) => headers.map((h) => `"${escape(row[h])}"`).join(','));
-    const csv = [headerRow, ...dataRows].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    a.click();
-    URL.revokeObjectURL(url);
+  const handleVolunteerCsvDownload = async (eventId, filename) => {
+    setDownloadState({ type: 'csv', id: String(eventId) });
+    try {
+      await downloadNgoEventVolunteersCsv(eventId, filename);
+    } catch (err) {
+      setImprovementErrors((prev) => ({
+        ...prev,
+        [String(eventId)]: err?.response?.data?.message || 'Failed to download volunteer CSV',
+      }));
+    } finally {
+      setDownloadState({ type: '', id: '' });
+    }
   };
 
-  const downloadEventReport = (event) => {
-    const regs = getRegistrationsForEvent(event);
-    const attended = regs.filter((r) => (r.status || '').toLowerCase() === 'attended').length;
-    const rows = [
-      { Field: 'Title', Value: event.title },
-      { Field: 'Date', Value: event.date ? new Date(event.date).toLocaleDateString() : '-' },
-      { Field: 'Location', Value: event.location || '-' },
-      { Field: 'Mode', Value: event.mode || '-' },
-      { Field: 'Description', Value: (event.description || '-').replace(/\n/g, ' ') },
-      { Field: 'Volunteers Required', Value: event.volunteersRequired ?? 0 },
-      { Field: 'Registered', Value: regs.length },
-      { Field: 'Attended', Value: attended },
-      { Field: 'Attendance Rate', Value: regs.length ? `${Math.round((attended / regs.length) * 100)}%` : '-' },
-    ];
-    const slug = (event.title || 'event').replace(/\s+/g, '-').replace(/[^a-zA-Z0-9-]/g, '');
-    downloadCSV(`event-report-${slug}.csv`, rows, ['Field', 'Value']);
-  };
-
-  const downloadImpactReport = (event) => {
-    const regs = getRegistrationsForEvent(event);
-    const attended = regs.filter((r) => (r.status || '').toLowerCase() === 'attended').length;
-    const hours = attended * 4;
-    const rows = [
-      { Metric: 'Event', Value: event.title },
-      { Metric: 'Date', Value: event.date ? new Date(event.date).toLocaleDateString() : '-' },
-      { Metric: 'Volunteers Registered', Value: regs.length },
-      { Metric: 'Volunteers Attended', Value: attended },
-      { Metric: 'Volunteer Hours Contributed', Value: hours },
-      { Metric: 'Attendance Rate', Value: regs.length ? `${Math.round((attended / regs.length) * 100)}%` : '-' },
-    ];
-    const slug = (event.title || 'event').replace(/\s+/g, '-').replace(/[^a-zA-Z0-9-]/g, '');
-    downloadCSV(`impact-report-${slug}.csv`, rows, ['Metric', 'Value']);
-  };
-
-  const downloadVolunteerReport = (event) => {
-    const regs = getRegistrationsForEvent(event);
-    const rows = regs.map((r) => ({
-      Name: r.volunteerName ?? r.name ?? '-',
-      Email: r.volunteerEmail ?? r.email ?? '-',
-      AppliedRole: r.appliedRole ?? '-',
-      OfferedRole: r.offeredRole ?? '-',
-      Status: r.status ?? '-',
-      RegisteredDate: r.date ? new Date(r.date).toLocaleDateString() : '-',
-    }));
-    const slug = (event.title || 'event').replace(/\s+/g, '-').replace(/[^a-zA-Z0-9-]/g, '');
-    downloadCSV(`volunteer-report-${slug}.csv`, rows, ['Name', 'Email', 'AppliedRole', 'OfferedRole', 'Status', 'RegisteredDate']);
+  const handleImprovementPdfDownload = async (eventId, filename) => {
+    const eventKey = String(eventId);
+    setDownloadState({ type: 'improvement', id: eventKey });
+    try {
+      await downloadEventImprovementReportPdf(eventId, filename);
+    } catch (err) {
+      setImprovementErrors((prev) => ({
+        ...prev,
+        [eventKey]: err?.response?.data?.message || 'Failed to download improvement report PDF',
+      }));
+    } finally {
+      setDownloadState({ type: '', id: '' });
+    }
   };
 
   return (
     <div className="space-y-8">
       <h2 className="text-2xl font-bold text-gray-900">Reports & Analytics</h2>
 
-      <div className="bg-white rounded-xl shadow-md p-4 sm:p-6 border border-indigo-100">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-          <div>
-            <h3 className="text-lg font-bold text-gray-900">NGO Improvement Report</h3>
-            <p className="text-sm text-gray-600">Analyze historical coordinator reports and generate prioritized improvements.</p>
+      <div className="overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-lg shadow-slate-200/60">
+        <div className="bg-[radial-gradient(circle_at_top_left,_rgba(99,102,241,0.2),_transparent_35%),linear-gradient(135deg,#0f172a_0%,#312e81_54%,#4f46e5_100%)] px-5 py-6 text-white sm:px-7">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+            <div className="max-w-2xl">
+              <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-indigo-100">
+                Event-Specific Intelligence Layer
+              </div>
+              <h3 className="text-2xl font-black tracking-tight sm:text-3xl">Improvement Reports Per Event</h3>
+              <p className="mt-2 text-sm leading-6 text-indigo-100/90">
+                Each event has its own saved improvement report in the database. Open an event report to view the saved version, generate it once, and only regenerate manually when needed.
+              </p>
+            </div>
           </div>
-          <button
-            type="button"
-            onClick={handleGenerateImprovementReport}
-            disabled={improvementLoading}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 disabled:opacity-60"
-          >
-            <BarChart3 className="h-4 w-4" />
-            {improvementLoading ? 'Generating...' : 'Generate Improvement Report'}
-          </button>
         </div>
 
-        {improvementError && (
-          <div className="mb-4 rounded-lg bg-red-50 text-red-700 px-4 py-3 text-sm">{improvementError}</div>
-        )}
-
-        {improvementReport?.analysis && (
-          <div className="space-y-5">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <MetricCard label="Health Score" value={`${improvementReport.analysis.overallHealthScore}/100`} tone="indigo" />
-              <MetricCard label="Avg Attendance" value={`${improvementReport.analysis.kpis?.avgAttendanceRate || 0}%`} tone="emerald" />
-              <MetricCard label="Events Analyzed" value={improvementReport.analysis.kpis?.totalEventsAnalyzed || 0} tone="blue" />
-              <MetricCard label="Volunteers Reached" value={improvementReport.analysis.kpis?.totalVolunteersReached || 0} tone="purple" />
-            </div>
-
-            <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
-              <h4 className="font-semibold text-gray-900 mb-2">Executive Summary</h4>
-              <p className="text-sm text-gray-700 leading-relaxed">{improvementReport.analysis.executiveSummary}</p>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <SimpleBarChart
-                title="Attendance Trend by Event"
-                items={(improvementReport.chartData?.attendanceTrend || []).map((x) => ({ label: x.eventTitle, value: x.attendancePercent }))}
-                unit="%"
-                color="bg-emerald-500"
-              />
-              <SimpleBarChart
-                title="Event Category Distribution"
-                items={improvementReport.chartData?.categoryDistribution || []}
-                unit=""
-                color="bg-indigo-500"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <div className="bg-white rounded-lg border border-gray-200 p-4">
-                <h4 className="font-semibold text-gray-900 mb-2">Top Issues</h4>
-                <ul className="space-y-1">
-                  {(improvementReport.analysis.topIssues || []).map((issue, idx) => (
-                    <li key={idx} className="text-sm text-gray-700">• {issue}</li>
-                  ))}
-                </ul>
-              </div>
-              <div className="bg-white rounded-lg border border-gray-200 p-4">
-                <h4 className="font-semibold text-gray-900 mb-2">Recommended Actions</h4>
-                <div className="space-y-2">
-                  {(improvementReport.analysis.recommendations || []).map((r, idx) => (
-                    <div key={idx} className="rounded-md border border-gray-200 p-3 text-sm">
-                      <p className="font-semibold text-gray-900">[{(r.priority || 'medium').toUpperCase()}] {r.issue}</p>
-                      <p className="text-gray-700 mt-1">{r.recommendation}</p>
-                      <p className="text-xs text-gray-500 mt-1">Owner: {r.owner} · Timeline: {r.timeline}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
+        <div className="p-5 sm:p-7">
+          <div className="grid gap-4 md:grid-cols-3">
+            <SnapshotRow label="Submitted event reports" value={adminReports.length} />
+            <SnapshotRow label="Saved improvement reports" value={adminReports.filter((item) => item.improvementReport).length} />
+            <SnapshotRow label="Manual regenerate" value="Enabled per event" />
           </div>
-        )}
+        </div>
       </div>
 
-      {/* ─── Coordinator-Submitted Reports ─── */}
-      <div className="bg-white rounded-xl shadow-md overflow-hidden">
-        <div className="px-6 py-4 bg-gradient-to-r from-purple-700 to-purple-600 text-white flex items-center gap-3">
+      <div className="overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-lg shadow-slate-200/60">
+        <div className="flex items-center gap-3 bg-gradient-to-r from-slate-900 via-indigo-950 to-indigo-900 px-6 py-5 text-white">
           <FileText className="h-5 w-5" />
           <div>
-            <h3 className="font-bold text-lg">Coordinator Event Reports</h3>
-            <p className="text-purple-200 text-sm">Reports submitted by event coordinators</p>
+            <h3 className="text-lg font-bold">Coordinator Event Reports</h3>
+            <p className="text-sm text-indigo-100">Structured event reports with event metadata, analytics, coordinator details, and volunteer data.</p>
           </div>
           {adminReports.length > 0 && (
-            <span className="ml-auto px-3 py-1 bg-white/20 text-white text-sm font-bold rounded-full">
+            <span className="ml-auto rounded-full border border-white/15 bg-white/10 px-3 py-1 text-sm font-bold">
               {adminReports.length}
             </span>
           )}
@@ -836,109 +811,240 @@ function ReportsTab({ events = [], registrations = [] }) {
             <div className="space-y-4">
               {adminReports.map((report) => {
                 const isExpanded = expandedReportId === report.id;
+                const eventId = report.eventId || report.eventData?.id;
+                const downloadSlug = toSlug(report.eventTitle || 'event-report');
+                const eventImprovementReport = improvementReports[String(eventId)] || null;
+                const improvementError = improvementErrors[String(eventId)] || '';
+                const improvementLoading = Boolean(improvementLoadingByEvent[String(eventId)]);
                 return (
-                  <div key={report.id} className="border border-gray-200 rounded-xl overflow-hidden hover:border-purple-200 transition-colors">
+                  <div key={report.id} className="overflow-hidden rounded-3xl border border-slate-200 bg-white transition hover:border-indigo-200 hover:shadow-md">
                     <button
                       type="button"
                       onClick={() => setExpandedReportId(isExpanded ? null : report.id)}
-                      className="w-full p-4 sm:p-5 text-left flex items-start gap-4 hover:bg-gray-50 transition-colors"
+                      className="w-full bg-gradient-to-r from-white via-white to-slate-50 p-4 text-left sm:p-5"
                     >
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-1">
-                          <h4 className="font-bold text-gray-900 truncate">{report.eventTitle}</h4>
-                          <span className="px-2 py-0.5 bg-emerald-100 text-emerald-700 text-xs font-bold rounded-full flex-shrink-0">
+                      <div className="flex items-start gap-4">
+                        <div className="flex-1 min-w-0">
+                          <div className="mb-2 flex flex-wrap items-center gap-2">
+                            <h4 className="truncate text-lg font-bold text-slate-900">{report.eventTitle}</h4>
+                            <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-emerald-700">
                             Report Received
                           </span>
+                            {report.eventMode && <ReportInfoPill label="Mode" value={report.eventMode} dark={false} />}
+                          </div>
+                          <div className="flex flex-wrap gap-2 text-xs text-slate-500">
+                            <ReportInfoPill label="Date" value={formatShortDate(report.eventDate)} dark={false} />
+                            <ReportInfoPill label="Location" value={report.eventLocation || 'N/A'} dark={false} />
+                            <ReportInfoPill label="Coordinator" value={report.coordinatorName || 'N/A'} dark={false} />
+                          </div>
+                          <p className="mt-3 text-sm text-slate-500">
+                            Sent {report.sentAt ? formatShortDateTime(report.sentAt) : 'recently'}
+                          </p>
                         </div>
-                        <p className="text-sm text-gray-500">
-                          By {report.coordinatorName} · Sent {report.sentAt ? new Date(report.sentAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'recently'}
-                        </p>
+                        {isExpanded ? <ChevronUp className="h-5 w-5 flex-shrink-0 text-slate-400" /> : <ChevronDown className="h-5 w-5 flex-shrink-0 text-slate-400" />}
                       </div>
-                      {isExpanded ? <ChevronUp className="h-5 w-5 text-gray-400 flex-shrink-0" /> : <ChevronDown className="h-5 w-5 text-gray-400 flex-shrink-0" />}
                     </button>
 
                     {isExpanded && (
-                      <div className="px-4 sm:px-5 pb-5 border-t border-gray-100 bg-gray-50/50">
-                        {/* Analytics */}
-                        {report.analytics && (
-                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 mb-5">
-                            <div className="bg-white rounded-lg p-3 border border-gray-200">
-                              <p className="text-xs text-gray-500 mb-1">Registered</p>
-                              <p className="text-xl font-bold text-gray-900">{report.analytics.totalRegistered}</p>
+                      <div className="border-t border-slate-200 bg-slate-50/60 px-4 pb-5 pt-5 sm:px-5">
+                        <div className="grid gap-4 lg:grid-cols-[0.92fr_1.08fr]">
+                          <div className="space-y-4">
+                            <div className="grid grid-cols-2 gap-3">
+                              <MetricCard label="Registered" value={report.analytics?.totalRegistered || 0} tone="blue" />
+                              <MetricCard label="Attended" value={report.analytics?.attended || 0} tone="emerald" />
+                              <MetricCard label="Absent" value={report.analytics?.absent || 0} tone="purple" />
+                              <MetricCard label="Participation" value={report.totalVolunteersParticipated || 0} tone="indigo" />
                             </div>
-                            <div className="bg-white rounded-lg p-3 border border-gray-200">
-                              <p className="text-xs text-gray-500 mb-1">Attended</p>
-                              <p className="text-xl font-bold text-emerald-700">{report.analytics.attended}</p>
-                            </div>
-                            <div className="bg-white rounded-lg p-3 border border-gray-200">
-                              <p className="text-xs text-gray-500 mb-1">Absent</p>
-                              <p className="text-xl font-bold text-amber-600">{report.analytics.absent}</p>
-                            </div>
-                            <div className="bg-white rounded-lg p-3 border border-gray-200">
-                              <p className="text-xs text-gray-500 mb-1">Attendance %</p>
-                              <p className="text-xl font-bold text-purple-700">{report.analytics.attendancePercent}%</p>
-                            </div>
-                          </div>
-                        )}
 
-                        {/* Report Content */}
-                        <div className="space-y-4">
-                          {report.summary && <ReportDetailSection icon={<FileText className="h-4 w-4" />} title="Event Summary" content={report.summary} />}
-                          {report.totalVolunteersParticipated > 0 && <ReportDetailSection icon={<Users className="h-4 w-4" />} title="Total Volunteers Participated" content={String(report.totalVolunteersParticipated)} />}
-                          {report.activitiesConducted && <ReportDetailSection icon={<Activity className="h-4 w-4" />} title="Activities Conducted" content={report.activitiesConducted} />}
-                          {report.challengesFaced && <ReportDetailSection icon={<AlertCircle className="h-4 w-4" />} title="Challenges Faced" content={report.challengesFaced} />}
-                          {report.impactCreated && <ReportDetailSection icon={<Target className="h-4 w-4" />} title="Impact Created" content={report.impactCreated} />}
-                          {report.volunteerPerformanceNotes && <ReportDetailSection icon={<MessageSquare className="h-4 w-4" />} title="Volunteer Performance Notes" content={report.volunteerPerformanceNotes} />}
-                          {report.suggestionsForFuture && <ReportDetailSection icon={<Lightbulb className="h-4 w-4" />} title="Suggestions for Future" content={report.suggestionsForFuture} />}
+                            <div className="rounded-3xl border border-slate-200 bg-white p-4">
+                              <h5 className="mb-3 text-sm font-bold uppercase tracking-wide text-slate-500">Event Profile</h5>
+                              <div className="grid grid-cols-2 gap-3 text-sm">
+                                <InfoCard label="Event Name" value={report.eventTitle} />
+                                <InfoCard label="Location" value={report.eventLocation || 'N/A'} />
+                                <InfoCard label="Mode" value={report.eventMode || 'N/A'} />
+                                <InfoCard label="Date" value={formatShortDate(report.eventDate)} />
+                                <InfoCard label="Coordinator" value={report.coordinatorName || 'N/A'} />
+                                <InfoCard label="Required Volunteers" value={report.eventVolunteersRequired || 0} />
+                              </div>
+                            </div>
+
+                            <SimpleBarChart
+                              title="Event Metrics"
+                              items={[
+                                { label: 'Registered', value: report.analytics?.totalRegistered || 0 },
+                                { label: 'Attended', value: report.analytics?.attended || 0 },
+                                { label: 'Absent', value: report.analytics?.absent || 0 },
+                                { label: 'Participated', value: report.totalVolunteersParticipated || 0 },
+                              ]}
+                              color="bg-indigo-500"
+                            />
+                          </div>
+
+                          <div className="space-y-4">
+                            {report.summary && <ReportDetailSection icon={<FileText className="h-4 w-4" />} title="Event Summary" content={report.summary} />}
+                            <div className="grid gap-4 sm:grid-cols-2">
+                              {report.activitiesConducted && <ReportDetailSection icon={<Activity className="h-4 w-4" />} title="Activities Conducted" content={report.activitiesConducted} />}
+                              {report.impactCreated && <ReportDetailSection icon={<Target className="h-4 w-4" />} title="Impact Created" content={report.impactCreated} />}
+                              {report.challengesFaced && <ReportDetailSection icon={<AlertCircle className="h-4 w-4" />} title="Challenges Faced" content={report.challengesFaced} />}
+                              {report.volunteerPerformanceNotes && <ReportDetailSection icon={<MessageSquare className="h-4 w-4" />} title="Volunteer Performance Notes" content={report.volunteerPerformanceNotes} />}
+                            </div>
+                            {report.suggestionsForFuture && <ReportDetailSection icon={<Lightbulb className="h-4 w-4" />} title="Suggestions For Future" content={report.suggestionsForFuture} />}
+                          </div>
                         </div>
 
-                        {/* Coordinator info + Download */}
-                        <div className="mt-5 pt-4 border-t border-gray-200 flex flex-col sm:flex-row sm:items-center gap-4">
-                          <div className="flex items-center gap-3 flex-1">
-                            <div className="w-8 h-8 rounded-full bg-purple-100 flex items-center justify-center">
-                              <User className="h-4 w-4 text-purple-600" />
+                        <VolunteerRosterTable volunteers={report.volunteerRegistrations || []} />
+
+                        <div className="mt-5 flex flex-col gap-3 border-t border-slate-200 pt-4 sm:flex-row sm:items-center sm:justify-between">
+                          <div className="flex items-center gap-3">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-100">
+                              <User className="h-4 w-4 text-indigo-600" />
                             </div>
                             <div>
-                              <p className="text-sm font-semibold text-gray-900">{report.coordinatorName}</p>
-                              <p className="text-xs text-gray-500">{report.coordinatorEmail}</p>
+                              <p className="text-sm font-semibold text-slate-900">{report.coordinatorName}</p>
+                              <p className="text-xs text-slate-500">{report.coordinatorEmail || 'No coordinator email available'}</p>
                             </div>
                           </div>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const rows = [
-                                { Section: 'Event', Value: report.eventTitle || '' },
-                                { Section: 'Date', Value: report.eventDate ? new Date(report.eventDate).toLocaleDateString() : '' },
-                                { Section: 'Coordinator', Value: report.coordinatorName || '' },
-                                { Section: 'Sent At', Value: report.sentAt ? new Date(report.sentAt).toLocaleString() : '' },
-                                { Section: 'Summary', Value: report.summary || '' },
-                                { Section: 'Volunteers Participated', Value: String(report.totalVolunteersParticipated || 0) },
-                                { Section: 'Activities Conducted', Value: report.activitiesConducted || '' },
-                                { Section: 'Challenges Faced', Value: report.challengesFaced || '' },
-                                { Section: 'Impact Created', Value: report.impactCreated || '' },
-                                { Section: 'Volunteer Performance', Value: report.volunteerPerformanceNotes || '' },
-                                { Section: 'Suggestions', Value: report.suggestionsForFuture || '' },
-                              ];
-                              if (report.analytics) {
-                                rows.push({ Section: 'Registered', Value: String(report.analytics.totalRegistered || 0) });
-                                rows.push({ Section: 'Attended', Value: String(report.analytics.attended || 0) });
-                                rows.push({ Section: 'Attendance %', Value: `${report.analytics.attendancePercent || 0}%` });
-                              }
-                              const esc = (v) => `"${String(v || '').replace(/"/g, '""').replace(/\n/g, ' ')}"`;
-                              const csv = ['Section,Value', ...rows.map((r) => `${esc(r.Section)},${esc(r.Value)}`)].join('\n');
-                              const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-                              const url = URL.createObjectURL(blob);
-                              const a = document.createElement('a');
-                              a.href = url;
-                              a.download = `coordinator-report-${(report.eventTitle || 'event').replace(/\s+/g, '-').replace(/[^a-zA-Z0-9-]/g, '')}.csv`;
-                              a.click();
-                              URL.revokeObjectURL(url);
-                            }}
-                            className="inline-flex items-center gap-2 px-4 py-2 border-2 border-purple-600 text-purple-600 font-semibold rounded-lg hover:bg-purple-50 transition-colors text-sm"
-                          >
-                            <Download className="h-4 w-4" />
-                            Download Report
-                          </button>
+
+                          <div className="flex flex-wrap gap-2">
+                            <button
+                              type="button"
+                              onClick={() => handlePdfDownload(eventId, `${downloadSlug}-report.pdf`)}
+                              disabled={downloadState.type === 'pdf' && downloadState.id === String(eventId)}
+                              className="inline-flex items-center gap-2 rounded-full bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-60"
+                            >
+                              <Download className="h-4 w-4" />
+                              {downloadState.type === 'pdf' && downloadState.id === String(eventId) ? 'Preparing PDF...' : 'Download PDF'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleVolunteerCsvDownload(eventId, `${downloadSlug}-volunteers.csv`)}
+                              disabled={downloadState.type === 'csv' && downloadState.id === String(eventId)}
+                              className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-4 py-2 text-sm font-semibold text-sky-700 transition hover:bg-sky-100 disabled:opacity-60"
+                            >
+                              <Download className="h-4 w-4" />
+                              {downloadState.type === 'csv' && downloadState.id === String(eventId) ? 'Preparing CSV...' : 'Volunteer CSV'}
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="mt-5 rounded-3xl border border-indigo-100 bg-indigo-50/50 p-4 sm:p-5">
+                          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                            <div>
+                              <h5 className="text-lg font-bold text-slate-900">Event Improvement Report</h5>
+                              <p className="mt-1 text-sm text-slate-600">
+                                Saved separately for this event in the database. It is only regenerated when you click the button.
+                              </p>
+                              {report.improvementReport?.generatedAt && (
+                                <p className="mt-2 text-xs font-medium text-indigo-700">
+                                  Last generated: {formatShortDateTime(report.improvementReport.generatedAt)}
+                                </p>
+                              )}
+                            </div>
+
+                            <div className="flex flex-wrap gap-2">
+                              <button
+                                type="button"
+                                onClick={() => handleGenerateImprovementReport(eventId)}
+                                disabled={improvementLoading}
+                                className="inline-flex items-center gap-2 rounded-full bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-60"
+                              >
+                                <BarChart3 className="h-4 w-4" />
+                                {improvementLoading
+                                  ? 'Generating...'
+                                  : eventImprovementReport?.analysis || report.improvementReport
+                                    ? 'Regenerate'
+                                    : 'Generate'}
+                              </button>
+                              {(eventImprovementReport?.analysis || report.improvementReport) && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleImprovementPdfDownload(eventId, `${downloadSlug}-improvement.pdf`)}
+                                  disabled={downloadState.type === 'improvement' && downloadState.id === String(eventId)}
+                                  className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-white px-4 py-2 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-50 disabled:opacity-60"
+                                >
+                                  <Download className="h-4 w-4" />
+                                  {downloadState.type === 'improvement' && downloadState.id === String(eventId) ? 'Preparing PDF...' : 'Download PDF'}
+                                </button>
+                              )}
+                            </div>
+                          </div>
+
+                          {improvementError && (
+                            <div className="mt-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{improvementError}</div>
+                          )}
+
+                          {eventImprovementReport?.analysis ? (
+                            <div className="mt-5 space-y-5">
+                              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                                <MetricCard label="Health Score" value={`${eventImprovementReport.analysis.overallHealthScore}/100`} tone="indigo" />
+                                <MetricCard label="Avg Attendance" value={`${eventImprovementReport.analysis.kpis?.avgAttendanceRate || 0}%`} tone="emerald" />
+                                <MetricCard label="Events Analyzed" value={eventImprovementReport.analysis.kpis?.totalEventsAnalyzed || 0} tone="blue" />
+                                <MetricCard label="Volunteers Reached" value={eventImprovementReport.analysis.kpis?.totalVolunteersReached || 0} tone="purple" />
+                              </div>
+
+                              <div className="grid gap-4 xl:grid-cols-[1.35fr_0.9fr]">
+                                <div className="rounded-3xl border border-slate-200 bg-white p-5">
+                                  <h6 className="text-base font-bold text-slate-900">Executive Summary</h6>
+                                  <p className="mt-3 text-sm leading-7 text-slate-700">{eventImprovementReport.analysis.executiveSummary}</p>
+                                </div>
+                                <div className="rounded-3xl border border-slate-200 bg-white p-5">
+                                  <h6 className="text-base font-bold text-slate-900">Snapshot</h6>
+                                  <div className="mt-4 space-y-3 text-sm text-slate-700">
+                                    <SnapshotRow label="Saved at" value={formatShortDateTime(eventImprovementReport.generatedAt)} />
+                                    <SnapshotRow label="Event" value={eventImprovementReport.eventSnapshot?.title || report.eventTitle} />
+                                    <SnapshotRow label="Avg volunteer participation" value={eventImprovementReport.analysis.kpis?.avgVolunteerParticipation || 0} />
+                                  </div>
+                                </div>
+                              </div>
+
+                              <div className="grid gap-4 lg:grid-cols-2">
+                                <SimpleBarChart
+                                  title="Attendance Breakdown"
+                                  items={eventImprovementReport.chartData?.attendanceBreakdown || []}
+                                  color="bg-emerald-500"
+                                />
+                                <SimpleBarChart
+                                  title="Volunteer Status Distribution"
+                                  items={eventImprovementReport.chartData?.volunteerStatusDistribution || []}
+                                  color="bg-indigo-500"
+                                />
+                              </div>
+
+                              <div className="grid gap-4 lg:grid-cols-2">
+                                <div className="rounded-3xl border border-slate-200 bg-white p-5">
+                                  <h6 className="text-base font-bold text-slate-900">Top Issues</h6>
+                                  <ul className="mt-3 space-y-3">
+                                    {(eventImprovementReport.analysis.topIssues || []).map((issue, index) => (
+                                      <li key={`${issue}-${index}`} className="rounded-2xl bg-slate-50 px-4 py-3 text-sm text-slate-700">
+                                        {issue}
+                                      </li>
+                                    ))}
+                                  </ul>
+                                </div>
+                                <div className="rounded-3xl border border-slate-200 bg-white p-5">
+                                  <h6 className="text-base font-bold text-slate-900">Recommended Actions</h6>
+                                  <div className="mt-3 space-y-3">
+                                    {(eventImprovementReport.analysis.recommendations || []).map((item, index) => (
+                                      <div key={`${item.issue}-${index}`} className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                                        <div className="flex items-center justify-between gap-3">
+                                          <p className="text-sm font-bold text-slate-900">{item.issue}</p>
+                                          <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide ${priorityTone(item.priority)}`}>
+                                            {item.priority || 'medium'}
+                                          </span>
+                                        </div>
+                                        <p className="mt-2 text-sm leading-6 text-slate-700">{item.recommendation}</p>
+                                        <p className="mt-2 text-xs text-slate-500">Owner: {item.owner} · Timeline: {item.timeline}</p>
+                                      </div>
+                                    ))}
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          ) : !improvementLoading ? (
+                            <div className="mt-4 rounded-2xl border border-dashed border-indigo-200 bg-white px-4 py-6 text-sm text-slate-500">
+                              No saved improvement report for this event yet. Use Generate to create it once, then it will be available here until you manually regenerate it.
+                            </div>
+                          ) : null}
                         </div>
                       </div>
                     )}
@@ -950,11 +1056,10 @@ function ReportsTab({ events = [], registrations = [] }) {
         </div>
       </div>
 
-      {/* ─── CSV Downloads ─── */}
-      <div className="bg-white rounded-xl shadow-md p-4 sm:p-8">
-        <h3 className="text-lg font-semibold text-gray-900 mb-2">Completed Events — CSV Downloads</h3>
-        <p className="text-gray-600 mb-6">
-          Download Event, Impact, and Volunteer reports for each completed event.
+      <div className="rounded-[28px] border border-slate-200 bg-white p-4 shadow-lg shadow-slate-200/60 sm:p-8">
+        <h3 className="text-lg font-semibold text-slate-900 mb-2">Completed Events Exports</h3>
+        <p className="text-slate-600 mb-6">
+          Export completed event reports as PDF. Volunteer rosters remain available only as CSV.
         </p>
 
         {completedEvents.length === 0 ? (
@@ -988,27 +1093,21 @@ function ReportsTab({ events = [], registrations = [] }) {
                   <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
-                      onClick={() => downloadEventReport(event)}
-                      className="inline-flex items-center gap-2 px-4 py-2 border-2 border-emerald-700 text-emerald-700 font-semibold rounded-lg hover:bg-emerald-50 transition-colors text-sm"
+                      onClick={() => handlePdfDownload(getEventId(event), `${toSlug(event.title || 'event')}-report.pdf`)}
+                      disabled={downloadState.type === 'pdf' && downloadState.id === String(getEventId(event))}
+                      className="inline-flex items-center gap-2 px-4 py-2 border-2 border-emerald-700 text-emerald-700 font-semibold rounded-lg hover:bg-emerald-50 transition-colors text-sm disabled:opacity-60"
                     >
                       <Download className="h-4 w-4" />
-                      Event Report
+                      {downloadState.type === 'pdf' && downloadState.id === String(getEventId(event)) ? 'Preparing PDF...' : 'Event PDF'}
                     </button>
                     <button
                       type="button"
-                      onClick={() => downloadImpactReport(event)}
-                      className="inline-flex items-center gap-2 px-4 py-2 border-2 border-purple-600 text-purple-600 font-semibold rounded-lg hover:bg-purple-50 transition-colors text-sm"
+                      onClick={() => handleVolunteerCsvDownload(getEventId(event), `${toSlug(event.title || 'event')}-volunteers.csv`)}
+                      disabled={downloadState.type === 'csv' && downloadState.id === String(getEventId(event))}
+                      className="inline-flex items-center gap-2 px-4 py-2 border-2 border-blue-600 text-blue-600 font-semibold rounded-lg hover:bg-blue-50 transition-colors text-sm disabled:opacity-60"
                     >
                       <Download className="h-4 w-4" />
-                      Impact Report
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => downloadVolunteerReport(event)}
-                      className="inline-flex items-center gap-2 px-4 py-2 border-2 border-blue-600 text-blue-600 font-semibold rounded-lg hover:bg-blue-50 transition-colors text-sm"
-                    >
-                      <Download className="h-4 w-4" />
-                      Volunteer Report
+                      {downloadState.type === 'csv' && downloadState.id === String(getEventId(event)) ? 'Preparing CSV...' : 'Volunteer CSV'}
                     </button>
                   </div>
                 </div>
@@ -1017,6 +1116,112 @@ function ReportsTab({ events = [], registrations = [] }) {
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+function toSlug(value) {
+  return String(value || 'report')
+    .trim()
+    .replace(/\s+/g, '-')
+    .replace(/[^a-zA-Z0-9-]/g, '')
+    .replace(/-+/g, '-')
+    .toLowerCase();
+}
+
+function formatShortDate(value) {
+  if (!value) return 'N/A';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return 'N/A';
+  return date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+function formatShortDateTime(value) {
+  if (!value) return 'N/A';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return 'N/A';
+  return date.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+function priorityTone(priority) {
+  if (priority === 'high') return 'bg-red-100 text-red-700';
+  if (priority === 'low') return 'bg-emerald-100 text-emerald-700';
+  return 'bg-amber-100 text-amber-700';
+}
+
+function ReportInfoPill({ label, value, dark = true }) {
+  return (
+    <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1 ${dark ? 'border border-white/15 bg-white/10 text-white' : 'border border-slate-200 bg-slate-50 text-slate-600'}`}>
+      <span className="font-semibold">{label}:</span>
+      <span className="truncate max-w-[180px]">{value}</span>
+    </span>
+  );
+}
+
+function SnapshotRow({ label, value }) {
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-2xl border border-indigo-100 bg-white/80 px-3 py-2">
+      <span>{label}</span>
+      <span className="font-semibold text-slate-900">{value}</span>
+    </div>
+  );
+}
+
+function InfoCard({ label, value }) {
+  return (
+    <div className="rounded-2xl bg-slate-50 px-3 py-3">
+      <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500">{label}</p>
+      <p className="mt-1 text-sm font-semibold text-slate-900">{value}</p>
+    </div>
+  );
+}
+
+function VolunteerRosterTable({ volunteers = [] }) {
+  return (
+    <div className="mt-5 overflow-hidden rounded-3xl border border-slate-200 bg-white">
+      <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-3">
+        <div>
+          <h5 className="text-sm font-bold uppercase tracking-wide text-slate-700">Volunteer Data</h5>
+          <p className="text-xs text-slate-500">This section is designed for CSV export only.</p>
+        </div>
+        <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">{volunteers.length} volunteers</span>
+      </div>
+
+      {volunteers.length === 0 ? (
+        <div className="px-4 py-6 text-sm text-slate-500">No volunteer records available for this event.</div>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="min-w-full text-left text-sm">
+            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+              <tr>
+                <th className="px-4 py-3 font-semibold">Name</th>
+                <th className="px-4 py-3 font-semibold">Email</th>
+                <th className="px-4 py-3 font-semibold">Applied</th>
+                <th className="px-4 py-3 font-semibold">Offered</th>
+                <th className="px-4 py-3 font-semibold">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {volunteers.slice(0, 8).map((volunteer) => (
+                <tr key={volunteer.id || `${volunteer.volunteerEmail}-${volunteer.volunteerName}`} className="border-t border-slate-100 text-slate-700">
+                  <td className="px-4 py-3 font-medium text-slate-900">{volunteer.volunteerName || 'Volunteer'}</td>
+                  <td className="px-4 py-3">{volunteer.volunteerEmail || 'N/A'}</td>
+                  <td className="px-4 py-3">{volunteer.appliedRole || 'N/A'}</td>
+                  <td className="px-4 py-3">{volunteer.offeredRole || 'N/A'}</td>
+                  <td className="px-4 py-3">
+                    <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">{volunteer.status || 'pending'}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {volunteers.length > 8 && (
+            <div className="border-t border-slate-100 px-4 py-3 text-xs text-slate-500">
+              Showing 8 of {volunteers.length} volunteers. Download the CSV for the full roster.
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

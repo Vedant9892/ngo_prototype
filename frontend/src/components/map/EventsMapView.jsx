@@ -202,7 +202,7 @@ export default function EventsMapView({
       <MapContainer
         center={mapCenter}
         zoom={mapZoom}
-        style={{ height, width: '100%' }}
+        style={{ height, width: '100%', zIndex: 0 }}
         zoomControl
         scrollWheelZoom
       >

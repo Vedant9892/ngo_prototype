@@ -69,7 +69,7 @@ export default function EventDetailsPage() {
         if (data?.myRegistrationStatus && data.myRegistrationStatus !== 'pending') {
           setRegistrationStatus(data.myRegistrationStatus);
         }
-      }).catch(() => {});
+      }).catch(() => { });
     }, 8000);
     return () => clearInterval(interval);
   }, [id, isVolunteer, registrationStatus]);
@@ -122,7 +122,7 @@ export default function EventDetailsPage() {
             // Silent retry cycle; coordinator view will still use latest accepted samples.
           }
         },
-        () => {},
+        () => { },
         { enableHighAccuracy: true, timeout: 10000 }
       );
     };
@@ -218,7 +218,8 @@ export default function EventDetailsPage() {
   const timeline = event.timeline ?? [];
   const perks = event.perks ?? [];
   const detailImages = Array.isArray(event.detailImages) ? event.detailImages : [];
-
+  const eventDate = event?.date ? new Date(event.date) : null;
+  const isPastEvent = eventDate ? eventDate < new Date() : false;
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-slate-950">
       <div className="relative h-96 overflow-hidden">
@@ -367,11 +368,11 @@ export default function EventDetailsPage() {
                   <span>
                     {event.date
                       ? new Date(event.date).toLocaleDateString('en-US', {
-                          weekday: 'long',
-                          year: 'numeric',
-                          month: 'long',
-                          day: 'numeric',
-                        })
+                        weekday: 'long',
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric',
+                      })
                       : 'TBD'}
                   </span>
                 </div>
@@ -408,27 +409,26 @@ export default function EventDetailsPage() {
                         <button
                           onClick={handleRegisterClick}
                           disabled={registered || !!registrationStatus || isPastEvent}
-                          className={`w-full font-semibold py-3 px-6 rounded-lg transition-all mb-3 disabled:cursor-not-allowed disabled:transform-none ${
-                            isAttended
+                          className={`w-full font-semibold py-3 px-6 rounded-lg transition-all mb-3 disabled:cursor-not-allowed disabled:transform-none ${isAttended
                               ? 'bg-gradient-to-r from-emerald-600 to-emerald-500 text-white'
                               : isApproved
-                              ? 'bg-gradient-to-r from-emerald-600 to-emerald-500 text-white'
-                              : isWaiting
-                              ? 'bg-gradient-to-r from-amber-500 to-amber-400 text-amber-900'
-                              : isPastEvent
-                              ? 'bg-slate-300 text-slate-700'
-                              : 'bg-gradient-to-r from-emerald-700 to-emerald-500 text-white hover:shadow-xl transform hover:-translate-y-0.5'
-                          }`}
+                                ? 'bg-gradient-to-r from-emerald-600 to-emerald-500 text-white'
+                                : isWaiting
+                                  ? 'bg-gradient-to-r from-amber-500 to-amber-400 text-amber-900'
+                                  : isPastEvent
+                                    ? 'bg-slate-300 text-slate-700'
+                                    : 'bg-gradient-to-r from-emerald-700 to-emerald-500 text-white hover:shadow-xl transform hover:-translate-y-0.5'
+                            }`}
                         >
                           {isAttended
                             ? 'Attendance Marked'
                             : isApproved
-                            ? 'Application Approved'
-                            : isWaiting
-                            ? 'Waiting for Approval'
-                            : isPastEvent
-                            ? 'Past Event'
-                            : 'Register Now'}
+                              ? 'Application Approved'
+                              : isWaiting
+                                ? 'Waiting for Approval'
+                                : isPastEvent
+                                  ? 'Past Event'
+                                  : 'Register Now'}
                         </button>
                         {isPastEvent && (
                           <div className="mb-3 px-4 py-3 bg-slate-50 text-slate-700 text-sm rounded-lg border border-slate-200">
@@ -473,7 +473,7 @@ export default function EventDetailsPage() {
                               setSampleMessage('Initial check-in completed. Geofence tracking has started.');
                               getEventById(event?.id ?? event?._id)
                                 .then((fresh) => setEvent(fresh))
-                                .catch(() => {});
+                                .catch(() => { });
                             }}
                           />
                         )}

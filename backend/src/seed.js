@@ -39,25 +39,25 @@ const seed = async () => {
       createdBy: ngo._id,
     });
 
-    const volunteers = await User.insertMany([
-      {
+    const volunteers = await Promise.all([
+      User.create({
         name: 'HrushikeshVolunteer',
         email: 'v1@test.com',
         password: '123456',
         role: 'volunteer',
-      },
-      {
+      }),
+      User.create({
         name: 'VedantVolunteer',
         email: 'v2@test.com',
         password: '123456',
         role: 'volunteer',
-      },
-      {
+      }),
+      User.create({
         name: 'Volunteer 3',
         email: 'v3@test.com',
         password: '123456',
         role: 'volunteer',
-      },
+      }),
     ]);
 
     const event1 = await Event.create({

@@ -18,18 +18,18 @@ export default function ManageUsersPage() {
           </h1>
           <p className="text-gray-500 dark:text-gray-400 mt-1">View and manage all registered users, coordinators, and NGOs.</p>
         </div>
-        <div className="flex gap-3">
+        <div className="w-full sm:w-auto flex gap-3">
             <input 
                 type="text" 
                 placeholder="Search users..." 
-                className="px-4 py-2 border border-gray-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none dark:bg-slate-800"
+                className="w-full sm:w-auto px-4 py-2 border border-gray-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none dark:bg-slate-800"
             />
         </div>
       </div>
 
       <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-800 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+          <table className="w-full min-w-[800px] text-left border-collapse">
             <thead>
               <tr className="bg-gray-50 dark:bg-slate-800/50 border-b border-gray-100 dark:border-slate-800 text-sm font-semibold text-gray-600 dark:text-gray-300">
                 <th className="py-4 px-6">Name</th>

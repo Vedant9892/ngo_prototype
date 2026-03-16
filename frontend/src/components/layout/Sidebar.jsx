@@ -60,30 +60,35 @@ const ROLE_COLORS = {
   admin: 'bg-red-100 text-red-700',
 };
 
-export default function Sidebar() {
+export default function Sidebar({ mobileMenuOpen, setMobileMenuOpen, collapsed, setCollapsed }) {
   const { user, logout } = useAuth();
   const location = useLocation();
-  const [collapsed, setCollapsed] = useState(false);
   const role = user?.role || 'volunteer';
   const navItems = NAV_MAP[role] || VOLUNTEER_NAV;
   const roleColor = ROLE_COLORS[role] || ROLE_COLORS.volunteer;
   const currentTab = new URLSearchParams(location.search).get('tab');
 
   return (
-    <aside
-      className={`fixed left-0 top-0 h-screen bg-white dark:bg-slate-900 border-r border-slate-100 dark:border-slate-800 flex flex-col z-[1000] transition-all duration-300 ${
-        collapsed ? 'w-[72px]' : 'w-[260px]'
-      }`}
-    >
+    <>
+      {/* Mobile Backdrop */}
+      {mobileMenuOpen && (
+        <div 
+          className="fixed inset-0 bg-slate-900/50 z-[990] sm:hidden"
+          onClick={() => setMobileMenuOpen(false)}
+        />
+      )}
+      
+      <aside
+        className={`fixed left-0 top-0 h-screen bg-white dark:bg-slate-900 border-r border-slate-100 dark:border-slate-800 flex flex-col z-[1000] transition-transform duration-300 sm:translate-x-0 ${
+          mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
+        } ${collapsed ? 'sm:w-[72px]' : 'sm:w-[260px]'} w-[260px]`}
+      >
       {/* Logo */}
       <div className="flex items-center gap-3 px-5 py-5 border-b border-slate-50 dark:border-slate-800">
-        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-bold text-sm shrink-0">
-          S
-        </div>
+        <img src="/img/logooo.png" alt="SevaSetu Logo" className="w-9 h-9 object-contain" />
         {!collapsed && (
           <div className="flex items-center gap-2">
             <span className="text-lg font-bold text-slate-800 dark:text-white">SevaSetu</span>
-            <span className="text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 px-1.5 py-0.5 rounded-md">v2</span>
           </div>
         )}
       </div>
@@ -141,13 +146,14 @@ export default function Sidebar() {
         </button>
       </div>
 
-      {/* Collapse button */}
+      {/* Collapse button - Hidden on mobile */}
       <button
         onClick={() => setCollapsed(!collapsed)}
-        className="absolute -right-3 top-20 w-6 h-6 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm flex items-center justify-center text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 z-50"
+        className="hidden sm:flex absolute -right-3 top-20 w-6 h-6 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm items-center justify-center text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 z-50"
       >
         {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
       </button>
     </aside>
+    </>
   );
 }
