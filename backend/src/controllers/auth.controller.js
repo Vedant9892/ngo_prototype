@@ -135,7 +135,7 @@ export const login = asyncHandler(async (req, res) => {
     });
   }
 
-  const user = await User.findOne({ email: email.toLowerCase() }).select('+password');
+  const user = await User.findOne({ email: email.toLowerCase() }).select("+password");
   if (!user) {
     return res.status(401).json({
       success: false,
