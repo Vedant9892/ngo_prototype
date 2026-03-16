@@ -752,13 +752,8 @@ function ReportsTab({ events }) {
               >
                 <h4 className="font-bold text-gray-900 text-sm mb-1 truncate">{event.title}</h4>
                 <p className="text-xs text-gray-500">
-<<<<<<< HEAD
                   {formatEventDateRange(event.date, event.endDate)}
-                   · {event.volunteersRegistered ?? 0} volunteers
-=======
-                  {event.date ? new Date(event.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'No date'}
-                  · {event.volunteersRegistered ?? 0} volunteers
->>>>>>> 541a8c6aeb0de437f2be98db256f810faec28936
+                  {' · '}{event.volunteersRegistered ?? 0} volunteers
                 </p>
               </button>
             );
