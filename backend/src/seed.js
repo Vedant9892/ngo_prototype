@@ -1,10 +1,48 @@
 import 'dotenv/config';
+import crypto from 'crypto';
 import { connectDB } from './config/db.js';
+import { supabase } from './config/supabase.js';
 import { User } from './models/User.model.js';
 import { Event } from './models/Event.model.js';
 import { Registration } from './models/Registration.model.js';
 
 await connectDB();
+
+const NGO_PROOF_BUCKET = 'ngoproof';
+
+async function uploadSeedNGOProof({ organization, email }) {
+  const content = [
+    `Organization: ${organization}`,
+    `Email: ${email}`,
+    `Issued At: ${new Date().toISOString()}`,
+    'Purpose: Sample NGO verification proof document for admin testing.',
+  ].join('\n');
+
+  const fileName = `seed-ngo-proofs/${Date.now()}-${crypto.randomBytes(4).toString('hex')}-${organization
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')}.txt`;
+
+  const { data, error } = await supabase.storage
+    .from(NGO_PROOF_BUCKET)
+    .upload(fileName, Buffer.from(content), {
+      contentType: 'text/plain',
+      upsert: false,
+    });
+
+  if (error) {
+    throw new Error(`Failed to upload seed NGO proof: ${error.message}`);
+  }
+
+  const { data: urlData } = supabase.storage.from(NGO_PROOF_BUCKET).getPublicUrl(data?.path || fileName);
+
+  return {
+    name: `${organization}-proof.txt`,
+    mimeType: 'text/plain',
+    size: Buffer.byteLength(content),
+    documentUrl: urlData?.publicUrl,
+    uploadedAt: new Date(),
+  };
+}
 
 const seed = async () => {
   try {
@@ -12,14 +50,48 @@ const seed = async () => {
     await Event.deleteMany();
     await Registration.deleteMany();
 
-    const ngo = await User.create({
+    const [approvedNgoProof, pendingNgoProof, rejectedNgoProof] = await Promise.all([
+      uploadSeedNGOProof({ organization: 'Helping Hands', email: 'ngo@test.com' }),
+      uploadSeedNGOProof({ organization: 'Care India Foundation', email: 'ngo_pending@test.com' }),
+      uploadSeedNGOProof({ organization: 'Urban Aid Trust', email: 'ngo_rejected@test.com' }),
+    ]);
+
+    const approvedNgo = await User.create({
       name: 'Helping Hands NGO',
       email: 'ngo@test.com',
       password: '123456',
       role: 'ngo',
       organization: 'Helping Hands',
+      supportingDocument: approvedNgoProof,
       verificationStatus: 'approved',
+      verificationSubmittedAt: new Date(),
       verifiedAt: new Date(),
+      verificationNote: 'Seeded approved NGO account',
+    });
+
+    await User.create({
+      name: 'Care India NGO',
+      email: 'ngo_pending@test.com',
+      password: '123456',
+      role: 'ngo',
+      organization: 'Care India Foundation',
+      supportingDocument: pendingNgoProof,
+      verificationStatus: 'pending',
+      verificationSubmittedAt: new Date(),
+      verificationNote: 'Pending admin verification',
+    });
+
+    await User.create({
+      name: 'Urban Aid NGO',
+      email: 'ngo_rejected@test.com',
+      password: '123456',
+      role: 'ngo',
+      organization: 'Urban Aid Trust',
+      supportingDocument: rejectedNgoProof,
+      verificationStatus: 'rejected',
+      verificationSubmittedAt: new Date(),
+      verifiedAt: new Date(),
+      verificationNote: 'Sample rejected NGO for testing',
     });
 
     await User.create({
@@ -36,7 +108,7 @@ const seed = async () => {
       password: '123456',
       role: 'coordinator',
       organization: 'Helping Hands',
-      createdBy: ngo._id,
+      createdBy: approvedNgo._id,
     });
 
     const volunteers = await Promise.all([
@@ -64,7 +136,7 @@ const seed = async () => {
       title: 'Tree Plantation Drive',
       description: 'Planting trees in city park',
       location: 'Central Park, Mumbai',
-      ngoId: ngo._id,
+      ngoId: approvedNgo._id,
       coordinatorId: coordinator._id,
       date: new Date(),
       volunteersRequired: 20,

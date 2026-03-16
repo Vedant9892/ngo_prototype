@@ -25,6 +25,7 @@ function formatUser(user) {
           name: user.supportingDocument.name,
           mimeType: user.supportingDocument.mimeType,
           size: user.supportingDocument.size,
+          documentUrl: user.supportingDocument.documentUrl,
           dataUrl: user.supportingDocument.dataUrl,
           uploadedAt: user.supportingDocument.uploadedAt,
         }

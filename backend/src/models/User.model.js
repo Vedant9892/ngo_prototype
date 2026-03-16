@@ -68,6 +68,7 @@ const userSchema = new mongoose.Schema(
       name: { type: String, trim: true },
       mimeType: { type: String, trim: true },
       size: { type: Number },
+      documentUrl: { type: String, trim: true },
       dataUrl: { type: String, trim: true },
       uploadedAt: { type: Date },
     },

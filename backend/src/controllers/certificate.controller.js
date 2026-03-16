@@ -85,7 +85,17 @@ export const sendCertificates = asyncHandler(async (req, res) => {
             <p style="color:#374151;line-height:1.6;">
               Thank you for your valuable contribution as a volunteer at
               <strong>${event.title}</strong>
-              ${event.date ? `on <strong>${new Date(event.date).toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' })}</strong>` : ''}.
+              ${event.date
+                ? (() => {
+                    const start = new Date(event.date);
+                    const end = event.endDate ? new Date(event.endDate) : null;
+                    const opts = { day: 'numeric', month: 'long', year: 'numeric' };
+                    if (!end || start.toDateString() === end.toDateString()) {
+                      return `on <strong>${start.toLocaleDateString('en-US', opts)}</strong>`;
+                    }
+                    return `from <strong>${start.toLocaleDateString('en-US', opts)}</strong> to <strong>${end.toLocaleDateString('en-US', opts)}</strong>`;
+                  })()
+                : ''}.
             </p>
             <p style="color:#374151;line-height:1.6;">
               Please find your certificate of participation attached to this email.

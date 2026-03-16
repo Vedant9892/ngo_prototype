@@ -6,6 +6,7 @@ import MarkAttendanceModal from '../../components/attendance/MarkAttendanceModal
 import VolunteerFeedbackModal from '../../components/attendance/VolunteerFeedbackModal';
 import EventLocationMap from '../../components/map/EventLocationMap';
 import { useAuth } from '../../hooks/useAuth';
+import { formatEventDateRange } from '../../utils/constants';
 import Loader from '../../components/ui/Loader';
 
 export default function EventDetailsPage() {
@@ -365,16 +366,7 @@ export default function EventDetailsPage() {
                 )}
                 <div className="flex items-center text-gray-700 dark:text-slate-300">
                   <Calendar className="h-5 w-5 mr-3 text-gray-400 dark:text-slate-500" />
-                  <span>
-                    {event.date
-                      ? new Date(event.date).toLocaleDateString('en-US', {
-                        weekday: 'long',
-                        year: 'numeric',
-                        month: 'long',
-                        day: 'numeric',
-                      })
-                      : 'TBD'}
-                  </span>
+                  <span>{formatEventDateRange(event.date, event.endDate, 'long')}</span>
                 </div>
                 {event.registrationDeadline && (
                   <div className="flex items-center text-gray-700 dark:text-slate-300">

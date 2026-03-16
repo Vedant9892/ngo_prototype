@@ -16,6 +16,7 @@ import {
   Heart,
 } from 'lucide-react';
 import { getEvents } from '../../services/eventService';
+import { formatEventDateRange } from '../../utils/constants';
 import Loader from '../../components/ui/Loader';
 
 function getEventId(event) {
@@ -169,15 +170,7 @@ function EventCard({ event, index, activeCategory = 'all', trending = false }) {
             <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600">
               <Calendar className="h-3.5 w-3.5" />
             </div>
-            <span>
-              {event.date
-                ? new Date(event.date).toLocaleDateString('en-US', {
-                  month: 'short',
-                  day: 'numeric',
-                  year: 'numeric',
-                })
-                : 'TBD'}
-            </span>
+            <span>{formatEventDateRange(event.date, event.endDate)}</span>
           </div>
         </div>
 

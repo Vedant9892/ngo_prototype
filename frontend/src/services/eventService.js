@@ -137,6 +137,11 @@ export const getCoordinatorVolunteerRecommendations = async (eventId) => {
   }
 };
 
+export const getCoordinatorLiveMapData = async (eventId) => {
+  const { data } = await api.get(`/coordinator/events/${eventId}/live-map`);
+  return data?.data ?? { event: null, volunteers: [] };
+};
+
 export const getVolunteerProfileByCoordinator = async (volunteerId) => {
   const { data } = await api.get(`/coordinator/volunteer/${volunteerId}`);
   return data?.data ?? data;

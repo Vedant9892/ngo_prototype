@@ -33,6 +33,9 @@ import EventAttendancePanel from './EventAttendancePanel';
 import EventReportForm from './EventReportForm';
 import SendNotificationPanel from './SendNotificationPanel';
 import EventsMapView from '../../components/map/EventsMapView';
+import LiveEventMapTab from './LiveEventMapTab';
+import { formatEventDateRange } from '../../utils/constants';
+import CoordinatorTasksTab from './CoordinatorTasksTab';
 import { useAuth } from '../../hooks/useAuth';
 
 function getEventId(event) {
@@ -91,14 +94,14 @@ export default function CoordinatorDashboard() {
           results.forEach((r) => { map[r.eventId] = r.volunteers; });
           setAllVolunteers(map);
         })
-        .catch(() => {})
+        .catch(() => { })
         .finally(() => setVolunteersLoading(false));
     }
   }, [activeTab, events]);
 
   useEffect(() => {
     const requestedTab = searchParams.get('tab');
-    const allowedTabs = ['overview', 'events', 'registrations', 'recommendations', 'attendance', 'reports', 'map'];
+    const allowedTabs = ['overview', 'events', 'registrations', 'recommendations', 'attendance', 'reports', 'map', 'live-map', 'tasks'];
     const nextTab = allowedTabs.includes(requestedTab) ? requestedTab : 'overview';
     if (requestedTab !== nextTab) {
       setSearchParams({ tab: nextTab }, { replace: true });
@@ -175,7 +178,13 @@ export default function CoordinatorDashboard() {
       <div className="max-w-7xl mx-auto">
         {/* ─── Overview Tab ─── */}
         {activeTab === 'overview' && (
-          <OverviewTab events={events} totalVolunteers={totalVolunteers} upcomingEvents={upcomingEvents} pastEvents={pastEvents} />
+          <OverviewTab
+            events={events}
+            totalVolunteers={totalVolunteers}
+            upcomingEvents={upcomingEvents}
+            pastEvents={pastEvents}
+            onNavigate={(tab) => setSearchParams({ tab }, { replace: true })}
+          />
         )}
 
         {/* ─── Assigned Events Tab ─── */}
@@ -205,6 +214,16 @@ export default function CoordinatorDashboard() {
         {/* ─── Map Tab ─── */}
         {activeTab === 'map' && (
           <CoordinatorMapView events={events} navigate={navigate} />
+        )}
+
+        {/* ─── Live Map Tab ─── */}
+        {activeTab === 'live-map' && (
+          <LiveEventMapTab events={events} />
+        )}
+
+        {/* ─── Tasks Tab ─── */}
+        {activeTab === 'tasks' && (
+          <CoordinatorTasksTab events={events} />
         )}
       </div>
     </>
@@ -250,11 +269,10 @@ function RecommendationsTab({ events }) {
               key={evId}
               type="button"
               onClick={() => setSelectedEventId(evId)}
-              className={`px-4 py-2 text-sm font-semibold rounded-lg transition-colors ${
-                active
+              className={`px-4 py-2 text-sm font-semibold rounded-lg transition-colors ${active
                   ? 'bg-emerald-700 text-white'
                   : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'
-              }`}
+                }`}
             >
               {ev.title}
             </button>
@@ -317,15 +335,15 @@ function HeroStatCard({ icon, label, value, accent }) {
     <div className="bg-white/10 hover:bg-white/20 hover:-translate-y-1 backdrop-blur-sm rounded-xl border border-white/10 p-4 sm:p-5 transition-all duration-300">
       <div className="flex items-center gap-2 mb-2">
         <div className={`p-2 rounded-lg bg-gradient-to-br ${accent} text-white`}>{icon}</div>
-        <span className="text-sm font-medium text-white/80">{label}</span>
+        <span className="text-sm font-medium text-black">{label}</span>
       </div>
-      <p className="text-3xl font-extrabold text-white">{value}</p>
+      <p className="text-3xl font-extrabold text-black">{value}</p>
     </div>
   );
 }
 
 // ═══════════ OVERVIEW TAB ═══════════
-function OverviewTab({ events, totalVolunteers, upcomingEvents, pastEvents }) {
+function OverviewTab({ events, totalVolunteers, upcomingEvents, pastEvents, onNavigate }) {
   const now = new Date();
   const upcoming = events
     .filter((e) => e.date && new Date(e.date) >= now)
@@ -333,14 +351,6 @@ function OverviewTab({ events, totalVolunteers, upcomingEvents, pastEvents }) {
 
   return (
     <div className="space-y-8">
-      {/* Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <OverviewStatCard icon={<ClipboardList className="h-6 w-6" />} label="Assigned Events" value={events.length} color="emerald" />
-        <OverviewStatCard icon={<Users className="h-6 w-6" />} label="Total Volunteers Registered" value={totalVolunteers} color="blue" />
-        <OverviewStatCard icon={<Calendar className="h-6 w-6" />} label="Upcoming Events" value={upcomingEvents} color="purple" />
-        <OverviewStatCard icon={<CheckCircle className="h-6 w-6" />} label="Completed Events" value={pastEvents} color="amber" />
-      </div>
-
       {/* Upcoming Events */}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
@@ -359,7 +369,7 @@ function OverviewTab({ events, totalVolunteers, upcomingEvents, pastEvents }) {
               <div className="flex-1 min-w-0">
                 <h4 className="font-bold text-gray-900 text-sm truncate">{event.title}</h4>
                 <p className="text-xs text-gray-500 mt-0.5">
-                  {event.date ? new Date(event.date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : 'TBD'}
+                  {formatEventDateRange(event.date, event.endDate)}
                   {event.location ? ` · ${event.location}` : ''}
                 </p>
               </div>
@@ -387,10 +397,10 @@ function OverviewTab({ events, totalVolunteers, upcomingEvents, pastEvents }) {
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
         <h3 className="text-lg font-bold text-gray-900 mb-4">Quick Actions</h3>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <QuickAction icon={<UserCheck className="h-5 w-5" />} label="Manage Volunteers" color="emerald" onClick={() => {}} />
-          <QuickAction icon={<BarChart3 className="h-5 w-5" />} label="Mark Attendance" color="blue" onClick={() => {}} />
-          <QuickAction icon={<FileText className="h-5 w-5" />} label="Write Reports" color="purple" onClick={() => {}} />
-          <QuickAction icon={<Map className="h-5 w-5" />} label="View Map" color="amber" onClick={() => {}} />
+          <QuickAction icon={<UserCheck className="h-5 w-5" />} label="Manage Volunteers" color="emerald" onClick={() => onNavigate('registrations')} />
+          <QuickAction icon={<BarChart3 className="h-5 w-5" />} label="Mark Attendance" color="blue" onClick={() => onNavigate('attendance')} />
+          <QuickAction icon={<FileText className="h-5 w-5" />} label="Write Reports" color="purple" onClick={() => onNavigate('reports')} />
+          <QuickAction icon={<Map className="h-5 w-5" />} label="View Map" color="amber" onClick={() => onNavigate('map')} />
         </div>
       </div>
     </div>
@@ -413,10 +423,10 @@ function OverviewStatCard({ icon, label, value, color }) {
   return (
     <div className={`rounded-2xl border p-5 sm:p-6 hover:-translate-y-1 hover:shadow-lg transition-all duration-300 ${colors[color]}`}>
       <div className="flex items-center justify-between mb-3">
-        <span className="text-sm font-medium text-gray-600">{label}</span>
+        <span className="text-sm font-medium text-black">{label}</span>
         <span className={iconColors[color]}>{icon}</span>
       </div>
-      <p className="text-3xl font-extrabold text-gray-900">{value}</p>
+      <p className="text-3xl font-extrabold text-black">{value}</p>
     </div>
   );
 }
@@ -479,7 +489,7 @@ function AssignedEventsTab({ events, expandedEventId, expandedView, toggleExpand
                     <div className="flex flex-wrap gap-4 text-sm mb-4">
                       <div className="flex items-center gap-2 text-gray-600">
                         <Calendar className="h-4 w-4 text-gray-400" />
-                        {event.date ? new Date(event.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'TBD'}
+                        {formatEventDateRange(event.date, event.endDate)}
                       </div>
                       <div className="flex items-center gap-2 text-gray-600">
                         <Users className="h-4 w-4 text-gray-400" />
@@ -497,9 +507,8 @@ function AssignedEventsTab({ events, expandedEventId, expandedView, toggleExpand
                         <Eye className="h-4 w-4" /> View Details
                       </Link>
                       <button type="button" onClick={() => toggleExpand(eventId, 'volunteers')}
-                        className={`inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg transition-colors ${
-                          isExpanded && expandedView === 'volunteers' ? 'bg-emerald-700 text-white' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                        }`}>
+                        className={`inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg transition-colors ${isExpanded && expandedView === 'volunteers' ? 'bg-emerald-700 text-white' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                          }`}>
                         <UserCheck className="h-4 w-4" /> Manage Event
                         {isExpanded && expandedView === 'volunteers' ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                       </button>
@@ -509,9 +518,8 @@ function AssignedEventsTab({ events, expandedEventId, expandedView, toggleExpand
                       </Link>
                       {isPast && (
                         <button type="button" onClick={() => toggleExpand(eventId, 'report')}
-                          className={`inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg transition-colors ${
-                            isExpanded && expandedView === 'report' ? 'bg-purple-700 text-white' : 'bg-purple-50 text-purple-700 hover:bg-purple-100'
-                          }`}>
+                          className={`inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg transition-colors ${isExpanded && expandedView === 'report' ? 'bg-purple-700 text-white' : 'bg-purple-50 text-purple-700 hover:bg-purple-100'
+                            }`}>
                           <FileText className="h-4 w-4" /> Event Report
                           {isExpanded && expandedView === 'report' ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                         </button>
@@ -580,9 +588,8 @@ function RegistrationsTab({ events, allVolunteers, loading }) {
         <button
           type="button"
           onClick={() => setSelectedEventId(null)}
-          className={`px-4 py-2 text-sm font-semibold rounded-lg transition-colors ${
-            !selectedEventId ? 'bg-emerald-700 text-white' : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'
-          }`}
+          className={`px-4 py-2 text-sm font-semibold rounded-lg transition-colors ${!selectedEventId ? 'bg-emerald-700 text-white' : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'
+            }`}
         >
           All Events
         </button>
@@ -591,9 +598,8 @@ function RegistrationsTab({ events, allVolunteers, loading }) {
             key={ev.id ?? ev._id}
             type="button"
             onClick={() => setSelectedEventId(ev.id ?? ev._id)}
-            className={`px-4 py-2 text-sm font-semibold rounded-lg transition-colors ${
-              selectedEventId === (ev.id ?? ev._id) ? 'bg-emerald-700 text-white' : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'
-            }`}
+            className={`px-4 py-2 text-sm font-semibold rounded-lg transition-colors ${selectedEventId === (ev.id ?? ev._id) ? 'bg-emerald-700 text-white' : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'
+              }`}
           >
             {ev.title}
           </button>
@@ -685,7 +691,7 @@ function AttendanceTab({ events, expandedEventId, toggleExpand }) {
                 <div className="flex-1 min-w-0">
                   <h3 className="font-bold text-gray-900 text-sm truncate">{event.title}</h3>
                   <p className="text-xs text-gray-500">
-                    {event.date ? new Date(event.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'TBD'}
+                    {formatEventDateRange(event.date, event.endDate)}
                     {' · '}{event.volunteersRegistered ?? 0} registered
                   </p>
                 </div>
@@ -741,14 +747,13 @@ function ReportsTab({ events }) {
                 key={event.id ?? event._id}
                 type="button"
                 onClick={() => setSelectedEventId(event.id ?? event._id)}
-                className={`w-full text-left p-4 rounded-xl border transition-all ${
-                  isSelected ? 'bg-emerald-50 border-emerald-300 shadow-sm' : 'bg-white border-gray-200 hover:border-emerald-200 hover:shadow-sm'
-                }`}
+                className={`w-full text-left p-4 rounded-xl border transition-all ${isSelected ? 'bg-emerald-50 border-emerald-300 shadow-sm' : 'bg-white border-gray-200 hover:border-emerald-200 hover:shadow-sm'
+                  }`}
               >
                 <h4 className="font-bold text-gray-900 text-sm mb-1 truncate">{event.title}</h4>
                 <p className="text-xs text-gray-500">
-                  {event.date ? new Date(event.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'No date'}
-                   · {event.volunteersRegistered ?? 0} volunteers
+                  {formatEventDateRange(event.date, event.endDate)}
+                  {' · '}{event.volunteersRegistered ?? 0} volunteers
                 </p>
               </button>
             );

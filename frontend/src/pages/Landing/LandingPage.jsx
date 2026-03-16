@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { getPlatformStats, getEvents } from '../../services/eventService';
+import { formatEventDateRange } from '../../utils/constants';
 import StatSkeleton from '../../components/ui/StatSkeleton';
 import NetworkNodesBackground from '../../components/ui/NetworkNodesBackground';
 import VolunteerCarousel from '../../components/ui/VolunteerCarousel';
@@ -193,7 +194,7 @@ const LandingPage = () => {
                       <div className="flex items-center justify-between text-sm font-medium text-slate-600">
                         <div className="flex items-center">
                           <Calendar className="w-4 h-4 mr-3 text-emerald-600" />
-                          {event.date ? new Date(event.date).toLocaleDateString() : 'Upcoming'}
+                          {formatEventDateRange(event.date, event.endDate)}
                         </div>
                         <div className="flex items-center text-slate-500">
                           <Users className="w-4 h-4 mr-1.5" />

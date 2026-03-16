@@ -212,3 +212,72 @@ export const getVolunteerRecommendations = asyncHandler(async (req, res) => {
     },
   });
 });
+
+export const getLiveMapData = asyncHandler(async (req, res) => {
+  const event = await Event.findOne({
+    _id: req.params.eventId,
+    coordinatorId: req.user._id,
+  })
+    .select('title location coordinates geofence coordinatorId')
+    .lean();
+
+  if (!event) {
+    return res.status(404).json({
+      success: false,
+      message: 'Event not found or not assigned to you',
+    });
+  }
+
+  const regs = await Registration.find({
+    eventId: event._id,
+    status: { $in: ['confirmed', 'attended'] },
+    'geofenceSession.checkInAt': { $ne: null },
+  })
+    .populate('volunteerId', 'name email profileImage')
+    .select('volunteerId status geofenceSession presenceSamples markedAt attendedAt')
+    .lean();
+
+  const volunteers = regs
+    .map((reg) => {
+      const lastSample = Array.isArray(reg.presenceSamples) && reg.presenceSamples.length > 0
+        ? reg.presenceSamples[reg.presenceSamples.length - 1]
+        : null;
+
+      if (!lastSample || !Number.isFinite(lastSample.lat) || !Number.isFinite(lastSample.lng)) {
+        return null;
+      }
+
+      return {
+        registrationId: reg._id,
+        volunteerId: reg.volunteerId?._id,
+        name: reg.volunteerId?.name || 'Volunteer',
+        email: reg.volunteerId?.email || null,
+        profileImage: reg.volunteerId?.profileImage || null,
+        status: reg.status,
+        lastKnownLocation: {
+          lat: lastSample.lat,
+          lng: lastSample.lng,
+          sampledAt: lastSample.sampledAt,
+          isInside: lastSample.isInside,
+          distanceMeters: lastSample.distanceMeters,
+        },
+        geofenceSession: reg.geofenceSession || null,
+      };
+    })
+    .filter(Boolean);
+
+  res.json({
+    success: true,
+    data: {
+      event: {
+        id: event._id,
+        title: event.title,
+        location: event.location,
+        geofence: event.geofence || null,
+        coordinates: event.coordinates || null,
+      },
+      volunteers,
+      fetchedAt: new Date(),
+    },
+  });
+});

@@ -13,6 +13,8 @@ import {
 import { getDonationFeed, getVolunteerDonationHub, createDonationOffer } from '../../services/donationService';
 import EventsMapView from '../../components/map/EventsMapView';
 import Loader from '../../components/ui/Loader';
+import VolunteerTasksTab from './VolunteerTasksTab';
+import { formatEventDateRange } from '../../utils/constants';
 
 function getEventId(event) {
   return event?.id ?? event?._id;
@@ -63,7 +65,7 @@ export default function VolunteerDashboard() {
 
   useEffect(() => {
     const requestedTab = searchParams.get('tab');
-    const allowedTabs = ['dashboard', 'events', 'map', 'certificates', 'profile', 'donations'];
+    const allowedTabs = ['dashboard', 'events', 'map', 'tasks', 'certificates', 'profile', 'donations'];
     const nextTab = allowedTabs.includes(requestedTab) ? requestedTab : 'dashboard';
     if (requestedTab !== nextTab) {
       setSearchParams({ tab: nextTab }, { replace: true });
@@ -133,6 +135,7 @@ export default function VolunteerDashboard() {
           />
         )}
         {activeTab === 'map' && <VolunteerMapTab />}
+        {activeTab === 'tasks' && <VolunteerTasksTab />}
         {activeTab === 'certificates' && <CertificatesTab certificates={certificates} />}
         {activeTab === 'profile' && <ProfileTab />}
         {activeTab === 'donations' && <VolunteerDonationsTab />}
@@ -198,9 +201,7 @@ function DashboardTab({ stats, registeredEvents }) {
                   <p className="text-sm text-gray-600 mb-2">{event.ngoName || 'NGO'}</p>
                   <div className="flex items-center text-sm text-gray-500">
                     <Calendar className="h-4 w-4 mr-1" />
-                    {event.date
-                      ? new Date(event.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-                      : 'TBD'}
+                    {formatEventDateRange(event.date, event.endDate)}
                     <MapPin className="h-4 w-4 ml-3 mr-1" />
                     {event.location || 'TBD'}
                   </div>
@@ -309,13 +310,7 @@ function EventsTab({ registeredEvents, completedEvents, onRefresh }) {
                     <h3 className="text-xl font-bold text-gray-900 mb-2">{event.title}</h3>
                     <div className="flex items-center text-sm text-gray-600 mb-2">
                       <Calendar className="h-4 w-4 mr-2" />
-                      {event.date
-                        ? new Date(event.date).toLocaleDateString('en-US', {
-                            month: 'short',
-                            day: 'numeric',
-                            year: 'numeric',
-                          })
-                        : 'TBD'}
+                      {formatEventDateRange(event.date, event.endDate)}
                     </div>
                     <div className="flex items-center text-sm text-gray-600 mb-4">
                       <MapPin className="h-4 w-4 mr-2" />
@@ -374,13 +369,7 @@ function EventsTab({ registeredEvents, completedEvents, onRefresh }) {
                   <h3 className="text-xl font-bold text-gray-900 mb-2">{event.title}</h3>
                   <div className="flex items-center text-sm text-gray-600 mb-4">
                     <Calendar className="h-4 w-4 mr-2" />
-                    {event.date
-                      ? new Date(event.date).toLocaleDateString('en-US', {
-                          month: 'short',
-                          day: 'numeric',
-                          year: 'numeric',
-                        })
-                      : 'TBD'}
+                    {formatEventDateRange(event.date, event.endDate)}
                   </div>
                   <button className="w-full px-4 py-2 bg-gray-100 text-gray-700 font-semibold rounded-lg hover:bg-gray-200 transition-colors">
                     View Certificate

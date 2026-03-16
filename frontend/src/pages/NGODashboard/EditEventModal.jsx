@@ -9,7 +9,10 @@ export default function EditEventModal({ event, coordinators = [], onClose, onSu
     detailedDescription: '',
     location: '',
     mode: 'Offline',
-    date: '',
+    startDate: '',
+    startTime: '',
+    endDate: '',
+    endTime: '',
     registrationDeadline: '',
     volunteersRequired: 0,
     contactEmail: '',
@@ -26,18 +29,26 @@ export default function EditEventModal({ event, coordinators = [], onClose, onSu
   useEffect(() => {
     if (!event) return;
     const d = event.date ? new Date(event.date) : null;
+    const ed = event.endDate ? new Date(event.endDate) : null;
     const rd = event.registrationDeadline ? new Date(event.registrationDeadline) : null;
     const coordId =
       event.coordinatorId?._id ||
       event.coordinatorId?.id ||
       (typeof event.coordinatorId === 'string' ? event.coordinatorId : '');
+
+    const toDateStr = (dt) => dt ? dt.toISOString().slice(0, 10) : '';
+    const toTimeStr = (dt) => dt ? dt.toISOString().slice(11, 16) : '';
+
     setForm({
       title: event.title || '',
       description: event.description || '',
       detailedDescription: event.detailedDescription || '',
       location: event.location || '',
       mode: event.mode || 'Offline',
-      date: d ? d.toISOString().slice(0, 10) : '',
+      startDate: toDateStr(d),
+      startTime: toTimeStr(d),
+      endDate: toDateStr(ed),
+      endTime: toTimeStr(ed),
       registrationDeadline: rd ? rd.toISOString().slice(0, 10) : '',
       volunteersRequired: event.volunteersRequired ?? 0,
       contactEmail: event.contactEmail || '',
@@ -66,13 +77,27 @@ export default function EditEventModal({ event, coordinators = [], onClose, onSu
     setError('');
     setSaving(true);
     try {
+      const startISO = form.startDate
+        ? `${form.startDate}T${form.startTime || '00:00'}:00`
+        : undefined;
+      const endISO = form.endDate
+        ? `${form.endDate}T${form.endTime || '23:59'}:00`
+        : undefined;
+
+      if (startISO && endISO && new Date(endISO) <= new Date(startISO)) {
+        setError('End date/time must be after the start date/time');
+        setSaving(false);
+        return;
+      }
+
       const payload = {
         title: form.title.trim(),
         description: form.description.trim(),
         detailedDescription: form.detailedDescription.trim(),
         location: form.location.trim(),
         mode: form.mode || 'Offline',
-        date: form.date ? `${form.date}T12:00:00` : undefined,
+        date: startISO,
+        endDate: endISO,
         registrationDeadline: form.registrationDeadline ? `${form.registrationDeadline}T23:59:59` : undefined,
         volunteersRequired: parseInt(form.volunteersRequired, 10) || 0,
         contactEmail: form.contactEmail.trim() || undefined,
@@ -161,16 +186,49 @@ export default function EditEventModal({ event, coordinators = [], onClose, onSu
                 </select>
               </div>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1">Event Date</label>
-                <input
-                  type="date"
-                  value={form.date}
-                  onChange={(e) => setForm((p) => ({ ...p, date: e.target.value }))}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500"
-                />
+            <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
+              <h4 className="text-sm font-semibold text-gray-700 mb-3">Event Duration</h4>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-gray-600 mb-1">Start Date</label>
+                  <input
+                    type="date"
+                    value={form.startDate}
+                    onChange={(e) => setForm((p) => ({ ...p, startDate: e.target.value }))}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-gray-600 mb-1">Start Time</label>
+                  <input
+                    type="time"
+                    value={form.startTime}
+                    onChange={(e) => setForm((p) => ({ ...p, startTime: e.target.value }))}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-gray-600 mb-1">End Date</label>
+                  <input
+                    type="date"
+                    value={form.endDate}
+                    min={form.startDate || undefined}
+                    onChange={(e) => setForm((p) => ({ ...p, endDate: e.target.value }))}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-gray-600 mb-1">End Time</label>
+                  <input
+                    type="time"
+                    value={form.endTime}
+                    onChange={(e) => setForm((p) => ({ ...p, endTime: e.target.value }))}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500"
+                  />
+                </div>
               </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-1">Registration Deadline</label>
                 <input
@@ -180,8 +238,6 @@ export default function EditEventModal({ event, coordinators = [], onClose, onSu
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-1">Max Volunteers</label>
                 <input

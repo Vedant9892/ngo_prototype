@@ -1,6 +1,76 @@
 import { User, VALID_ROLES } from '../models/User.model.js';
+import crypto from 'crypto';
+import multer from 'multer';
+import { supabase } from '../config/supabase.js';
 import { generateToken } from '../utils/generateToken.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
+
+const NGO_PROOF_BUCKET = 'ngoproof';
+const MAX_NGO_PROOF_SIZE = 3 * 1024 * 1024;
+
+const allowedProofMimeTypes = new Set([
+  'application/pdf',
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/jpg',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'text/plain',
+]);
+
+function sanitizeFileName(name) {
+  return String(name || 'proof-document')
+    .replace(/[^a-zA-Z0-9._-]/g, '_')
+    .replace(/_+/g, '_');
+}
+
+function parseSupportingDocument(value) {
+  if (!value) return null;
+  if (typeof value === 'object') return value;
+  if (typeof value !== 'string') return null;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return null;
+  }
+}
+
+export const uploadNGOProof = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: MAX_NGO_PROOF_SIZE },
+  fileFilter: (_req, file, cb) => {
+    if (!file?.mimetype || allowedProofMimeTypes.has(file.mimetype)) {
+      return cb(null, true);
+    }
+    cb(new Error('Only PDF, image, DOC, DOCX, or TXT files are allowed for NGO proof upload'));
+  },
+}).single('supportingDocument');
+
+async function uploadNGOProofToSupabase(file) {
+  const uniqueName = `ngo-proofs/${Date.now()}-${crypto.randomBytes(6).toString('hex')}-${sanitizeFileName(file.originalname)}`;
+
+  const { data, error } = await supabase.storage
+    .from(NGO_PROOF_BUCKET)
+    .upload(uniqueName, file.buffer, {
+      contentType: file.mimetype || 'application/octet-stream',
+      upsert: false,
+    });
+
+  if (error) {
+    throw new Error(error.message || 'Failed to upload NGO proof to Supabase');
+  }
+
+  const { data: urlData } = supabase.storage.from(NGO_PROOF_BUCKET).getPublicUrl(data?.path || uniqueName);
+
+  return {
+    name: file.originalname,
+    mimeType: file.mimetype,
+    size: file.size,
+    documentUrl: urlData?.publicUrl,
+    uploadedAt: new Date(),
+  };
+}
 
 function sanitizeUser(user) {
   return {
@@ -21,6 +91,7 @@ function sanitizeUser(user) {
           name: user.supportingDocument.name,
           mimeType: user.supportingDocument.mimeType,
           size: user.supportingDocument.size,
+          documentUrl: user.supportingDocument.documentUrl,
           uploadedAt: user.supportingDocument.uploadedAt,
         }
       : null,
@@ -37,8 +108,9 @@ export const register = asyncHandler(async (req, res) => {
     contactPhone,
     website,
     mission,
-    supportingDocument,
   } = req.body;
+
+  const supportingDocument = parseSupportingDocument(req.body.supportingDocument);
 
   const normalizedEmail = String(email || '').trim().toLowerCase();
 
@@ -65,10 +137,9 @@ export const register = asyncHandler(async (req, res) => {
 
   if (role === 'ngo') {
     const hasDocument =
-      supportingDocument &&
-      typeof supportingDocument === 'object' &&
-      typeof supportingDocument.dataUrl === 'string' &&
-      supportingDocument.dataUrl.trim();
+      Boolean(req.file) ||
+      Boolean(supportingDocument?.documentUrl?.trim()) ||
+      Boolean(supportingDocument?.dataUrl?.trim());
 
     if (!hasDocument) {
       return res.status(400).json({
@@ -86,6 +157,22 @@ export const register = asyncHandler(async (req, res) => {
     });
   }
 
+  let ngoSupportingDocument;
+  if (role === 'ngo') {
+    if (req.file) {
+      ngoSupportingDocument = await uploadNGOProofToSupabase(req.file);
+    } else {
+      ngoSupportingDocument = {
+        name: supportingDocument?.name,
+        mimeType: supportingDocument?.mimeType,
+        size: supportingDocument?.size,
+        documentUrl: supportingDocument?.documentUrl,
+        dataUrl: supportingDocument?.dataUrl,
+        uploadedAt: new Date(),
+      };
+    }
+  }
+
   const user = await User.create({
     name,
     email: normalizedEmail,
@@ -95,16 +182,7 @@ export const register = asyncHandler(async (req, res) => {
     contactPhone: contactPhone || undefined,
     website: website || undefined,
     mission: mission || undefined,
-    supportingDocument:
-      role === 'ngo'
-        ? {
-            name: supportingDocument?.name,
-            mimeType: supportingDocument?.mimeType,
-            size: supportingDocument?.size,
-            dataUrl: supportingDocument?.dataUrl,
-            uploadedAt: new Date(),
-          }
-        : undefined,
+    supportingDocument: ngoSupportingDocument,
     verificationStatus: role === 'ngo' ? 'pending' : 'not_required',
     verificationSubmittedAt: role === 'ngo' ? new Date() : undefined,
   });

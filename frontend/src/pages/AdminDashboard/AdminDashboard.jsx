@@ -280,6 +280,11 @@ function AdminMapTab({ events }) {
 }
 function ApplicationCard({ application, note, onNoteChange, onApprove, onReject }) {
   const isPending = application.verificationStatus === 'pending';
+  const proofUrl = application.supportingDocument?.documentUrl || application.supportingDocument?.dataUrl;
+  const proofType = application.supportingDocument?.mimeType || '';
+  const isImageProof = proofType.startsWith('image/');
+  const isPdfProof = proofType === 'application/pdf' || /\.pdf($|\?)/i.test(proofUrl || '');
+
   return (
     <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 hover:shadow-md transition-shadow">
       <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
@@ -305,15 +310,31 @@ function ApplicationCard({ application, note, onNoteChange, onApprove, onReject 
           {application.mission && (
             <p className="mt-3 text-sm text-slate-700 bg-slate-50 rounded-xl p-3">{application.mission}</p>
           )}
-          {application.supportingDocument?.dataUrl && (
-            <a
-              href={application.supportingDocument.dataUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex mt-4 text-sm font-semibold text-emerald-700 hover:underline"
-            >
-              View supporting document
-            </a>
+          {proofUrl && (
+            <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-3">
+              <a
+                href={proofUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex text-sm font-semibold text-emerald-700 hover:underline"
+              >
+                Open supporting document
+              </a>
+              {isImageProof && (
+                <img
+                  src={proofUrl}
+                  alt={`${application.organization || application.name} proof`}
+                  className="max-h-64 w-full rounded-lg object-contain bg-white"
+                />
+              )}
+              {isPdfProof && (
+                <iframe
+                  src={proofUrl}
+                  title={`${application.organization || application.name} supporting document`}
+                  className="h-72 w-full rounded-lg bg-white"
+                />
+              )}
+            </div>
           )}
           {application.verificationNote && (
             <div className="mt-3 text-sm text-slate-500">Latest note: {application.verificationNote}</div>
