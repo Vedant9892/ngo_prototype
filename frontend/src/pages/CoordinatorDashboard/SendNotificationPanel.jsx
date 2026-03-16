@@ -252,7 +252,7 @@ export default function SendNotificationPanel({ events }) {
             <form onSubmit={handleDirectSend} className="space-y-5">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">Event</label>
+                  <label className="block text-sm font-semibold text-black mb-2">Event</label>
                   <select
                     value={eventId}
                     onChange={(e) => {
@@ -330,7 +330,7 @@ export default function SendNotificationPanel({ events }) {
           {activeTab === 1 && (
             <form onSubmit={handleBroadcastSend} className="space-y-5">
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">Event</label>
+                <label className="block text-sm font-semibold text-black mb-2">Event</label>
                 <select
                   value={eventId}
                   onChange={(e) => setEventId(e.target.value)}

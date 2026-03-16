@@ -119,8 +119,14 @@
     @apply bg-white/95 rounded-2xl border border-emerald-100 shadow-sm;
   }
 
+  input,
+  textarea,
+  select {
+    color: #000000 !important;
+  }
+
   .theme-input {
-    @apply w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-700 shadow-sm transition focus:border-transparent focus:outline-none focus:ring-2 focus:ring-emerald-500;
+    @apply w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-black shadow-sm transition focus:border-transparent focus:outline-none focus:ring-2 focus:ring-emerald-500;
   }
 
   .theme-button-primary {
@@ -260,6 +266,28 @@
 
   .contact-clip-path-2 {
     clip-path: polygon(29% 15%, 85% 30%, 50% 100%, 10% 64%);
+  }
+
+  /* Ensure dashboard tables are aligned and responsive */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    min-width: 100%;
+  }
+
+  th,
+  td {
+    text-align: left;
+    vertical-align: middle;
+    padding: 0.75rem;
+    white-space: normal;
+    word-break: break-word;
+  }
+
+  .table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
 }
 
