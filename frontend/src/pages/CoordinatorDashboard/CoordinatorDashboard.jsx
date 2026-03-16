@@ -33,6 +33,8 @@ import EventAttendancePanel from './EventAttendancePanel';
 import EventReportForm from './EventReportForm';
 import SendNotificationPanel from './SendNotificationPanel';
 import EventsMapView from '../../components/map/EventsMapView';
+import LiveEventMapTab from './LiveEventMapTab';
+import CoordinatorTasksTab from './CoordinatorTasksTab';
 import { useAuth } from '../../hooks/useAuth';
 
 function getEventId(event) {
@@ -98,7 +100,7 @@ export default function CoordinatorDashboard() {
 
   useEffect(() => {
     const requestedTab = searchParams.get('tab');
-    const allowedTabs = ['overview', 'events', 'registrations', 'recommendations', 'attendance', 'reports', 'map'];
+    const allowedTabs = ['overview', 'events', 'registrations', 'recommendations', 'attendance', 'reports', 'map', 'live-map', 'tasks'];
     const nextTab = allowedTabs.includes(requestedTab) ? requestedTab : 'overview';
     if (requestedTab !== nextTab) {
       setSearchParams({ tab: nextTab }, { replace: true });
@@ -205,6 +207,16 @@ export default function CoordinatorDashboard() {
         {/* ─── Map Tab ─── */}
         {activeTab === 'map' && (
           <CoordinatorMapView events={events} navigate={navigate} />
+        )}
+
+        {/* ─── Live Map Tab ─── */}
+        {activeTab === 'live-map' && (
+          <LiveEventMapTab events={events} />
+        )}
+
+        {/* ─── Tasks Tab ─── */}
+        {activeTab === 'tasks' && (
+          <CoordinatorTasksTab events={events} />
         )}
       </div>
     </>

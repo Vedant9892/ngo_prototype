@@ -13,6 +13,7 @@ import {
 import { getDonationFeed, getVolunteerDonationHub, createDonationOffer } from '../../services/donationService';
 import EventsMapView from '../../components/map/EventsMapView';
 import Loader from '../../components/ui/Loader';
+import VolunteerTasksTab from './VolunteerTasksTab';
 
 function getEventId(event) {
   return event?.id ?? event?._id;
@@ -63,7 +64,7 @@ export default function VolunteerDashboard() {
 
   useEffect(() => {
     const requestedTab = searchParams.get('tab');
-    const allowedTabs = ['dashboard', 'events', 'map', 'certificates', 'profile', 'donations'];
+    const allowedTabs = ['dashboard', 'events', 'map', 'tasks', 'certificates', 'profile', 'donations'];
     const nextTab = allowedTabs.includes(requestedTab) ? requestedTab : 'dashboard';
     if (requestedTab !== nextTab) {
       setSearchParams({ tab: nextTab }, { replace: true });
@@ -133,6 +134,7 @@ export default function VolunteerDashboard() {
           />
         )}
         {activeTab === 'map' && <VolunteerMapTab />}
+        {activeTab === 'tasks' && <VolunteerTasksTab />}
         {activeTab === 'certificates' && <CertificatesTab certificates={certificates} />}
         {activeTab === 'profile' && <ProfileTab />}
         {activeTab === 'donations' && <VolunteerDonationsTab />}

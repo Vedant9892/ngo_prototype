@@ -3,7 +3,7 @@ import { useState } from 'react';
 import {
   LayoutDashboard, CalendarDays, Map, User,
   LogOut, ChevronLeft, ChevronRight,
-  Users, BarChart3, FileText, Sparkles, UserCheck, TrendingUp, ClipboardList, FolderKanban, Heart
+  Users, BarChart3, FileText, Sparkles, UserCheck, TrendingUp, ClipboardList, FolderKanban, Heart, Activity, ClipboardCheck
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 
@@ -11,6 +11,7 @@ const VOLUNTEER_NAV = [
   { label: 'Dashboard', icon: LayoutDashboard, path: '/dashboard/volunteer?tab=dashboard', tab: 'dashboard' },
   { label: 'My Events', icon: CalendarDays, path: '/dashboard/volunteer?tab=events', tab: 'events' },
   { label: 'Event Map', icon: Map, path: '/dashboard/volunteer?tab=map', tab: 'map' },
+  { label: 'My Tasks', icon: ClipboardCheck, path: '/dashboard/volunteer?tab=tasks', tab: 'tasks' },
   { label: 'Certificates', icon: FileText, path: '/dashboard/volunteer?tab=certificates', tab: 'certificates' },
   { label: 'Donations', icon: Heart, path: '/dashboard/volunteer?tab=donations', tab: 'donations' },
   { label: 'Profile', icon: User, path: '/dashboard/volunteer?tab=profile', tab: 'profile' },
@@ -24,6 +25,8 @@ const COORDINATOR_NAV = [
   { label: 'Attendance', icon: UserCheck, path: '/dashboard/coordinator?tab=attendance', tab: 'attendance' },
   { label: 'Reports', icon: FileText, path: '/dashboard/coordinator?tab=reports', tab: 'reports' },
   { label: 'Event Map', icon: Map, path: '/dashboard/coordinator?tab=map', tab: 'map' },
+  { label: 'Live Event Map', icon: Activity, path: '/dashboard/coordinator?tab=live-map', tab: 'live-map' },
+  { label: 'Task Pipeline', icon: ClipboardCheck, path: '/dashboard/coordinator?tab=tasks', tab: 'tasks' },
 ];
 
 const NGO_NAV = [

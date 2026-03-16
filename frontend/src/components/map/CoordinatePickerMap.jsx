@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { MapContainer, Marker, TileLayer, useMapEvents } from 'react-leaflet';
+import { MapContainer, Marker, TileLayer, Circle, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
@@ -19,7 +19,7 @@ function ClickCapture({ onPick }) {
   return null;
 }
 
-export default function CoordinatePickerMap({ lat, lng, onPick, height = '260px' }) {
+export default function CoordinatePickerMap({ lat, lng, radiusMeters = 100, onPick, height = '260px' }) {
   const fallbackCenter = [20.5937, 78.9629];
   const center = useMemo(() => {
     if (Number.isFinite(lat) && Number.isFinite(lng)) return [lat, lng];
@@ -35,6 +35,13 @@ export default function CoordinatePickerMap({ lat, lng, onPick, height = '260px'
         />
         <ClickCapture onPick={onPick} />
         {Number.isFinite(lat) && Number.isFinite(lng) && <Marker position={[lat, lng]} />}
+        {Number.isFinite(lat) && Number.isFinite(lng) && Number.isFinite(Number(radiusMeters)) && Number(radiusMeters) > 0 && (
+          <Circle
+            center={[lat, lng]}
+            radius={Number(radiusMeters)}
+            pathOptions={{ color: '#0ea5e9', fillColor: '#38bdf8', fillOpacity: 0.12, weight: 2 }}
+          />
+        )}
       </MapContainer>
     </div>
   );
