@@ -105,9 +105,11 @@ export default function VolunteerDashboard() {
   return (
     <>
       {/* Welcome banner */}
-      <div className="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-100 rounded-2xl p-6 mb-8 transition-colors">
-        <h2 className="text-2xl font-bold text-slate-800 mb-1">Welcome back! 👋</h2>
-        <p className="text-slate-500">Track your impact and manage your volunteering journey.</p>
+      <div className="bg-gradient-to-r from-emerald-800 to-teal-900 border border-emerald-700 shadow-xl shadow-emerald-900/20 rounded-[24px] p-8 mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-all w-full">
+        <div>
+          <h2 className="text-2xl sm:text-3xl font-bold text-white mb-2">Welcome back! 👋</h2>
+          <p className="text-emerald-100 text-sm sm:text-base">Track your impact and manage your volunteering journey.</p>
+        </div>
       </div>
 
         {activeTab === 'dashboard' && (
@@ -820,11 +822,11 @@ function VolunteerDonationsTab() {
           </div>
           <div className="p-6">
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {field('Donation item *', 'title', 'text', 'Clothes, books, blankets…')}
                 {field('Category *', 'category', 'text', 'Clothing, Food, Books…')}
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {field('Quantity', 'quantity', 'number')}
                 {field('Unit', 'unit', 'text', 'bags, boxes, pcs')}
               </div>
@@ -865,7 +867,7 @@ function VolunteerDonationsTab() {
         {/* What NGOs Need */}
         <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
           <div className="px-6 py-5 border-b border-slate-200 dark:border-slate-700 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-teal-100 dark:bg-teal-900/40 flex items-center justify-center">
+            <div className="w-9 h-9 flex-shrink-0 rounded-xl bg-teal-100 dark:bg-teal-900/40 flex items-center justify-center">
               <Building2 className="h-5 w-5 text-teal-700 dark:text-teal-400" />
             </div>
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">What NGOs Need</h2>

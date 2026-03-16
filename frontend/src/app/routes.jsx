@@ -97,7 +97,7 @@ export default function AppRoutes() {
       <Route path="/events/:id" element={<EventDetailsPage />} />
       <Route path="/donate" element={<DonatePage />} />
       <Route path="/login" element={<LoginPage />} />
-      <Route path="/register" element={<RegisterPage />} />
+      <Route path="/signup" element={<RegisterPage />} />
       <Route path="/about" element={<AboutPage />} /> {/* ✅ Working Now */}
       <Route path="/stories" element={<ImpactStoriesPage />} />
 

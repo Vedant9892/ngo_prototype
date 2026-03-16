@@ -150,22 +150,22 @@ export default function CoordinatorDashboard() {
   return (
     <>
       {/* Welcome banner */}
-      <div className="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-100 rounded-2xl p-6 mb-8 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div className="bg-gradient-to-r from-emerald-800 to-teal-900 border border-emerald-700 shadow-xl shadow-emerald-900/20 text-white rounded-[24px] p-8 mb-8 flex flex-col md:flex-row items-center justify-between gap-6 transition-all w-full">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-100 text-emerald-800 rounded-full text-xs font-bold mb-3">
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-900/50 border border-emerald-500/30 text-emerald-100 rounded-full text-xs font-bold mb-3">
             <Sparkles className="h-3 w-3" />
             Coordinator Dashboard
           </div>
-          <h2 className="text-2xl font-bold text-slate-800 mb-1 flex items-center gap-2">
+          <h2 className="text-2xl sm:text-3xl font-bold text-white mb-2 flex items-center gap-2">
             Welcome back, {user?.name?.split(' ')[0] || 'Coordinator'}
           </h2>
-          <p className="text-slate-500">Manage events, track volunteers, and generate reports.</p>
+          <p className="text-emerald-100 text-sm sm:text-base">Manage events, track volunteers, and generate reports.</p>
         </div>
         {events.length > 0 && <SendNotificationPanel events={events} />}
       </div>
 
       {/* Hero Stats Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-8">
         <HeroStatCard icon={<ClipboardList className="h-5 w-5" />} label="Assigned Events" value={totalEvents} accent="from-emerald-400 to-emerald-500" />
         <HeroStatCard icon={<Calendar className="h-5 w-5" />} label="Upcoming" value={upcomingEvents} accent="from-blue-400 to-blue-500" />
         <HeroStatCard icon={<Users className="h-5 w-5" />} label="Total Volunteers" value={totalVolunteers} accent="from-purple-400 to-purple-500" />
@@ -272,7 +272,7 @@ function RecommendationsTab({ events }) {
           <div className="p-8 text-center"><Loader size="md" /></div>
         ) : (result?.recommendations?.length || 0) > 0 ? (
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
+            <table className="min-w-[800px] divide-y divide-gray-200">
               <thead className="bg-gray-50">
                 <tr>
                   <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">Rank</th>
@@ -314,10 +314,10 @@ function RecommendationsTab({ events }) {
 // ─── Hero Stat Card ───
 function HeroStatCard({ icon, label, value, accent }) {
   return (
-    <div className="bg-white/10 backdrop-blur-sm rounded-xl border border-white/10 p-4 sm:p-5">
+    <div className="bg-white/10 hover:bg-white/20 hover:-translate-y-1 backdrop-blur-sm rounded-xl border border-white/10 p-4 sm:p-5 transition-all duration-300">
       <div className="flex items-center gap-2 mb-2">
         <div className={`p-2 rounded-lg bg-gradient-to-br ${accent} text-white`}>{icon}</div>
-        <span className="text-sm font-medium text-white/60">{label}</span>
+        <span className="text-sm font-medium text-white/80">{label}</span>
       </div>
       <p className="text-3xl font-extrabold text-white">{value}</p>
     </div>
@@ -411,7 +411,7 @@ function OverviewStatCard({ icon, label, value, color }) {
     amber: 'text-amber-600',
   };
   return (
-    <div className={`rounded-2xl border p-5 sm:p-6 ${colors[color]}`}>
+    <div className={`rounded-2xl border p-5 sm:p-6 hover:-translate-y-1 hover:shadow-lg transition-all duration-300 ${colors[color]}`}>
       <div className="flex items-center justify-between mb-3">
         <span className="text-sm font-medium text-gray-600">{label}</span>
         <span className={iconColors[color]}>{icon}</span>
@@ -606,7 +606,7 @@ function RegistrationsTab({ events, allVolunteers, loading }) {
       ) : (
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
+            <table className="min-w-[800px] divide-y divide-gray-200">
               <thead className="bg-gray-50">
                 <tr>
                   <th className="px-5 py-3 text-left text-xs font-bold text-gray-600 uppercase">Volunteer</th>

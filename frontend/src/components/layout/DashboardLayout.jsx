@@ -1,7 +1,7 @@
 import { useAuth } from '../../hooks/useAuth';
 import Sidebar from './Sidebar';
 import { Link } from 'react-router-dom';
-import { Search, Sun, Moon, Monitor, ChevronDown, LogOut } from 'lucide-react';
+import { Search, Sun, Moon, Monitor, ChevronDown, LogOut, Menu } from 'lucide-react';
 import { useState } from 'react';
 import NotificationDropdown from './NotificationDropdown';
 import { useTheme } from '../../context/ThemeContext';
@@ -11,6 +11,8 @@ export default function DashboardLayout({ children, title }) {
   const { user, logout } = useAuth();
   const { theme, setTheme } = useTheme();
   const [profileOpen, setProfileOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
 
   const role = user?.role;
   const dashboardPath = role ? getDashboardPath(role) : '/dashboard/volunteer';
@@ -24,15 +26,26 @@ export default function DashboardLayout({ children, title }) {
 
   return (
     <div className="flex min-h-screen bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
-      <Sidebar />
+      <Sidebar 
+        mobileMenuOpen={mobileMenuOpen} 
+        setMobileMenuOpen={setMobileMenuOpen} 
+        collapsed={collapsed}
+        setCollapsed={setCollapsed}
+      />
       
       {/* Main content area — shifts right to account for sidebar */}
-      <div className="flex-1 ml-[260px] transition-all duration-300">
+      <div className={`flex-1 w-full transition-all duration-300 min-w-0 ${collapsed ? "sm:ml-[72px]" : "sm:ml-[260px]"}`}>
         {/* Top header bar */}
         <header className="sticky top-0 z-40 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-b border-slate-100 dark:border-slate-800 transition-colors duration-300">
-          <div className="flex items-center justify-between px-8 py-4">
-            <div>
-              <h1 className="text-xl font-bold text-slate-800 dark:text-white">{title || 'Dashboard'}</h1>
+          <div className="flex items-center justify-between px-4 sm:px-8 py-4">
+            <div className="flex items-center gap-3">
+              <button 
+                onClick={() => setMobileMenuOpen(true)}
+                className="p-1.5 -ml-1.5 sm:hidden rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+              >
+                <Menu className="w-6 h-6" />
+              </button>
+              <h1 className="text-xl font-bold text-slate-800 dark:text-white truncate">{title || 'Dashboard'}</h1>
             </div>
             <div className="flex items-center gap-4">
               {/* Search */}
@@ -136,7 +149,7 @@ export default function DashboardLayout({ children, title }) {
         </header>
 
         {/* Page content */}
-        <main className="p-8">
+        <main className="p-4 sm:p-8">
           {children}
         </main>
       </div>

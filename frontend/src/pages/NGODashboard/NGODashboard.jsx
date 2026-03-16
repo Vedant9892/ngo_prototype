@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { Users, Calendar, TrendingUp, Clock, Plus, Edit, Trash2, Eye, UserCheck, Download, FileText, Map, ChevronDown, ChevronUp, User, Target, Activity, AlertCircle, Lightbulb, MessageSquare, BarChart3, Building2, Gift, Heart } from 'lucide-react';
 import {
   getNGOStats,
@@ -116,24 +116,24 @@ export default function NGODashboard() {
   return (
     <>
       {/* Welcome banner */}
-      <div className="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-100 rounded-2xl p-6 mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-colors">
+      <div className="bg-gradient-to-r from-emerald-800 to-teal-900 border border-emerald-700 shadow-xl shadow-emerald-900/20 text-white rounded-[24px] p-8 mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 transition-all w-full">
         <div className="flex items-center gap-4">
-          <Building2 className="h-10 w-10 text-emerald-600" />
+          <Building2 className="h-10 w-10 text-emerald-300" />
           <div>
-            <h2 className="text-2xl font-bold text-slate-800 mb-1">NGO Dashboard</h2>
-            <p className="text-slate-500">Manage your events and track volunteer engagement</p>
+            <h2 className="text-2xl sm:text-3xl font-bold text-white mb-2">NGO Dashboard</h2>
+            <p className="text-emerald-100 text-sm sm:text-base">Manage your events and track volunteer engagement</p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <Link
             to="/profile/ngo"
-            className="inline-flex items-center px-4 py-2 border border-slate-300 text-slate-700 font-semibold rounded-lg hover:bg-slate-50 transition-all"
+            className="inline-flex items-center px-4 py-2 border border-emerald-500/50 text-emerald-100 font-semibold rounded-lg hover:bg-emerald-900/40 hover:text-white transition-all"
           >
             NGO Profile
           </Link>
           <Link
             to="/create-event"
-            className="inline-flex items-center px-5 py-2 bg-emerald-700 text-white font-bold rounded-lg hover:shadow-lg transition-all"
+            className="inline-flex items-center px-5 py-2 bg-emerald-600 text-white font-bold rounded-lg hover:bg-emerald-500 hover:shadow-lg transition-all"
           >
             <Plus className="h-4 w-4 mr-2" />
             Host Event
@@ -169,28 +169,28 @@ function OverviewTab({ stats, events }) {
   return (
     <div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-6 sm:mb-8">
-        <div className="theme-stat-card">
+        <div className="theme-stat-card hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
           <div className="flex items-center justify-between mb-2">
             <span className="text-gray-600">Total Volunteers</span>
             <Users className="h-6 w-6 text-emerald-600" />
           </div>
           <div className="text-3xl font-bold text-gray-900">{stats.totalVolunteers}</div>
         </div>
-        <div className="bg-white rounded-xl shadow-md p-4 sm:p-6 border-l-4 border-emerald-500">
+        <div className="bg-white rounded-xl shadow-md p-4 sm:p-6 border-l-4 border-emerald-500 hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
           <div className="flex items-center justify-between mb-2">
             <span className="text-gray-600">Active Events</span>
             <Calendar className="h-6 w-6 text-emerald-600" />
           </div>
           <div className="text-3xl font-bold text-gray-900">{stats.activeEvents}</div>
         </div>
-        <div className="bg-white rounded-xl shadow-md p-4 sm:p-6 border-l-4 border-purple-500">
+        <div className="bg-white rounded-xl shadow-md p-4 sm:p-6 border-l-4 border-purple-500 hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
           <div className="flex items-center justify-between mb-2">
             <span className="text-gray-600">Attendance Rate</span>
             <TrendingUp className="h-6 w-6 text-purple-500" />
           </div>
           <div className="text-3xl font-bold text-gray-900">{stats.attendanceRate}%</div>
         </div>
-        <div className="bg-white rounded-xl shadow-md p-4 sm:p-6 border-l-4 border-orange-500">
+        <div className="bg-white rounded-xl shadow-md p-4 sm:p-6 border-l-4 border-orange-500 hover:-translate-y-1 hover:shadow-lg transition-all duration-300">
           <div className="flex items-center justify-between mb-2">
             <span className="text-gray-600">Volunteer Hours</span>
             <Clock className="h-6 w-6 text-orange-500" />
