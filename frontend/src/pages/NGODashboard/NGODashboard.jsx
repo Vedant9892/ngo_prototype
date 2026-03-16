@@ -478,7 +478,7 @@ function RegistrationsTab({ registrations }) {
       <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-6">Volunteer Registrations</h2>
       <div className="bg-white rounded-xl shadow-md overflow-hidden overflow-x-auto">
         {registrations.length > 0 ? (
-          <table className="min-w-[600px] divide-y divide-gray-200">
+          <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
                 <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
@@ -520,7 +520,7 @@ function RegistrationsTab({ registrations }) {
                     <span
                       className={`px-3 py-1 rounded-full text-xs font-semibold ${(reg.status ?? '').toLowerCase() === 'confirmed'
                         ? 'bg-emerald-100 text-emerald-700'
-                        : 'bg-yellow-100 text-yellow-600'
+                        : 'bg-gray-100 text-gray-600'
                         }`}
                     >
                       {reg.status ?? 'Pending'}
@@ -552,7 +552,7 @@ function AttendanceTab({ events }) {
 
       <div className="bg-white rounded-xl shadow-md overflow-hidden overflow-x-auto">
         {events.length > 0 ? (
-          <table className="min-w-[500px] divide-y divide-gray-200">
+          <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
                 <th className="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
@@ -751,14 +751,14 @@ function ReportsTab({ events = [] }) {
       <h2 className="text-2xl font-bold text-gray-900">Reports & Analytics</h2>
 
       <div className="overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-lg shadow-slate-200/60">
-        <div className="bg-[radial-gradient(circle_at_top_left,_rgba(99,102,241,0.2),_transparent_35%),linear-gradient(135deg,#0f172a_0%,#312e81_54%,#4f46e5_100%)] px-5 py-6 text-white sm:px-7">
+        <div className="bg-[radial-gradient(circle_at_top_left,_rgba(16,185,129,0.2),_transparent_35%),linear-gradient(135deg,#064e3b_0%,#047857_54%,#10b981_100%)] px-5 py-6 text-white sm:px-7">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
             <div className="max-w-2xl">
-              <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-indigo-100">
+              <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-emerald-100">
                 Event-Specific Intelligence Layer
               </div>
               <h3 className="text-2xl font-black tracking-tight sm:text-3xl">Improvement Reports Per Event</h3>
-              <p className="mt-2 text-sm leading-6 text-indigo-100/90">
+              <p className="mt-2 text-sm leading-6 text-emerald-100/90">
                 Each event has its own saved improvement report in the database. Open an event report to view the saved version, generate it once, and only regenerate manually when needed.
               </p>
             </div>
@@ -775,11 +775,11 @@ function ReportsTab({ events = [] }) {
       </div>
 
       <div className="overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-lg shadow-slate-200/60">
-        <div className="flex items-center gap-3 bg-gradient-to-r from-slate-900 via-indigo-950 to-indigo-900 px-6 py-5 text-white">
+        <div className="flex items-center gap-3 bg-gradient-to-r from-emerald-900 via-emerald-700 to-emerald-600 px-6 py-5 text-white">
           <FileText className="h-5 w-5" />
           <div>
             <h3 className="text-lg font-bold">Coordinator Event Reports</h3>
-            <p className="text-sm text-indigo-100">Structured event reports with event metadata, analytics, coordinator details, and volunteer data.</p>
+            <p className="text-sm text-emerald-100">Structured event reports with event metadata, analytics, coordinator details, and volunteer data.</p>
           </div>
           {adminReports.length > 0 && (
             <span className="ml-auto rounded-full border border-white/15 bg-white/10 px-3 py-1 text-sm font-bold">
