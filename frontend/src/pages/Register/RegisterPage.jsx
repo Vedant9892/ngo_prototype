@@ -11,15 +11,6 @@ const ROLE_OPTIONS = [
   { value: ROLES.NGO, label: 'NGO', desc: 'Apply for verified access to create events and receive donations', icon: Heart },
 ];
 
-function readFileAsDataUrl(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-}
-
 export default function RegisterPage() {
   const navigate = useNavigate();
   const { register, user, token } = useAuth();
@@ -54,18 +45,8 @@ export default function RegisterPage() {
       setError('Supporting document must be 3MB or smaller');
       return;
     }
-    try {
-      const dataUrl = await readFileAsDataUrl(file);
-      setSupportingDocument({
-        name: file.name,
-        mimeType: file.type,
-        size: file.size,
-        dataUrl,
-      });
-      setError('');
-    } catch {
-      setError('Failed to read the selected document');
-    }
+    setSupportingDocument(file);
+    setError('');
   };
 
   const handleSubmit = async (e) => {
@@ -77,7 +58,7 @@ export default function RegisterPage() {
       setError('Organization is required for NGO accounts');
       return;
     }
-    if (needsOrganization && !supportingDocument?.dataUrl) {
+    if (needsOrganization && !supportingDocument) {
       setError('Please upload NGO proof before submitting for approval');
       return;
     }
@@ -93,7 +74,7 @@ export default function RegisterPage() {
         contactPhone: needsOrganization ? contactPhone.trim() : undefined,
         website: needsOrganization ? website.trim() : undefined,
         mission: needsOrganization ? mission.trim() : undefined,
-        supportingDocument: needsOrganization ? supportingDocument : undefined,
+        supportingDocumentFile: needsOrganization ? supportingDocument : undefined,
       });
 
       if (data?.pendingApproval) {
