@@ -48,13 +48,13 @@ const LandingPage = () => {
       <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-15">
         {/* Mobile Background Fallback */}
         <div className="absolute inset-0 md:hidden bg-[url('/img/volunteer1.jpg')] bg-cover bg-center" />
-        
+
         {/* Desktop Video Background */}
-        <video 
-          autoPlay 
-          loop 
-          muted 
-          playsInline 
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
           className="hidden md:block absolute inset-0 w-full h-full object-cover"
         >
           <source src="/videos/hero_video.mp4" type="video/mp4" />
@@ -63,7 +63,7 @@ const LandingPage = () => {
         {/* Dark Video Overlay & Gradients for text readability */}
         <div className="absolute inset-0 bg-slate-900/60 transition-all z-0" />
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-emerald-950/40 to-slate-900/80 pointer-events-none z-0" />
-        
+
         {/* R3F Canvas for the Interactive Background */}
         <div className="absolute inset-0 z-0 pointer-events-none opacity-40 mix-blend-screen">
           <Canvas camera={{ position: [0, 0, 10], fov: 45 }}>
@@ -74,11 +74,11 @@ const LandingPage = () => {
         </div>
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 sm:py-32 flex flex-col items-center text-center mt-12 sm:mt-16 text-white">
-          
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/20 text-emerald-50 text-sm font-semibold tracking-wide backdrop-blur-md mb-8 animate-[fade-in-up_1s_ease-out] shadow-sm">
+
+          {/* <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/20 text-emerald-50 text-sm font-semibold tracking-wide backdrop-blur-md mb-8 animate-[fade-in-up_1s_ease-out] shadow-sm">
             <Sparkles className="w-4 h-4 text-emerald-300" />
             Join the movement for social good
-          </div>
+          </div> */}
 
           <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-sans font-extrabold leading-tight sm:leading-tight md:leading-tight lg:leading-tight mb-6 tracking-tight drop-shadow-lg max-w-5xl mx-auto">
             Empowering Communities <br className="hidden lg:block" />
@@ -97,7 +97,7 @@ const LandingPage = () => {
               Explore Events
               <ArrowRight className="w-5 h-5" />
             </Link>
-            
+
             <Link
               to="/create-event"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 bg-white/10 backdrop-blur-md hover:bg-white/20 text-white font-bold rounded-full border border-white/30 transition-all shadow-sm"
@@ -118,7 +118,7 @@ const LandingPage = () => {
       <VolunteerCarousel />
 
       {/* ═══════════════ HOW IT WORKS ═══════════════ */}
-      <section className="py-24 sm:py-32 px-4 sm:px-6 relative bg-white">
+      <section className="py-16 sm:py-20 px-4 sm:px-6 relative bg-white">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
             <h2 className="text-3xl sm:text-5xl font-black text-slate-900 mb-4">
@@ -147,7 +147,7 @@ const LandingPage = () => {
       </section>
 
       {/* ═══════════════ TRENDING EVENTS ═══════════════ */}
-      <section className="py-24 sm:py-32 px-4 sm:px-6 bg-slate-50 border-y border-slate-200 relative">
+      <section className="py-16 sm:py-20 px-4 sm:px-6 bg-slate-50 border-y border-slate-200 relative">
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-14">
             <div>
@@ -221,7 +221,7 @@ const LandingPage = () => {
       </section>
 
       {/* ═══════════════ IMPACT STATS ═══════════════ */}
-      <section id="impact" className="py-24 sm:py-32 relative z-10 bg-white">
+      <section id="impact" className="py-16 sm:py-20 relative z-10 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-16">
             <h2 className="text-3xl sm:text-5xl font-black text-slate-900 mb-4">
@@ -248,7 +248,7 @@ const LandingPage = () => {
       </section>
 
       {/* ═══════════════ BENEFITS SECTION ═══════════════ */}
-      <section className="py-24 sm:py-32 px-4 sm:px-6 bg-slate-50 border-y border-slate-200">
+      <section className="py-16 sm:py-20 px-4 sm:px-6 bg-slate-50 border-y border-slate-200">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
             <h2 className="text-3xl sm:text-5xl font-black text-slate-900 mb-4">

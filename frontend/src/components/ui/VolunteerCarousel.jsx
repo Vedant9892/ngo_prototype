@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 const slides = [
   {
     id: 1,
-    image: 'https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?q=80&w=2070&auto=format&fit=crop',
+    image: 'https://www.hult.edu/blog/media/uploads/2019/01/shutterstock_605300333_FEAT.jpg',
     caption: 'Protecting our environment through community cleanups',
   },
   {
@@ -15,7 +15,7 @@ const slides = [
   },
   {
     id: 3,
-    image: 'https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?q=80&w=2070&auto=format&fit=crop',
+    image: 'https://www.ymca.org/sites/default/files/2025-07/2025_06_10_youthgovcon_2068.jpg',
     caption: 'Empowering the next generation with free education drives',
   },
   {
@@ -48,8 +48,8 @@ const VolunteerCarousel = () => {
   return (
     <section className="py-20 px-4 sm:px-6 bg-slate-50 relative z-10 w-full overflow-hidden">
       <div className="max-w-7xl mx-auto">
-        <div 
-          className="relative w-full aspect-[21/9] md:aspect-[3/1] rounded-3xl overflow-hidden shadow-2xl group"
+        <div
+          className="relative w-full min-h-[420px] md:min-h-[520px] aspect-[16/7] md:aspect-[11/4] rounded-3xl overflow-hidden shadow-2xl group"
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
         >
@@ -62,7 +62,7 @@ const VolunteerCarousel = () => {
               transition={{ duration: 0.8, ease: 'easeInOut' }}
               className="absolute inset-0"
             >
-              <div 
+              <div
                 className="absolute inset-0 bg-cover bg-center"
                 style={{ backgroundImage: `url(${slides[currentIndex].image})` }}
               />
@@ -87,13 +87,13 @@ const VolunteerCarousel = () => {
           </div>
 
           {/* Navigation Arrows */}
-          <button 
+          <button
             onClick={prevSlide}
             className="absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 flex items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-md border border-white/40 opacity-0 group-hover:opacity-100 transition-all duration-300 hover:bg-emerald-600 z-20"
           >
             <ChevronLeft className="w-6 h-6" />
           </button>
-          <button 
+          <button
             onClick={nextSlide}
             className="absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 flex items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-md border border-white/40 opacity-0 group-hover:opacity-100 transition-all duration-300 hover:bg-emerald-600 z-20"
           >
@@ -106,9 +106,8 @@ const VolunteerCarousel = () => {
               <button
                 key={idx}
                 onClick={() => setCurrentIndex(idx)}
-                className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                  idx === currentIndex ? 'bg-emerald-400 w-8' : 'bg-white/50 hover:bg-white/80'
-                }`}
+                className={`w-2 h-2 rounded-full transition-all duration-300 ${idx === currentIndex ? 'bg-emerald-400 w-8' : 'bg-white/50 hover:bg-white/80'
+                  }`}
               />
             ))}
           </div>
