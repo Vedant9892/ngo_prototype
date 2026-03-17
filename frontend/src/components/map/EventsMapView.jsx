@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { formatEventDateRange } from '../../utils/constants';
+import { formatEventDateRange, isEventCompleted } from '../../utils/constants';
 
 // Fix default marker icon paths broken by bundlers
 delete L.Icon.Default.prototype._getIconUrl;
@@ -40,7 +40,7 @@ const STATUS_COLORS = {
 };
 
 function getEventStatus(event) {
-  if (event.date && new Date(event.date) < new Date()) return 'past';
+  if (isEventCompleted(event)) return 'past';
   const reg = event.volunteersRegistered ?? 0;
   const req = event.volunteersRequired ?? 0;
   if (req > 0 && reg >= req) return 'full';
@@ -138,8 +138,8 @@ export default function EventsMapView({
     async function resolve() {
       const resolved = [];
       for (const ev of events) {
-        const storedLat = ev.coordinates?.lat;
-        const storedLng = ev.coordinates?.lng;
+        const storedLat = ev.coordinates?.lat ?? ev.geofence?.center?.lat;
+        const storedLng = ev.coordinates?.lng ?? ev.geofence?.center?.lng;
         if (storedLat != null && storedLng != null && !isNaN(storedLat) && !isNaN(storedLng)) {
           resolved.push({ eventId: ev.id ?? ev._id, lat: storedLat, lng: storedLng, event: ev });
         } else if (ev.location) {

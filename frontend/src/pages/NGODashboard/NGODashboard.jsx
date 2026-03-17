@@ -19,7 +19,7 @@ import { getDonationFeed, getNGODonationHub, createDonationNeed, requestDonation
 import Loader from '../../components/ui/Loader';
 import ManageCoordinatorsTab from './ManageCoordinatorsTab';
 import EditEventModal from './EditEventModal';
-import { formatEventDateRange } from '../../utils/constants';
+import { formatEventDateRange, isEventCompleted } from '../../utils/constants';
 import EventsMapView from '../../components/map/EventsMapView';
 
 function getEventId(event) {
@@ -698,10 +698,9 @@ function ReportsTab({ events = [] }) {
     }
   };
 
-  const completedEvents = events.filter((e) => {
-    const d = e.date ? new Date(e.date) : null;
-    return d && d < today;
-  }).sort((a, b) => new Date(b.date) - new Date(a.date));
+  const completedEvents = events
+    .filter((e) => isEventCompleted(e, today))
+    .sort((a, b) => new Date(b.endDate || b.date) - new Date(a.endDate || a.date));
 
   const handlePdfDownload = async (eventId, filename) => {
     setDownloadState({ type: 'pdf', id: String(eventId) });
@@ -1279,7 +1278,14 @@ function NGOMapTab({ events, onRefresh }) {
     setLocalEvents((prev) =>
       prev.map((ev) =>
         (ev.id ?? ev._id) === eventId
-          ? { ...ev, coordinates: { lat, lng } }
+          ? {
+            ...ev,
+            coordinates: { lat, lng },
+            geofence: {
+              ...(ev.geofence || {}),
+              center: { lat, lng },
+            },
+          }
           : ev
       )
     );

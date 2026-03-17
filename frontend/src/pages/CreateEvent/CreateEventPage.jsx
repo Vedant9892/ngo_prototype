@@ -151,7 +151,7 @@ export default function CreateEventPage() {
               />
             </div>
 
-            <div>
+            {/* <div>
               <label htmlFor="ngoName" className="block text-sm font-semibold text-gray-700 mb-2">
                 NGO Name <span className="text-red-500">*</span>
               </label>
@@ -163,7 +163,7 @@ export default function CreateEventPage() {
                 placeholder="Your organization name"
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
               />
-            </div>
+            </div> */}
 
             <div>
               <label htmlFor="description" className="block text-sm font-semibold text-gray-700 mb-2">

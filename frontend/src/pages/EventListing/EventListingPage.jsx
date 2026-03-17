@@ -16,7 +16,7 @@ import {
   Heart,
 } from 'lucide-react';
 import { getEvents } from '../../services/eventService';
-import { formatEventDateRange } from '../../utils/constants';
+import { formatEventDateRange, isEventCompleted, isEventUpcoming } from '../../utils/constants';
 import Loader from '../../components/ui/Loader';
 
 function getEventId(event) {
@@ -25,14 +25,12 @@ function getEventId(event) {
 
 function getEventMeta(event) {
   const registrationCount = event?.volunteersRegistered ?? event?.registrationCount ?? 0;
-  const eventDate = event?.date ? new Date(event.date) : null;
   const now = new Date();
-  const isValidDate = eventDate && !Number.isNaN(eventDate.getTime());
 
   return {
     registrationCount,
-    isPastEvent: Boolean(isValidDate && eventDate < now),
-    isUpcomingEvent: Boolean(isValidDate && eventDate >= now),
+    isPastEvent: isEventCompleted(event, now),
+    isUpcomingEvent: isEventUpcoming(event, now),
   };
 }
 

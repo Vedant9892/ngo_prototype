@@ -3,6 +3,14 @@ import { Registration } from '../models/Registration.model.js';
 import { User } from '../models/User.model.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
+function getEventCompletionDate(event) {
+  if (!event) return null;
+  const rawValue = event.endDate || event.date;
+  if (!rawValue) return null;
+  const date = new Date(rawValue);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
 export const getCoordinators = asyncHandler(async (req, res) => {
   const coordinators = await User.find({
     role: 'coordinator',
@@ -120,7 +128,10 @@ export const getStats = asyncHandler(async (req, res) => {
 
   const statsData = {
     totalVolunteers,
-    activeEvents: events.filter((e) => new Date(e.date) >= new Date()).length,
+    activeEvents: events.filter((e) => {
+      const completionDate = getEventCompletionDate(e);
+      return completionDate ? completionDate >= new Date() : false;
+    }).length,
     attendanceRate,
     totalVolunteerHours: attendanceCount * 4,
   };

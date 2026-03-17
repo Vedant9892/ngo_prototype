@@ -6,7 +6,7 @@ import MarkAttendanceModal from '../../components/attendance/MarkAttendanceModal
 import VolunteerFeedbackModal from '../../components/attendance/VolunteerFeedbackModal';
 import EventLocationMap from '../../components/map/EventLocationMap';
 import { useAuth } from '../../hooks/useAuth';
-import { formatEventDateRange } from '../../utils/constants';
+import { formatEventDateRange, isEventCompleted } from '../../utils/constants';
 import Loader from '../../components/ui/Loader';
 
 export default function EventDetailsPage() {
@@ -219,8 +219,7 @@ export default function EventDetailsPage() {
   const timeline = event.timeline ?? [];
   const perks = event.perks ?? [];
   const detailImages = Array.isArray(event.detailImages) ? event.detailImages : [];
-  const eventDate = event?.date ? new Date(event.date) : null;
-  const isPastEvent = eventDate ? eventDate < new Date() : false;
+  const isPastEvent = isEventCompleted(event);
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-slate-950">
       <div className="relative h-96 overflow-hidden">

@@ -471,6 +471,14 @@ function getStartOfToday() {
   return today;
 }
 
+function getEventCompletionDate(event) {
+  if (!event) return null;
+  const rawValue = event.endDate || event.date;
+  if (!rawValue) return null;
+  const date = new Date(rawValue);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
 function buildEventFilters(query) {
   const filter = {};
   const mode = query?.mode;
@@ -491,9 +499,15 @@ function buildEventFilters(query) {
   const categoryFilter = typeof query?.filter === 'string' ? query.filter.trim().toLowerCase() : '';
   const startOfToday = getStartOfToday();
   if (categoryFilter === 'upcoming') {
-    filter.date = { $gte: startOfToday };
+    filter.$or = [
+      { endDate: { $gte: startOfToday } },
+      { endDate: null, date: { $gte: startOfToday } },
+    ];
   } else if (categoryFilter === 'past') {
-    filter.date = { $lt: startOfToday };
+    filter.$or = [
+      { endDate: { $lt: startOfToday } },
+      { endDate: null, date: { $lt: startOfToday } },
+    ];
   }
 
   return filter;
@@ -516,14 +530,14 @@ export const getEvents = asyncHandler(async (req, res) => {
       status: { $in: ['pending', 'approved', 'role_offered', 'confirmed', 'attended'] },
     });
     const formatted = formatEvent({ ...ev, volunteersRegistered: count });
-    const eventDate = formatted?.date ? new Date(formatted.date) : null;
-    const isPastEvent = eventDate ? eventDate < startOfToday : false;
+    const completionDate = getEventCompletionDate(formatted);
+    const isPastEvent = completionDate ? completionDate < startOfToday : false;
     result.push({
       ...formatted,
       volunteersRegistered: count,
       registrationCount: count,
       isPastEvent,
-      isUpcomingEvent: eventDate ? eventDate >= startOfToday : false,
+      isUpcomingEvent: completionDate ? completionDate >= startOfToday : false,
     });
   }
 

@@ -34,7 +34,7 @@ import EventReportForm from './EventReportForm';
 import SendNotificationPanel from './SendNotificationPanel';
 import EventsMapView from '../../components/map/EventsMapView';
 import LiveEventMapTab from './LiveEventMapTab';
-import { formatEventDateRange } from '../../utils/constants';
+import { formatEventDateRange, isEventCompleted, isEventUpcoming } from '../../utils/constants';
 import CoordinatorTasksTab from './CoordinatorTasksTab';
 import { useAuth } from '../../hooks/useAuth';
 
@@ -120,9 +120,9 @@ export default function CoordinatorDashboard() {
 
   // ─── Stats ───
   const totalEvents = events.length;
-  const upcomingEvents = events.filter((e) => e.date && new Date(e.date) >= new Date()).length;
+  const upcomingEvents = events.filter((e) => isEventUpcoming(e)).length;
   const totalVolunteers = events.reduce((s, e) => s + (e.volunteersRegistered ?? 0), 0);
-  const pastEvents = events.filter((e) => e.date && new Date(e.date) < new Date()).length;
+  const pastEvents = events.filter((e) => isEventCompleted(e)).length;
 
   if (loading) {
     return (
@@ -346,7 +346,7 @@ function HeroStatCard({ icon, label, value, accent }) {
 function OverviewTab({ events, totalVolunteers, upcomingEvents, pastEvents, onNavigate }) {
   const now = new Date();
   const upcoming = events
-    .filter((e) => e.date && new Date(e.date) >= now)
+    .filter((e) => isEventUpcoming(e, now))
     .sort((a, b) => new Date(a.date) - new Date(b.date));
 
   return (
@@ -455,7 +455,7 @@ function AssignedEventsTab({ events, expandedEventId, expandedView, toggleExpand
           {events.map((event) => {
             const eventId = getEventId(event);
             const isExpanded = expandedEventId === eventId;
-            const isPast = event.date && new Date(event.date) < new Date();
+            const isPast = isEventCompleted(event);
             return (
               <div key={eventId} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-lg transition-all duration-300">
                 {/* Assignment Banner */}
@@ -674,7 +674,7 @@ function AttendanceTab({ events, expandedEventId, toggleExpand }) {
         {events.map((event) => {
           const eventId = getEventId(event);
           const isExpanded = expandedEventId === eventId;
-          const isPast = event.date && new Date(event.date) < new Date();
+          const isPast = isEventCompleted(event);
           return (
             <div key={eventId} className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
               <button
@@ -717,8 +717,8 @@ function AttendanceTab({ events, expandedEventId, toggleExpand }) {
 // ═══════════ REPORTS TAB ═══════════
 function ReportsTab({ events }) {
   const pastEvents = events
-    .filter((e) => e.date && new Date(e.date) < new Date())
-    .sort((a, b) => new Date(b.date) - new Date(a.date));
+    .filter((e) => isEventCompleted(e))
+    .sort((a, b) => new Date(b.endDate || b.date) - new Date(a.endDate || a.date));
 
   const [selectedEventId, setSelectedEventId] = useState(null);
   const selectedEvent = events.find((e) => (e.id ?? e._id) === selectedEventId);
@@ -783,7 +783,18 @@ function CoordinatorMapView({ events, navigate }) {
   const handleUpdateCoords = async (eventId, lat, lng) => {
     await updateEventCoordinates(eventId, lat, lng);
     setLocalEvents((prev) =>
-      prev.map((ev) => (ev.id ?? ev._id) === eventId ? { ...ev, coordinates: { lat, lng } } : ev)
+      prev.map((ev) => (
+        (ev.id ?? ev._id) === eventId
+          ? {
+            ...ev,
+            coordinates: { lat, lng },
+            geofence: {
+              ...(ev.geofence || {}),
+              center: { lat, lng },
+            },
+          }
+          : ev
+      ))
     );
   };
 

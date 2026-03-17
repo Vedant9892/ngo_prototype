@@ -15,27 +15,25 @@ const normalizeApiBaseUrl = (value) => {
 
 export const API_BASE_URL =
   normalizeApiBaseUrl(import.meta.env.VITE_API_URL) ||
-  (isDev
-    ? "/api"
-    : "/api");
+  (isDev ? '/api' : '/api');
 
 // Roles
 export const ROLES = {
-  VOLUNTEER: "volunteer",
-  COORDINATOR: "coordinator",
-  NGO: "ngo",
-  ADMIN: "admin",
+  VOLUNTEER: 'volunteer',
+  COORDINATOR: 'coordinator',
+  NGO: 'ngo',
+  ADMIN: 'admin',
 };
 
 // Dashboard routing
 export const getDashboardPath = (role) => {
   const map = {
-    volunteer: "/dashboard/volunteer",
-    coordinator: "/dashboard/coordinator",
-    ngo: "/dashboard/ngo",
-    admin: "/dashboard/admin",
+    volunteer: '/dashboard/volunteer',
+    coordinator: '/dashboard/coordinator',
+    ngo: '/dashboard/ngo',
+    admin: '/dashboard/admin',
   };
-  return map[role] || "/dashboard/volunteer";
+  return map[role] || '/dashboard/volunteer';
 };
 
 /**
@@ -57,7 +55,30 @@ export function formatEventDateRange(startDate, endDate, length = 'short') {
     return start.toLocaleDateString('en-US', fullOpts);
   }
   if (start.getFullYear() === end.getFullYear()) {
-    return `${start.toLocaleDateString('en-US', noYearOpts)} – ${end.toLocaleDateString('en-US', fullOpts)}`;
+    return `${start.toLocaleDateString('en-US', noYearOpts)} - ${end.toLocaleDateString('en-US', fullOpts)}`;
   }
-  return `${start.toLocaleDateString('en-US', fullOpts)} – ${end.toLocaleDateString('en-US', fullOpts)}`;
+  return `${start.toLocaleDateString('en-US', fullOpts)} - ${end.toLocaleDateString('en-US', fullOpts)}`;
+}
+
+function parseEventDate(value) {
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+export function getEventCompletionDate(eventOrDates) {
+  if (!eventOrDates) return null;
+  const endDate = parseEventDate(eventOrDates.endDate);
+  if (endDate) return endDate;
+  return parseEventDate(eventOrDates.date);
+}
+
+export function isEventCompleted(eventOrDates, now = new Date()) {
+  const completionDate = getEventCompletionDate(eventOrDates);
+  return completionDate ? completionDate < now : false;
+}
+
+export function isEventUpcoming(eventOrDates, now = new Date()) {
+  const completionDate = getEventCompletionDate(eventOrDates);
+  return completionDate ? completionDate >= now : false;
 }

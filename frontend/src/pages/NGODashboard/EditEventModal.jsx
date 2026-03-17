@@ -2,6 +2,23 @@
 import { X, Plus } from 'lucide-react';
 import { updateEvent } from '../../services/eventService';
 
+function toLocalDateInputValue(value) {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  const offsetDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+  return offsetDate.toISOString().slice(0, 10);
+}
+
+function toLocalTimeInputValue(value) {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  const hours = String(date.getHours()).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  return `${hours}:${minutes}`;
+}
+
 export default function EditEventModal({ event, coordinators = [], onClose, onSuccess }) {
   const [form, setForm] = useState({
     title: '',
@@ -36,20 +53,17 @@ export default function EditEventModal({ event, coordinators = [], onClose, onSu
       event.coordinatorId?.id ||
       (typeof event.coordinatorId === 'string' ? event.coordinatorId : '');
 
-    const toDateStr = (dt) => dt ? dt.toISOString().slice(0, 10) : '';
-    const toTimeStr = (dt) => dt ? dt.toISOString().slice(11, 16) : '';
-
     setForm({
       title: event.title || '',
       description: event.description || '',
       detailedDescription: event.detailedDescription || '',
       location: event.location || '',
       mode: event.mode || 'Offline',
-      startDate: toDateStr(d),
-      startTime: toTimeStr(d),
-      endDate: toDateStr(ed),
-      endTime: toTimeStr(ed),
-      registrationDeadline: rd ? rd.toISOString().slice(0, 10) : '',
+      startDate: toLocalDateInputValue(d),
+      startTime: toLocalTimeInputValue(d),
+      endDate: toLocalDateInputValue(ed),
+      endTime: toLocalTimeInputValue(ed),
+      registrationDeadline: toLocalDateInputValue(rd),
       volunteersRequired: event.volunteersRequired ?? 0,
       contactEmail: event.contactEmail || '',
       skills: Array.isArray(event.skills) ? [...event.skills] : [],

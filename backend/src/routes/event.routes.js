@@ -14,46 +14,68 @@ import {
   patchEventCoordinates,
   upload,
 } from '../controllers/event.controller.js';
+
 import { protect, optionalAuth } from '../middlewares/auth.middleware.js';
 import { allowRoles } from '../middlewares/role.middleware.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
 const router = express.Router();
 
-// IMPORTANT: Static routes MUST come before dynamic :id routes.
-// GET /api/events must hit getEvents, not getEventById.
+
+// ✅ Reusable Upload Middleware
+const handleUpload = (req, res, next) => {
+  upload(req, res, (err) => {
+    if (err) {
+      return res.status(400).json({
+        success: false,
+        message: err.message || 'File upload error',
+      });
+    }
+    next();
+  });
+};
+
+// ✅ Reusable Feedback Upload Middleware
+const handleFeedbackUpload = (req, res, next) => {
+  uploadFeedbackImages(req, res, (err) => {
+    if (err) {
+      return res.status(400).json({
+        success: false,
+        message: err.message || 'Feedback upload error',
+      });
+    }
+    next();
+  });
+};
+
+
+// ===================== ROUTES =====================
+
+// 🔹 Get all events (Public)
 router.get('/', getEvents);
 
+// 🔹 Create event (Only NGO)
 router.post(
   '/',
   protect,
   allowRoles('ngo'),
-  (req, res, next) => {
-    upload(req, res, (err) => {
-      if (err) return res.status(400).json({ success: false, message: err.message });
-      next();
-    });
-  },
-  createEvent
+  handleUpload,
+  asyncHandler(createEvent)
 );
 
-// Dynamic :id routes (after all static routes)
+// 🔹 Get single event (Public + optional auth)
 router.get('/:id', optionalAuth, getEventById);
 
+// 🔹 Update event (NGO + Coordinator)
 router.put(
   '/:id',
   protect,
   allowRoles('ngo', 'coordinator'),
-  (req, res, next) => {
-    upload(req, res, (err) => {
-      if (err) return res.status(400).json({ success: false, message: err.message });
-      next();
-    });
-  },
-  updateEvent
+  handleUpload,
+  asyncHandler(updateEvent)
 );
 
-// PATCH /:id/coordinates — lightweight endpoint to update only GPS coords
+// 🔹 Update only coordinates
 router.patch(
   '/:id/coordinates',
   protect,
@@ -61,6 +83,7 @@ router.patch(
   asyncHandler(patchEventCoordinates)
 );
 
+// 🔹 Volunteer registers for event
 router.post(
   '/:id/register',
   protect,
@@ -68,6 +91,7 @@ router.post(
   asyncHandler(registerForEvent)
 );
 
+// 🔹 Coordinator marks attendance
 router.put(
   '/:id/attendance',
   protect,
@@ -75,6 +99,7 @@ router.put(
   asyncHandler(markAttendance)
 );
 
+// 🔹 Volunteer self attendance (Geo-based)
 router.post(
   '/:id/self-attendance',
   protect,
@@ -82,6 +107,7 @@ router.post(
   asyncHandler(markSelfAttendance)
 );
 
+// 🔹 Geo-fencing tracking
 router.post(
   '/:id/geofence-sample',
   protect,
@@ -89,6 +115,7 @@ router.post(
   asyncHandler(submitGeofenceSample)
 );
 
+// 🔹 Finalize attendance (Coordinator)
 router.put(
   '/:id/finalize-attendance',
   protect,
@@ -96,16 +123,12 @@ router.put(
   asyncHandler(finalizeVolunteerAttendance)
 );
 
+// 🔹 Submit feedback
 router.post(
   '/:id/feedback',
   protect,
   allowRoles('volunteer'),
-  (req, res, next) => {
-    uploadFeedbackImages(req, res, (err) => {
-      if (err) return res.status(400).json({ success: false, message: err.message });
-      next();
-    });
-  },
+  handleFeedbackUpload,
   asyncHandler(submitVolunteerFeedback)
 );
 
