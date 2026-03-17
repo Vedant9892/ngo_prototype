@@ -143,7 +143,14 @@ export default function NGODashboard() {
       </div>
 
       <div className="max-w-7xl mx-auto">
-        {activeTab === 'overview' && <OverviewTab stats={statValues} events={events} />}
+        {activeTab === 'overview' && (
+          <OverviewTab
+            stats={statValues}
+            events={events}
+            coordinators={coordinators}
+            onRefresh={refreshEvents}
+          />
+        )}
         {activeTab === 'events' && (
           <ManageEventsTab
             events={events}
@@ -166,7 +173,9 @@ export default function NGODashboard() {
   );
 }
 
-function OverviewTab({ stats, events }) {
+function OverviewTab({ stats, events, coordinators = [], onRefresh }) {
+  const [editingEvent, setEditingEvent] = useState(null);
+
   return (
     <div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-6 sm:mb-8">
@@ -230,7 +239,11 @@ function OverviewTab({ stats, events }) {
                   >
                     <Eye className="h-5 w-5" />
                   </Link>
-                  <button className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">
+                  <button
+                    type="button"
+                    onClick={() => setEditingEvent(event)}
+                    className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                  >
                     <Edit className="h-5 w-5" />
                   </button>
                 </div>
@@ -246,6 +259,15 @@ function OverviewTab({ stats, events }) {
           </div>
         )}
       </div>
+
+      {editingEvent && (
+        <EditEventModal
+          event={editingEvent}
+          coordinators={coordinators}
+          onClose={() => setEditingEvent(null)}
+          onSuccess={onRefresh}
+        />
+      )}
     </div>
   );
 }
