@@ -48,7 +48,7 @@ function NotificationItem({ n, onMarkAsRead }) {
           </span>
         </div>
         <div className="text-xs text-red-600 mb-0.5">From {senderName}</div>
-        <div className="text-gray-700 text-sm">{n.message}</div>
+        <div className="text-gray-700 text-sm whitespace-pre-wrap break-words">{n.message}</div>
         <div className="flex items-center justify-between mt-1">
           <span className={`inline-block px-1.5 py-0.5 rounded text-xs font-medium ${badgeClass}`}>
             Alert
@@ -68,7 +68,7 @@ function NotificationItem({ n, onMarkAsRead }) {
             Message from {senderName}
           </span>
         </div>
-        <div className="text-gray-600 text-sm truncate pl-6">{n.message}</div>
+        <div className="text-gray-600 text-sm whitespace-pre-wrap break-words pl-6">{n.message}</div>
         <div className="flex items-center justify-between mt-1 pl-6">
           <span className={`inline-block px-1.5 py-0.5 rounded text-xs font-medium ${badgeClass}`}>
             Direct
@@ -86,7 +86,7 @@ function NotificationItem({ n, onMarkAsRead }) {
           <span className="text-base" role="img" aria-hidden>📢</span>
           <span className="font-medium text-gray-900 text-sm">{eventTitle}</span>
         </div>
-        <div className="text-gray-600 text-sm truncate pl-6">{n.message}</div>
+        <div className="text-gray-600 text-sm whitespace-pre-wrap break-words pl-6">{n.message}</div>
         <div className="flex items-center justify-between mt-1 pl-6">
           <span className={`inline-block px-1.5 py-0.5 rounded text-xs font-medium ${badgeClass}`}>
             Broadcast
@@ -100,7 +100,7 @@ function NotificationItem({ n, onMarkAsRead }) {
   return (
     <button onClick={handleClick} className={baseClasses}>
       <div className="font-medium text-gray-900 text-sm">{n.title}</div>
-      <div className="text-gray-600 text-sm truncate">{n.message}</div>
+      <div className="text-gray-600 text-sm whitespace-pre-wrap break-words">{n.message}</div>
       <div className="text-gray-400 text-xs mt-0.5">{formatTime(n.createdAt)}</div>
     </button>
   );
