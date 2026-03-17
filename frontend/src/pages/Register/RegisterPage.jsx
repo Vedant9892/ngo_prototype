@@ -26,7 +26,6 @@ export default function RegisterPage() {
   const [submittedMessage, setSubmittedMessage] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-
   const needsOrganization = role === ROLES.NGO;
 
   useEffect(() => {
@@ -56,6 +55,14 @@ export default function RegisterPage() {
 
     if (needsOrganization && !organization.trim()) {
       setError('Organization is required for NGO accounts');
+      return;
+    }
+    if (needsOrganization && !contactPhone.trim()) {
+      setError('Contact phone is required for NGO accounts');
+      return;
+    }
+    if (needsOrganization && !mission.trim()) {
+      setError('Mission is required for NGO accounts');
       return;
     }
     if (needsOrganization && !supportingDocument) {
@@ -195,9 +202,10 @@ export default function RegisterPage() {
                 <Input
                   label="Contact Phone"
                   type="text"
+                  required
                   value={contactPhone}
                   onChange={(e) => setContactPhone(e.target.value)}
-                  placeholder="Optional"
+                  placeholder="Enter your contact number"
                 />
                 <Input
                   label="Website"
@@ -208,17 +216,22 @@ export default function RegisterPage() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">Mission</label>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  Mission <span className="ml-1 text-red-500">*</span>
+                </label>
                 <textarea
                   value={mission}
                   onChange={(e) => setMission(e.target.value)}
                   rows={4}
+                  required
                   className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   placeholder="Briefly describe your NGO and the communities you support"
                 />
               </div>
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">Supporting document</label>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  Supporting document <span className="ml-1 text-red-500">*</span>
+                </label>
                 <label className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-emerald-300 bg-white px-4 py-4 cursor-pointer hover:border-emerald-500 transition-colors">
                   <div>
                     <div className="font-medium text-gray-900">Upload NGO proof</div>
@@ -239,7 +252,7 @@ export default function RegisterPage() {
           <Button type="submit" disabled={loading} className="w-full mt-8 py-3.5 rounded-xl bg-gradient-to-r from-emerald-700 to-emerald-600 hover:from-emerald-800 hover:to-emerald-700 text-white font-bold text-lg shadow-md hover:shadow-emerald-200 transition-all duration-300">
             {loading
               ? 'Submitting...'
-              : needsOrganization
+              : role === ROLES.NGO
                 ? 'Submit Application'
                 : 'Create Account'}
           </Button>

@@ -136,6 +136,13 @@ export const register = asyncHandler(async (req, res) => {
   }
 
   if (role === 'ngo') {
+    if (!contactPhone?.trim() || !mission?.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: 'Contact phone and mission are required for NGO accounts',
+      });
+    }
+
     const hasDocument =
       Boolean(req.file) ||
       Boolean(supportingDocument?.documentUrl?.trim()) ||
@@ -157,12 +164,12 @@ export const register = asyncHandler(async (req, res) => {
     });
   }
 
-  let ngoSupportingDocument;
+  let uploadedSupportingDocument;
   if (role === 'ngo') {
     if (req.file) {
-      ngoSupportingDocument = await uploadNGOProofToSupabase(req.file);
+      uploadedSupportingDocument = await uploadNGOProofToSupabase(req.file);
     } else {
-      ngoSupportingDocument = {
+      uploadedSupportingDocument = {
         name: supportingDocument?.name,
         mimeType: supportingDocument?.mimeType,
         size: supportingDocument?.size,
@@ -182,7 +189,7 @@ export const register = asyncHandler(async (req, res) => {
     contactPhone: contactPhone || undefined,
     website: website || undefined,
     mission: mission || undefined,
-    supportingDocument: ngoSupportingDocument,
+    supportingDocument: uploadedSupportingDocument,
     verificationStatus: role === 'ngo' ? 'pending' : 'not_required',
     verificationSubmittedAt: role === 'ngo' ? new Date() : undefined,
   });
