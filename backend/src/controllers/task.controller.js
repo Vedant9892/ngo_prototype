@@ -8,6 +8,7 @@ import { supabase } from '../config/supabase.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { createNotification } from '../modules/notifications/notification.service.js';
 
+const TASK_PROOF_BUCKET = process.env.SUPABASE_TASK_PROOF_BUCKET || process.env.SUPABASE_PUBLIC_BUCKET || 'ngoproof';
 const storage = multer.memoryStorage();
 
 export const uploadTaskProof = multer({
@@ -37,7 +38,7 @@ async function assertCoordinatorEvent({ coordinatorId, eventId }) {
 async function uploadTaskProofToSupabase(file) {
   const uniqueName = `task-proofs/${Date.now()}-${crypto.randomBytes(6).toString('hex')}-${file.originalname.replace(/\s+/g, '_')}`;
   const { error } = await supabase.storage
-    .from('event-images')
+    .from(TASK_PROOF_BUCKET)
     .upload(uniqueName, file.buffer, {
       cacheControl: '3600',
       upsert: false,
@@ -45,10 +46,15 @@ async function uploadTaskProofToSupabase(file) {
     });
 
   if (error) {
+    if (String(error.message || '').toLowerCase().includes('bucket not found')) {
+      throw new Error(
+        `Supabase bucket '${TASK_PROOF_BUCKET}' not found. Create it as a public bucket or set SUPABASE_TASK_PROOF_BUCKET to an existing public bucket.`
+      );
+    }
     throw new Error(error.message || 'Task proof upload failed');
   }
 
-  const { data } = supabase.storage.from('event-images').getPublicUrl(uniqueName);
+  const { data } = supabase.storage.from(TASK_PROOF_BUCKET).getPublicUrl(uniqueName);
   return data.publicUrl;
 }
 
